@@ -187,23 +187,21 @@ def combine(
     # them, so a real trace-driven model's cycle count varies step to step.
     # DenseStaticComputeModel ignores tile/trace entirely, so this path costs
     # it nothing but redundant (identical) calls.
-    # Non-single_node: exactly the original one-shot call, unchanged.
+    # Non-single_node: one call for the whole layer.
     #
-    # Keyed by (dram_i, noc_i) and reduced with max(), which is three fixes
-    # to one expression and each was independently wrong (PROGRESS.md B176):
+    # Keyed by (dram_i, noc_i) and reduced with max(); each of the three
+    # parts is needed:
     #
-    #   1. INDEX. This used to be `live_tiles[dram_i]` against a list that
-    #      iter_node_tiles nests dram -> noc -> core. On loas vgg16 layer_01
-    #      (8 dram x 4 noc x 128 cores) that list has 4096 entries and the
-    #      loop read entries 0..7, i.e. (dram_i=0, noc_i=0, core_id=0..7):
-    #      it never left DRAM step 0. Correct when written (2aff284), broken
-    #      when iter_node_tiles was widened for multinode (3545f97) without
-    #      this caller being updated.
-    #   2. GRANULARITY. The lookup used to sit at the top of the DRAM loop,
-    #      so one value was reused across every NoC step. The schedule has a
-    #      distinct tile per (dram_i, noc_i): DRAM step 5 of that layer is
-    #      147 / 163 / 149 / 170, and charging 147 four times under-counts
-    #      the layer by 3.4%. The fetch now sits in the NoC loop.
+    #   1. INDEX. iter_node_tiles nests dram -> noc -> core, so a step's
+    #      tiles are found by (dram_i, noc_i), not by position: indexing the
+    #      flat list by dram_i (`live_tiles[dram_i]`) on loas vgg16 layer_01
+    #      (8 dram x 4 noc x 128 cores, 4096 entries) would read entries
+    #      0..7, i.e. (dram_i=0, noc_i=0, core_id=0..7), and never leave
+    #      DRAM step 0.
+    #   2. GRANULARITY. The fetch sits in the NoC loop, not at the top of
+    #      the DRAM loop. The schedule has a distinct tile per (dram_i,
+    #      noc_i): DRAM step 5 of that layer is 147 / 163 / 149 / 170, and
+    #      charging 147 four times would under-count the layer by 3.4%.
     #   3. REDUCTION. compute_cycles() answers for ONE core, and step 3 of
     #      this file's own loop structure is "mac_count (all PEs, parallel)",
     #      which finishes when the slowest PE does. Measured on tile (0,0) of
