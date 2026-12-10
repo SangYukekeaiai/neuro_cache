@@ -83,7 +83,7 @@ build commands below run **only in the separate rented-host checkout**.
    ```bash
    cd ~/neuro_cache_wcache
    for arch in spinalflow ptb loas gustavsnn prosperity; do
-     make -B -j1 -C "src/lays/weight_trace_gen/$arch"
+     make -B -j1 -C "src/lays/tracer/$arch"
    done
    make -B -j1 -C src/lays/nocsim/eventsim
    make -B -j1 -C src/lays/cachesim/native MODE=release \

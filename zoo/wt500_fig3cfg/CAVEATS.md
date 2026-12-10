@@ -692,7 +692,7 @@ four have binaries newer than their sources.
   output, so nothing silently wrong is written. A layout change that still
   parsed - a reordered field of the same count - would have been silent.
 - **Fix sketch:** rebuild before the campaign runs
-  (`make -C src/lays/weight_trace_gen/gustavsnn`), and have the generation
+  (`make -C src/lays/tracer/gustavsnn`), and have the generation
   entry point refuse a binary older than its sources. `make build` covers only
   LoAS, so all four other archs are built by hand and can drift this way.
 

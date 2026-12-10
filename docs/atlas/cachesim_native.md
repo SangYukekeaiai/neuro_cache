@@ -66,7 +66,7 @@ what the code's own comments state.
 resolver needs nothing else to read the file.
 
 1. **Repo-root paths.** A path that starts with `src/lays/cachesim/native/`, `src/lays/cachesim/`,
-   `src/lays/weight_trace_gen/`, `examples/`, `scripts/` or `docs/` is relative to the repo root. So is a
+   `src/lays/tracer/`, `examples/`, `scripts/` or `docs/` is relative to the repo root. So is a
    bare `.gitignore`, which always means the repo-root file; the two-line native twin is spelled in
    full as `src/lays/cachesim/native/.gitignore` wherever it is meant (3.5).
 2. **Every other path is relative to `src/lays/cachesim/native/`**, including a bare `Makefile`, which is
@@ -241,10 +241,10 @@ runs; `make clean`.
 
 Inputs come from two Python producers. The configs: `python -m lays.cachesim grid` turns
 `examples/cache/base.json` and `examples/cache/khkw_sweep.json` into grid files (1.2); `cachesim_run`
-takes one object, `cachesim_sweep` a whole file. The trace: `python -m lays.weight_trace_gen gen --stream`
+takes one object, `cachesim_sweep` a whole file. The trace: `python -m lays.tracer gen --stream`
 writes one layer-sample as a WCTS stream on stdout (`--stream` flag
-`src/lays/weight_trace_gen/cli.py:383`, `emit_stream` `src/lays/weight_trace_gen/cli.py:280`, which calls
-`lays.cachesim.stream.stream_weight_trace` at `src/lays/weight_trace_gen/cli.py:290`), and
+`src/lays/tracer/cli.py:383`, `emit_stream` `src/lays/tracer/cli.py:280`, which calls
+`lays.cachesim.stream.stream_weight_trace` at `src/lays/tracer/cli.py:290`), and
 `python -m lays.cachesim sweep --config-grid GRID --trace STREAM` replays it.
 
 1. **Config text -> `RunConfig`**: `parse_config` (`src/lays/cachesim/native/src/config.cpp:419`), a strict
@@ -280,7 +280,7 @@ refuses a run that is empty along `burst_dim` at `:141`), `write_stream_trailer`
 `_wcts_tile_frames` (`:157`, measures `burst_span` as the largest `cout_end - cout_start` at `:183`)
 and `stream_weight_trace` (`:194`, refuses any `burst_dim != 3` at `:212`, and chooses the format
 version from `trace.arch` at `:219`). `scripts/pipeline.py`
-writes each layer-sample's stream to a `.wcts` file with `python -m lays.weight_trace_gen gen ... --stream`
+writes each layer-sample's stream to a `.wcts` file with `python -m lays.tracer gen ... --stream`
 and runs `python -m lays.cachesim sweep` on it once per grid file. `--access-log` output is read back
 only by `--oracle` / `--l2-oracle` (`read_oracle_lines`, `apps/oracle_io.h:46-88`).
 
@@ -1134,10 +1134,10 @@ Drivers:
   validated on read as well (`trace/stream_format.h:222-231`); the per-frame check is the one with no
   reader counterpart, because a tile frame carries no version field to validate.
 - `examples/cachesim/to_stream.py`: `python3 to_stream.py <fixture.json> [max_tiles] > slice.wcts`
-  (docstring `:3`). `load(path)` `:41` turns a v2 example JSON into `lays.weight_trace_gen.weight_trace`
+  (docstring `:3`). `load(path)` `:41` turns a v2 example JSON into `lays.tracer.weight_trace`
   dataclasses; `main` `:60` calls `stream_weight_trace(..., n_cores=N_CORES, spatial_factors={3:
   N_CORES}, max_tiles=...)` (`:64-65`, `N_CORES = 8` at `:38`) to stdout. Adds `src/` to `sys.path`
-  (`:20`) and stubs `lays.weight_trace_gen.trace` when its import fails (numpy absent, `:22-32`). Used by
+  (`:20`) and stubs `lays.tracer.trace` when its import fails (numpy absent, `:22-32`). Used by
   the four CLI test scripts.
 - Data: `loas_vgg16_layer01_v2.json`, `ptb_resnet19_layer01_v2.json`,
   `prosperity_vgg16_layer01_v2.json`, `spinalflow_vgg16_layer01_v2.json` (JSON v2: tiles -> ticks ->
@@ -1324,9 +1324,9 @@ What the code needs:
   them with `make MODE=release apps` when they are missing (`src/lays/cachesim/cli.py`).
 - **Tests**: `make test` needs only the compiler and bash; `wait -n` in `compile_fail.sh:109` needs
   bash >= 4.3. `make test-cli` needs `python3` (override with `PYTHON`) and importable `lays.cachesim.stream`
-  and `lays.weight_trace_gen.weight_trace` (`examples/cachesim/to_stream.py:20`, `:34-36`); numpy is optional thanks to the
+  and `lays.tracer.weight_trace` (`examples/cachesim/to_stream.py:20`, `:34-36`); numpy is optional thanks to the
   stub.
-- **Inputs**: real runs need WCTS **v2 or v3** streams, written by `python -m lays.weight_trace_gen gen --stream`
+- **Inputs**: real runs need WCTS **v2 or v3** streams, written by `python -m lays.tracer gen --stream`
   (`stream_weight_trace`, `src/lays/cachesim/stream.py:194`; v3 only for the `gustavsnn` arch, `:219`)
   from a schedule and the input traces under
   `examples/input_trace/`; `scripts/pipeline.py` writes them under its output directory. Only the five small
@@ -1373,7 +1373,7 @@ What the code needs:
 - `tests/*.cpp` and the two big shell drivers were summarised from their header comments and
   targeted greps, not read line by line.
 - `src/lays/cachesim/native/compile_flags.txt` was not read (`.txt` is excluded by the reading rules).
-- `src/lays/weight_trace_gen`, which builds the `LayerWeightTrace` that `stream.py` writes, is covered in
+- `src/lays/tracer`, which builds the `LayerWeightTrace` that `stream.py` writes, is covered in
   `docs/atlas/pipeline.md`.
 - `src/lays/cachesim/cli.py` is described without line numbers.
 - `python -m lays.cachesim grid`, `sweep` and `run` were run once on one stream (resnet19 layer 9,

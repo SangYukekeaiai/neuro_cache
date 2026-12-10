@@ -13,7 +13,7 @@ import random
 from dataclasses import dataclass
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
-from lays.weight_trace_gen import ARCH_NATIVE_BRIDGES, NodeTileSpec
+from lays.tracer import ARCH_NATIVE_BRIDGES, NodeTileSpec
 from lays.nocsim.schedule.decode import schedule_from_strategy
 from lays.nocsim.schedule.tiles import iter_node_tiles
 from lays.parser.layer import SNNProb
@@ -198,11 +198,11 @@ def reconstruct_samples(
     wave_width: Optional[int] = None,
 ) -> List[LayerWeightTrace]:
     """One LayerWeightTrace per requested sample, dispatching to arch_name's
-    native C++ bridge (lays.weight_trace_gen.ARCH_NATIVE_BRIDGES). The single dispatch
-    entry point for weight_trace_gen/cli.py -- callers own the
+    native C++ bridge (lays.tracer.ARCH_NATIVE_BRIDGES). The single dispatch
+    entry point for tracer/cli.py -- callers own the
     trace/worker-pool setup around this, this function owns only the
     dispatch. `trace` should already be loaded (e.g. via
-    lays.weight_trace_gen.trace.load_layer_trace(..., mmap=True)); this function
+    lays.tracer.trace.load_layer_trace(..., mmap=True)); this function
     doesn't load it itself so a caller running many samples across
     multiple workers can load it once per worker instead of once per call.
     """

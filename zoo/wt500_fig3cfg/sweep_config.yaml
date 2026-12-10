@@ -32,7 +32,7 @@ sweep_axes:
     start: 0
     count: 500            # all 500 samples of every valid layer
   layers: all valid layers per capture meta.json (exclusion rules in
-    src/lays/weight_trace_gen/trace.py); 755 valid (arch, capture-layer)
+    src/lays/tracer/trace.py); 755 valid (arch, capture-layer)
     pairs, 377,500 (arch, layer, sample) cases in total
 
 hardware: arch.yaml       # one fixed multi-node config shared by all 5 archs
@@ -57,7 +57,7 @@ scheduling:               # stage S2, runs on DeltaAI
     is generated for an INFEASIBLE (arch, layer) pair
 
 generation:               # stages S3-S5
-  command: python -m lays.weight_trace_gen gen
+  command: python -m lays.tracer gen
   outputs:
     step_cycles: sample_NNNNN.json.gz per (arch, layer, sample)  # nocsim input
     wcts_stream: per-sample .wcts.gz via --stream                # cachesim input

@@ -13,7 +13,7 @@ import sys
 import traceback
 from typing import Any, Dict, List, Optional
 
-from lays.weight_trace_gen import ARCH_NATIVE_BRIDGES
+from lays.tracer import ARCH_NATIVE_BRIDGES
 
 # gurobipy is imported only inside the handlers that solve, so --help and the
 # skip-cached path of solve-trace run without a Gurobi license.
@@ -191,7 +191,7 @@ def _default_arch_yaml(args: argparse.Namespace) -> pathlib.Path:
 
 def _run_solve_trace(args: argparse.Namespace) -> int:
     from lays.scheduler.artifact import sha256_file, solve_and_cache_schedule
-    from lays.weight_trace_gen.trace import valid_layer_names
+    from lays.tracer.trace import valid_layer_names
 
     arch = args.arch
     arch_yaml = str(_default_arch_yaml(args))

@@ -12,8 +12,8 @@ def main():
     counts.cap_threads(1)
     sys.path.insert(0, str(counts.SRC))
     import numpy as np
-    from lays.weight_trace_gen import NodeTileSpec
-    from lays.weight_trace_gen.spinalflow.native_bridge import _pack_task, _unpack_output, _BINARY
+    from lays.tracer import NodeTileSpec
+    from lays.tracer.spinalflow.native_bridge import _pack_task, _unpack_output, _BINARY
     from lays.cachesim.stream import write_stream_header, write_tile_frame, write_stream_trailer
 
     capture = counts.ROOT / "examples/input_trace/loas/vgg16_T4_n5"

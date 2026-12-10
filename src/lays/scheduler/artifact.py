@@ -1,7 +1,7 @@
 """The solved-schedule artifact: one JSON file per (arch, trace_dir, layer).
 
 Written by solve_and_cache_schedule (the SNN scheduler's Gurobi solve);
-read by the weight-trace generator (lays.weight_trace_gen.weight_trace.load_schedule)
+read by the weight-trace generator (lays.tracer.weight_trace.load_schedule)
 through read_artifact.
 """
 
@@ -16,7 +16,7 @@ from typing import Any, Dict
 
 import yaml
 
-from lays.weight_trace_gen.trace import build_workload_from_trace
+from lays.tracer.trace import build_workload_from_trace
 from lays.nocsim.schedule.decode import schedule_from_strategy
 from lays.parser.layer import SNNProb
 
@@ -73,7 +73,7 @@ def solve_and_cache_schedule(
     it to cache_dir/<arch>/<trace_dir>/<layer_name>.json. Always re-solves --
     callers wanting skip-existing behavior should check for that file
     themselves first, matching every other skip-existing check in this
-    pipeline (see weight_trace_gen/cli.py).
+    pipeline (see tracer/cli.py).
 
     BASE is always feasible (unconstrained) but is not special-cased, and
     it does sometimes win: over the wt500 campaign's 437 solved (arch,

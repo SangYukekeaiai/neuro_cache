@@ -291,7 +291,7 @@ Identical to LoAS:
 - **Schedule to tiles** and **dispatch** are shared code, not per-arch.
 - **Task packing**: `ptb/native_bridge.py`'s `_pack_task` is byte-for-byte
   identical to `loas/native_bridge.py`'s - verified by diff of
-  `src/lays/weight_trace_gen/{loas,ptb}/native_bridge.py:26` onward. Same 11 ints per
+  `src/lays/tracer/{loas,ptb}/native_bridge.py:26` onward. Same 11 ints per
   tile (`dram_i, ho, wo, kh_n, kw_n, cin_off, cin_n, t_off, t_n, cout_off,
   cout_n`), same `tile_offset.get(DIM_HO, 0)` defaulting, same absence of a
   kernel-offset field, same trace slicing to the requested samples before

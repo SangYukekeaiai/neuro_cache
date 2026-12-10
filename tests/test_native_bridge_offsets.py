@@ -6,13 +6,13 @@ import struct
 import pytest
 
 from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
-from lays.weight_trace_gen import NodeTileSpec
+from lays.tracer import NodeTileSpec
 
 
 BRIDGES = (
-    "lays.weight_trace_gen.loas.native_bridge",
-    "lays.weight_trace_gen.ptb.native_bridge",
-    "lays.weight_trace_gen.spinalflow.native_bridge",
+    "lays.tracer.loas.native_bridge",
+    "lays.tracer.ptb.native_bridge",
+    "lays.tracer.spinalflow.native_bridge",
 )
 
 

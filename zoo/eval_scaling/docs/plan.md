@@ -35,7 +35,7 @@ basename in the text is unambiguous:
 
 | short form | full path |
 |---|---|
-| `cli.py` | `src/lays/weight_trace_gen/cli.py` - the cachesim one is always written in full as `src/lays/cachesim/cli.py` |
+| `cli.py` | `src/lays/tracer/cli.py` - the cachesim one is always written in full as `src/lays/cachesim/cli.py` |
 | `sim.py` | `src/lays/nocsim/sim.py` |
 | `decode.py` | `src/lays/nocsim/schedule/decode.py` |
 | `stats.cpp` | `src/lays/cachesim/native/src/instrument/stats.cpp` |
@@ -151,7 +151,7 @@ the two rows `Speedup / single 1x` and `DRAM traffic / single 1x`.
 All five architectures are supported by the machinery:
 `ARCH_NATIVE_BRIDGES` resolves to exactly
 `['gustavsnn', 'loas', 'prosperity', 'ptb', 'spinalflow']`
-(`src/lays/weight_trace_gen/cli.py:385`, and the scheduler takes the same
+(`src/lays/tracer/cli.py:385`, and the scheduler takes the same
 set at `src/lays/scheduler/cli.py:103`), and all five mapspaces exist under
 `zoo/wt500_fig3cfg/mapspaces/`. Replaying one capture on all five archs is
 the wt500 campaign's own design - `zoo/wt500_fig3cfg/sweep_config.yaml:16-31`
@@ -248,7 +248,7 @@ way the dedup itself is - do not carry the saving across to the third series.
 
 **The weight trace is a function of (schedule, spike sample) and nothing
 else.** `run_case.py:391-414` invokes
-`python -m lays.weight_trace_gen gen --arch <arch> --trace-root <...>
+`python -m lays.tracer gen --arch <arch> --trace-root <...>
 --trace-dir <capture> --layer <layer> --schedule-cache <s1>/schedules
 --sample-start/--sample-count --out-dir <scratch>`.
 **The arch yaml is never passed to the generator.** Capacity reaches the
@@ -452,7 +452,7 @@ closed; section 1 holds the dataset note the caption owes the reader.
 
 **Step I2 - the layer set.** "Whole layer set" = every layer the capture's
 `meta.json` marks valid, with the exclusion rules in
-`src/lays/weight_trace_gen/trace.py`. For the CIFAR-10 capture that is
+`src/lays/tracer/trace.py`. For the CIFAR-10 capture that is
 **13**: `zoo/wt500_fig3cfg/layer_dim_coverage.md:194` gives `B09/loas_vgg16`
 as **1 GEMM + 12 conv = 13**. The deleted campaign solved exactly 13
 schedules per point, which agreed.
@@ -496,8 +496,8 @@ anything expensive runs; it is **Q6**.
 none of which the scratchpad arms need:
 
 1. **A WCTS weight-address stream per (point, layer, sample)**, produced by
-   `lays.weight_trace_gen gen --stream` from the **multi-node schedule** at
-   that point (`src/lays/weight_trace_gen/cli.py:322-375`). One stream is one
+   `lays.tracer gen --stream` from the **multi-node schedule** at
+   that point (`src/lays/tracer/cli.py:322-375`). One stream is one
    sample: `--stream` refuses a selection that resolves to more
    (`cli.py:328-330`), so the 10 samples are 10 streams, run serially down a
    pipe with nothing materialized (`cli.py:298`).
@@ -564,7 +564,7 @@ dataflow is preserved and only the partitioning differs. **Q7.**
 arm needs (7.7) is the schedule's **NoC-level spatial product**: `n_cores` is
 the product of the factors in `strategy.NoCLevel.spatial_splitting.loops`
 (`src/lays/nocsim/schedule/decode.py:272-275`, read for the stream at
-`src/lays/weight_trace_gen/cli.py:347-357`), not a field of any config above.
+`src/lays/tracer/cli.py:347-357`), not a field of any config above.
 Whether the multi-node schedule unrolls across 4, 16 or 64 cores is therefore
 **not determinable from the mapspace alone** and is read off the first solves
 in S1b. Everything in 7.7 that depends on it is written as a rule over that
@@ -658,9 +658,9 @@ the second half of **Q12**.
 | S0 configs | `zoo/eval_scaling/make_configs.py` | writes arch yamls, mapspaces, `sweep_config.json` from scratch; **extend to 5 archs** |
 | S1 schedules | `lays.scheduler` via `zoo/eval_scaling/gen_inputs.py`, a thin wrapper over the frozen `wt_gen_inputs_snapshot.py` | MIP solve per (arch, side, capacity, layer); capture pinned at `gen_inputs.py:23` |
 | S1b dedup | **new** `zoo/eval_scaling/dedup.py` | section 4; writes `outputs/dedup_map.json` and the reduced `cases.txt` |
-| S3 traces | `lays.weight_trace_gen` | `run_case.py:391-414`; LoAS/PTB/... native bridge per `--arch` |
+| S3 traces | `lays.tracer` | `run_case.py:391-414`; LoAS/PTB/... native bridge per `--arch` |
 | S4 simulation, spad arms | `lays.nocsim` | `run_case.py:435-452`, `--simulate` |
-| S3c streams, cache arm | `lays.weight_trace_gen gen --stream` | `cli.py:322-375`, one sample per stream, piped |
+| S3c streams, cache arm | `lays.tracer gen --stream` | `cli.py:322-375`, one sample per stream, piped |
 | S4c simulation, cache arm | `lays.cachesim run` -> native `cachesim_run` | `src/lays/cachesim/cli.py:15-17, 22-24`; config JSON + WCTS on stdin, CSV row out |
 | S5 aggregate | `zoo/eval_scaling/aggregate.py` | **row 1 is performance** (A6), and the two arms' column names differ; re-expand deduped scratchpad rows only |
 | S6 plot | `zoo/eval_scaling/plot.py`, styled from `docs/scaling_mock.py` | 2 x 5 panels |

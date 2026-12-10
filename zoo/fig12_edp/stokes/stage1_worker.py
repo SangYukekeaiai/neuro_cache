@@ -148,7 +148,7 @@ def input_files(cfg, case):
              'capture': directory/(case['layer']+'.npy'),
              'density_capture': directory/(density_layer+'.npy'),
              'arch_yaml': cfg['arch_yaml'][case['arch']],
-             'generator': cfg['repo']/f"src/lays/weight_trace_gen/{case['arch']}/{native}"}
+             'generator': cfg['repo']/f"src/lays/tracer/{case['arch']}/{native}"}
     files.update({key: cfg[key] for key in ('cachesim', 'eventsim', 'cache_a', 'cache_b')})
     return files, density_layer
 
@@ -274,7 +274,7 @@ def pipeline(cfg, case):
     generation = folder/'generation.json'
     if not valid_step(base, 'generation'):
         directory = cfg['capture_root']/case['trace_relative_dir']
-        args = [sys.executable, '-m', 'lays.weight_trace_gen', 'gen', '--arch', case['arch'],
+        args = [sys.executable, '-m', 'lays.tracer', 'gen', '--arch', case['arch'],
                 '--trace-root', str(directory.parent), '--trace-dir', directory.name,
                 '--layer', case['layer'], '--schedule-cache', str(cfg['schedule_cache']),
                 '--stream', '--sample-start', str(cfg.get('sample', 0)), '--sample-count', '1', '--workers', '1']

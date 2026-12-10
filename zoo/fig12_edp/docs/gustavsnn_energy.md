@@ -4,7 +4,7 @@ Parent plan: `docs/plans/2026-11-11-fig12-edp-plan.md`.
 Sources: GustavSNN paper (Hwang, Lee, Koo, Kung, "GustavSNN: Unleashing the
 Power of Gustavson's Algorithm on SNN Acceleration with Column-Parallel
 Tick-Batch Dataflow", HPCA 2026, refs.bib:72-80); lays model
-`src/lays/weight_trace_gen/gustavsnn/GustavGen.h`;
+`src/lays/tracer/gustavsnn/GustavGen.h`;
 `zoo/wt500_fig3cfg/walkthroughs/gustavsnn.md`; `docs/weight_trace_gen_archs.md`
 §4-5; CAVEATS.md G1-G6; campaign arch.yaml (BW 8/16/32).
 Scope: scratchpad/node side only (cache design deferred).

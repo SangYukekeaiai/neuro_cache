@@ -5,8 +5,8 @@ from pathlib import Path
 
 from lays.parser.layer import DIM_COUT, DIM_HO, DIM_WO
 from lays.scheduler.artifact import check_schedule_matches_trace
-from lays.weight_trace_gen.trace import build_workload_from_trace, exclusion_reason, valid_layer_names
-from lays.weight_trace_gen.weight_trace import load_schedule, sample_indices
+from lays.tracer.trace import build_workload_from_trace, exclusion_reason, valid_layer_names
+from lays.tracer.weight_trace import load_schedule, sample_indices
 
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[1]

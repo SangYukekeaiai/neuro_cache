@@ -23,7 +23,7 @@ import json
 from pathlib import Path
 
 from lays.scheduler.artifact import ScheduleArtifact
-from lays.weight_trace_gen.trace import build_workload_from_trace
+from lays.tracer.trace import build_workload_from_trace
 from zoo.wt500_fig3cfg.gen_inputs import check_bridge_compatibility
 from zoo.fig12_edp.demo.all_bench.layer_scope import kept
 from check_schedule_contract import inspect

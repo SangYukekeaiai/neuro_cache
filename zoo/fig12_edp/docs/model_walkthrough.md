@@ -27,11 +27,11 @@ two equivalent entries into the same code:
 ## Step 1: weight-trace generation
 
 - **Command**
-  `python -m lays.weight_trace_gen gen --arch spinalflow --layer layer_01_core_features_3 --stream --sample-start 0 --sample-count 1`
+  `python -m lays.tracer gen --arch spinalflow --layer layer_01_core_features_3 --stream --sample-start 0 --sample-count 1`
 - **Inputs**
   - capture `/work/nvme/bebv/yyu9/input_trace_delta/loas_vgg16_T4_n500/layer_01_core_features_3.npy` (recorded spike activity)
   - schedule `zoo/wt500_fig3cfg/outputs/schedules/spinalflow/loas_vgg16_T4_n500/layer_01_core_features_3.json`
-- **Driver**: `src/lays/weight_trace_gen` (invoked as a subprocess by `demo/run.py`)
+- **Driver**: `src/lays/tracer` (invoked as a subprocess by `demo/run.py`)
 - **Functionality**: replays the capture's spikes through the schedule and
   streams out, record by record, every weight access the hardware would make
   for this sample.

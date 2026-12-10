@@ -36,7 +36,7 @@ internal PEs. See [section 6](#6-gustavsnn-streaming).
 ## 1. The data flow
 
 ```
-python -m lays.weight_trace_gen gen --arch ...  cli.py:128 (files) or :301 (--stream)
+python -m lays.tracer gen --arch ...  cli.py:128 (files) or :301 (--stream)
   check_schedule_matches_trace                  layer shape must match meta.json
   load_schedule -> tiles                        weight_trace.py:23, src/lays/nocsim/schedule/tiles.py:98
   load_layer_trace -> [T, B, Cin, Hin, Win]     trace.py:39
@@ -295,11 +295,11 @@ Generation works once these are handled:
 
 | Obstacle | Where | What to do |
 |---|---|---|
-| Binaries not built | `make build` only builds LoAS (`Makefile:8`) | `make -C src/lays/weight_trace_gen/prosperity` and the same for `gustavsnn` |
+| Binaries not built | `make build` only builds LoAS (`Makefile:8`) | `make -C src/lays/tracer/prosperity` and the same for `gustavsnn` |
 | No schedules in the repo | `examples/schedules/` has only `loas/` | Solve with Gurobi, or reuse `~/projects/neuro_cache/outputs/schedules/` |
 | Directory name mismatch | Those are under `vgg16_T4_all`, the traces under `vgg16_T4_n5` | Symlink, as below. The layer shapes matched in all checks run |
 | Default sample set fails | `--n-samples 100` draws indices up to 9999, and the in-repo traces have 5 samples: `IndexError: index 18 is out of bounds for axis 1 with size 5` | Pass `--sample-start 0 --sample-count 1` |
-| `scripts/pipeline.py` refuses them | Only LoAS has a nocsim arch (`scripts/pipeline.py:45`) | Call `python -m lays.weight_trace_gen` directly |
+| `scripts/pipeline.py` refuses them | Only LoAS has a nocsim arch (`scripts/pipeline.py:45`) | Call `python -m lays.tracer` directly |
 
 From reading the code, not from running it: the borrowed schedules also carry
 `trace_dir: vgg16_T4_all`, so `StepCycles.check_against`
@@ -316,8 +316,8 @@ not confirm that a borrowed schedule was solved with this repo's current mapspac
 ## 7. Reproducing this
 
 ```bash
-make -C src/lays/weight_trace_gen/prosperity
-make -C src/lays/weight_trace_gen/gustavsnn     # binaries are git-ignored
+make -C src/lays/tracer/prosperity
+make -C src/lays/tracer/gustavsnn     # binaries are git-ignored
 
 SC=$(mktemp -d)                                 # schedule cache with the expected names
 for a in prosperity gustavsnn; do
@@ -325,7 +325,7 @@ for a in prosperity gustavsnn; do
   ln -s ~/projects/neuro_cache/outputs/schedules/$a/vgg16_T4_all $SC/$a/vgg16_T4_n5
 done
 
-python -m lays.weight_trace_gen gen --arch prosperity \
+python -m lays.tracer gen --arch prosperity \
   --trace-dir vgg16_T4_n5 --layer layer_07_features_24 \
   --schedule-cache $SC --sample-start 0 --sample-count 1 --out-dir /tmp/wt
 ```
@@ -336,8 +336,8 @@ print addresses for a small hand-made case, as in sections 3 and 4:
 
 ```python
 import numpy as np
-from lays.weight_trace_gen import NodeTileSpec
-from lays.weight_trace_gen.weight_trace import reconstruct_samples
+from lays.tracer import NodeTileSpec
+from lays.tracer.weight_trace import reconstruct_samples
 from lays.parser.layer import DIM_CIN as C, DIM_COUT as O, DIM_HO as H, DIM_KH as KH, DIM_KW as KW, DIM_T as T, DIM_WO as W
 
 trace = np.zeros((1, 1, 2, 4, 4), np.uint8)     # [T, B, Cin, Hin, Win]
@@ -480,5 +480,5 @@ HO and WO offsets present.
   pipeline for this doc.
 - **PTB and SpinalFlow** use the same single-pixel bridge contract shown above, and
   the commands in section 7 work with `--arch ptb` or `--arch spinalflow` once built
-  with `make -C src/lays/weight_trace_gen/<arch>`. Their `--stream` output was checked
+  with `make -C src/lays/tracer/<arch>`. Their `--stream` output was checked
   only as far as the writer, single-node, not through `cachesim`.

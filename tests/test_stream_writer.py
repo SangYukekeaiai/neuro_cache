@@ -14,7 +14,7 @@ import struct
 REPO = pathlib.Path(__file__).resolve().parents[1]
 
 from lays.cachesim.stream import stream_weight_trace  # noqa: E402
-from lays.weight_trace_gen.weight_trace import (CoreEntry, LayerWeightTrace,  # noqa: E402
+from lays.tracer.weight_trace import (CoreEntry, LayerWeightTrace,  # noqa: E402
                                            TickEntry, TileWeightTrace)
 
 FIXED_HEADER_BYTES = 56

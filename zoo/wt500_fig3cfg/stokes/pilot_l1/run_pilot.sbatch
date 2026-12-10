@@ -50,7 +50,7 @@ for layer in $layers; do
     set -e
     layer=$0; s=$1
     out="'"$WCTS"'/${layer}_s${s}.wcts"
-    [ -s "$out" ] || PYTHONPATH='"$REPO"'/src '"$PY"' -m lays.weight_trace_gen gen \
+    [ -s "$out" ] || PYTHONPATH='"$REPO"'/src '"$PY"' -m lays.tracer gen \
       --arch loas --trace-root '"$TRACE_ROOT"' --trace-dir '"$TRACE_DIR"' \
       --layer "$layer" --schedule-cache '"$SCHED"' \
       --stream --sample-start "$s" --sample-count 1 --dump-trace "$out" >/dev/null

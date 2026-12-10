@@ -127,7 +127,7 @@ grid and is not this figure's number.
 ### S3 + S4 - trace generation and scratchpad simulation (Stokes Slurm array)
 - **Input:** S1 schedules shipped over the bridge; the capture's spike
   samples; the arch yaml.
-- **Components:** `lays.weight_trace_gen` (`run_case.py:63-69`) then
+- **Components:** `lays.tracer` (`run_case.py:63-69`) then
   `lays.nocsim --simulate` (`run_case.py:82-88`), one array task per
   (point, layer) covering all `S` samples. **Twice per case**: once normally,
   once with eventsim's `--weight-only` flag over the same already-written
@@ -154,8 +154,8 @@ grid and is not this figure's number.
 ### S3c + S4c - cache arm (Stokes Slurm array)
 - **Input:** the **multi-node** S1 schedules; the capture's spike samples;
   `configs/cache_x{m}.json`.
-- **Components:** `lays.weight_trace_gen gen --stream`
-  (`src/lays/weight_trace_gen/cli.py:322-375`) piped into `cachesim_run` via
+- **Components:** `lays.tracer gen --stream`
+  (`src/lays/tracer/cli.py:322-375`) piped into `cachesim_run` via
   `lays.cachesim run` (`src/lays/cachesim/cli.py:15-17, 22-24`). One stream is
   one sample (`cli.py:328-330`), so a task walks its `S` samples serially.
 - **Output:** `outputs/s4c/{arch}_cache_x{m}_{layer}.csv`, one native-schema

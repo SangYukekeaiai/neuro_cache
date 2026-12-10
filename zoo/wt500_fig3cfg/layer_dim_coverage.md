@@ -107,10 +107,10 @@ Two corrections to what shape data alone suggested:
    `2 x (ho*wo*T)` and `T` does not enter the tile count at all. The reason is
    that the timestep range lives *inside* one tile: Python-side
    `NodeTileSpec.node_bound[DIM_T]` / `tile_offset[DIM_T]`
-   (`src/lays/weight_trace_gen/__init__.py:40`), packed per tile by
+   (`src/lays/tracer/__init__.py:40`), packed per tile by
    `spinalflow/native_bridge.py:37` and consumed on the native side as
    `struct TileSpec`'s `t_off, t_n`
-   (`src/lays/weight_trace_gen/spinalflow/SpinalFlowGen.h:31`, looped at `:64`).
+   (`src/lays/tracer/spinalflow/SpinalFlowGen.h:31`, looped at `:64`).
    Only gustavsnn's count varies with `T`, because its schedules tile the `T`
    dimension (C01 L1: 327,680 at `T=10` vs 524,288 at `T=16`).
 
@@ -214,7 +214,7 @@ Evidence and scope:
   (arch, layer) pairs and 30 loader exclusions; its 17 `prosperity`
   `INFEASIBLE` pairs are included in the valid-pair set but have no schedule.
   `schedule_tiles.csv` therefore has 738 schedule rows.
-- `src/lays/weight_trace_gen/trace.py:100-117` is the shared loader gate:
+- `src/lays/tracer/trace.py:100-117` is the shared loader gate:
   only 1x1 or 3x3 kernels with stride 1 and positive output dimensions are
   replayable. Thus S4/S5 are loader-policy exclusions, not a claim that the
   native kernels cannot loop over those dimensions.

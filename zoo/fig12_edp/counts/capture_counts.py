@@ -64,7 +64,7 @@ def main(design, count_sample, count_fields, argv=None, layer_setup=None):
     if args.output == Path(spinal.__file__).with_name("spinalflow_counts.csv"):
         args.output = Path(__file__).with_name(design + "_counts.csv")
     sys.path.insert(0, str(spinal.SRC))
-    from lays.weight_trace_gen.trace import load_layer_trace
+    from lays.tracer.trace import load_layer_trace
     import numpy as np
     captures = spinal._capture_dirs(args.trace_root)
     if args.captures:

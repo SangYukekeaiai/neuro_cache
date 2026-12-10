@@ -45,7 +45,7 @@ def _source_hash():
     paths.extend((ROOT / "src/lays/nocsim/eventsim").glob("*.h"))
     paths.extend(ROOT / p for p in (
         "src/lays/scheduler/artifact.py", "src/lays/scheduler/constants.py",
-        "src/lays/weight_trace_gen/__init__.py", "src/lays/cachesim/stream.py",
+        "src/lays/tracer/__init__.py", "src/lays/cachesim/stream.py",
     ))
     return hashlib.sha256(json.dumps({str(p.relative_to(ROOT)): _sha256(p)
                                      for p in sorted(paths)

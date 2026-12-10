@@ -13,7 +13,7 @@ import time
 import numpy as np
 
 from lays.nocsim.step_cycles import save_step_cycles
-from lays.weight_trace_gen.weight_trace import load_schedule, reconstruct_samples, node_level_spatial_product
+from lays.tracer.weight_trace import load_schedule, reconstruct_samples, node_level_spatial_product
 from zoo.fig12_edp.nocsim.driver import run_case as run_noc
 from contracts import require_no_gb
 from ideal_counts import needed_lines, native_demand
@@ -68,7 +68,7 @@ def run(manifest_path, layer, sample, trace_root, output_root):
     layers = list(meta['layers']); density_layer = layers[min(layers.index(layer)+1, len(layers)-1)]
     following = np.load(directory/(density_layer+'.npy'), mmap_mode='r')
     density_sample = np.ascontiguousarray(following[:, sample])
-    module = importlib.import_module(f'lays.weight_trace_gen.{arch}.native_bridge')
+    module = importlib.import_module(f'lays.tracer.{arch}.native_bridge')
     eventsim = REPO/'src/lays/nocsim/eventsim/eventsim'
     inputs = {'manifest_sha256': digest(manifest_path), 'schedule_sha256': digest(schedule_path),
               'arch_sha256': digest(arch_path), 'capture_sample_sha256': hashlib.sha256(selected.tobytes()).hexdigest(),
@@ -129,7 +129,7 @@ def run(manifest_path, layer, sample, trace_root, output_root):
     require_no_gb(noc)
     if noc['dram_payload_bytes'] != row['weight_transfer_bytes']:
         raise ValueError('NoC weight traffic differs from the pinned schedule self-check')
-    save(out/'generation.json', {'generator_api': 'lays.weight_trace_gen.weight_trace.reconstruct_samples',
+    save(out/'generation.json', {'generator_api': 'lays.tracer.weight_trace.reconstruct_samples',
          'generator_binary': str(module._BINARY), 'generator_sha256': inputs['generator_sha256'],
          'capture': str(directory/(layer+'.npy')), 'sample': sample, 'schedule': str(schedule_path),
          'step_cycles': str(step_path), 'step_cycles_sha256': digest(step_path),

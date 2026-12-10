@@ -11,10 +11,10 @@ covers, using the same dimension indices as lays.parser.layer
   node_bound[dim]  -- how many values of `dim` this tile spans
   tile_offset[dim] -- the starting index into the real trace for `dim`
 
-The default model (lays.weight_trace_gen.dense.DenseStaticComputeModel) ignores the
+The default model (lays.tracer.dense.DenseStaticComputeModel) ignores the
 real trace and both NodeTileSpec fields entirely, returning the same
 static value for every tile -- see its docstring. A real model (e.g.
-lays.weight_trace_gen.spinalflow) uses them to slice the trace and reconstruct that
+lays.tracer.spinalflow) uses them to slice the trace and reconstruct that
 tile's actual spike sequence.
 """
 
@@ -28,11 +28,11 @@ from typing import Any, Dict, List, Optional, Protocol, Sequence
 # through that bridge is the only reconstruction path. Module
 # path strings, not imports, so this module stays free of arch imports.
 ARCH_NATIVE_BRIDGES = {
-    "loas": "lays.weight_trace_gen.loas.native_bridge",
-    "spinalflow": "lays.weight_trace_gen.spinalflow.native_bridge",
-    "ptb": "lays.weight_trace_gen.ptb.native_bridge",
-    "gustavsnn": "lays.weight_trace_gen.gustavsnn.native_bridge",
-    "prosperity": "lays.weight_trace_gen.prosperity.native_bridge",
+    "loas": "lays.tracer.loas.native_bridge",
+    "spinalflow": "lays.tracer.spinalflow.native_bridge",
+    "ptb": "lays.tracer.ptb.native_bridge",
+    "gustavsnn": "lays.tracer.gustavsnn.native_bridge",
+    "prosperity": "lays.tracer.prosperity.native_bridge",
 }
 
 
@@ -59,7 +59,7 @@ class ComputeCycles:
     and LIF cycles -- mac_cycles just holds the tile's total_cycle_count.
     This is the general case for single-node/pipelined architectures where
     MAC and LIF work are interleaved per PE rather than separated along a
-    schedule-level VAR_VMEM dimension (e.g. PTB, see weight_trace_gen/ptb/).
+    schedule-level VAR_VMEM dimension (e.g. PTB, see tracer/ptb/).
     combine.py treats None as contributing 0 additional LIF-transaction
     cycles."""
 

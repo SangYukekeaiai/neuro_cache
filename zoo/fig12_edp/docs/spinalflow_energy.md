@@ -6,7 +6,7 @@ deferred step: nothing cache-side is implemented now; this plan covers the
 scratchpad/node side only.** Parent plan:
 `docs/plans/2026-11-11-fig12-edp-plan.md`. Sources: SpinalFlow paper
 (Narayanan et al., ISCA 2020); lays model
-`src/lays/weight_trace_gen/spinalflow/SpinalFlowGen.h`;
+`src/lays/tracer/spinalflow/SpinalFlowGen.h`;
 `zoo/wt500_fig3cfg/walkthroughs/spinalflow.md`;
 `docs/weight_trace_gen_archs.md` §8; campaign `zoo/wt500_fig3cfg/arch.yaml`
 (16 nodes x 4 PEs, L1 weight 32 KB, BW_WEIGHT 8, BW_VMEM 32, BW_PSUM 16,
@@ -35,7 +35,7 @@ L1 vmem/psum 1 KB).
      spikes x cout_n per node, summed over nodes.
    - **step_cycles cannot supply this count.** `assemble_layer_traces`
      stores mac_cycles as the MAX over the 16 nodes per step
-     (`src/lays/weight_trace_gen/weight_trace.py:174`): right for latency,
+     (`src/lays/tracer/weight_trace.py:174`): right for latency,
      wrong for energy (energy needs the SUM of work over nodes).
      `lif_cycles` is always None for trace-driven archs.
 4. **The lays model contains no compute hardware at all** (no accumulate,

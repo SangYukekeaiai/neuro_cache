@@ -1,4 +1,4 @@
-"""python -m lays.weight_trace_gen: the gen CLI, its schedule/trace consistency
+"""python -m lays.tracer: the gen CLI, its schedule/trace consistency
 check, and its --stream output."""
 import argparse
 import dataclasses
@@ -15,10 +15,10 @@ import pytest
 
 from lays.nocsim.step_cycles import load_step_cycles, save_step_cycles  # noqa: E402
 from lays.scheduler.artifact import check_schedule_matches_trace  # noqa: E402
-from lays.weight_trace_gen import ComputeCycles  # noqa: E402
-from lays.weight_trace_gen.weight_trace import (CoreEntry, LayerWeightTrace, TickEntry,  # noqa: E402
+from lays.tracer import ComputeCycles  # noqa: E402
+from lays.tracer.weight_trace import (CoreEntry, LayerWeightTrace, TickEntry,  # noqa: E402
                                            TileWeightTrace)
-import lays.weight_trace_gen.cli as gwt  # noqa: E402
+import lays.tracer.cli as gwt  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 
@@ -173,12 +173,12 @@ def test_stream_is_byte_identical_to_snapshot(tmp_path):
     """`gen --stream` on R9 sample 0 writes the same bytes as the tracked
     stream: the hash equals `sha256sum
     data/demo/loas/streams/resnet19_T4_n5/layer_09_layer2_0_conv2_s00000.wcts`."""
-    if not (REPO / "src/lays/weight_trace_gen/loas/loasgen").exists():
+    if not (REPO / "src/lays/tracer/loas/loasgen").exists():
         pytest.skip("loasgen not built")
     out = tmp_path / "stream.wcts"
     with open(out, "wb") as fh:
         r = subprocess.run(
-            [sys.executable, "-m", "lays.weight_trace_gen", "gen", "--arch", "loas",
+            [sys.executable, "-m", "lays.tracer", "gen", "--arch", "loas",
              "--trace-root", "examples/input_trace/loas", "--trace-dir", "resnet19_T4_n5",
              "--layer", "layer_09_layer2_0_conv2", "--schedule-cache", "examples/schedules",
              "--sample-start", "0", "--sample-count", "1", "--stream"],
@@ -193,8 +193,8 @@ def test_prosperity_sorts_and_reuses_rows_across_t():
         pytest.skip("prosperitygen not built")
     np = pytest.importorskip("numpy")
     from lays.parser.layer import DIM_COUT, DIM_CIN, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
-    from lays.weight_trace_gen import NodeTileSpec
-    from lays.weight_trace_gen.weight_trace import reconstruct_samples
+    from lays.tracer import NodeTileSpec
+    from lays.tracer.weight_trace import reconstruct_samples
 
     trace = np.zeros((2, 1, 1, 4, 4), np.uint8)  # [T, B, Cin, Hin, Win]
     trace[0, 0, 0, 0, 0] = trace[0, 0, 0, 1, 1] = 1  # t=0 row: bits {4, 8}
@@ -216,8 +216,8 @@ def test_prosperity_replays_all_resident_cin_channels():
         pytest.skip("prosperitygen not built")
     np = pytest.importorskip("numpy")
     from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
-    from lays.weight_trace_gen import NodeTileSpec
-    from lays.weight_trace_gen.weight_trace import reconstruct_samples
+    from lays.tracer import NodeTileSpec
+    from lays.tracer.weight_trace import reconstruct_samples
 
     trace = np.zeros((1, 1, 2, 3, 3), np.uint8)
     trace[0, 0, 0, 1, 1] = 1
@@ -243,8 +243,8 @@ def test_prosperity_section3_hand_example_keeps_popcount_order():
         pytest.skip("prosperitygen not built")
     np = pytest.importorskip("numpy")
     from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
-    from lays.weight_trace_gen import NodeTileSpec
-    from lays.weight_trace_gen.weight_trace import reconstruct_samples
+    from lays.tracer import NodeTileSpec
+    from lays.tracer.weight_trace import reconstruct_samples
 
     trace = np.zeros((1, 1, 1, 4, 4), np.uint8)
     for hin, win in ((0, 2), (1, 1), (1, 2), (2, 0), (2, 1)):
@@ -276,8 +276,8 @@ def test_gustavsnn_section4_example1_streams_same_tick_bursts_in_one_core():
     np = pytest.importorskip("numpy")
     from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
     from lays.cachesim.stream import stream_weight_trace
-    from lays.weight_trace_gen import NodeTileSpec
-    from lays.weight_trace_gen.weight_trace import reconstruct_samples
+    from lays.tracer import NodeTileSpec
+    from lays.tracer.weight_trace import reconstruct_samples
 
     trace = np.zeros((1, 1, 2, 4, 4), np.uint8)
     for hin, win in ((0, 2), (1, 1), (1, 2), (2, 0), (2, 1)):
@@ -328,8 +328,8 @@ def test_gustavsnn_section4_example2_streams_wave2_in_one_core():
     np = pytest.importorskip("numpy")
     from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
     from lays.cachesim.stream import stream_weight_trace
-    from lays.weight_trace_gen import NodeTileSpec
-    from lays.weight_trace_gen.weight_trace import reconstruct_samples
+    from lays.tracer import NodeTileSpec
+    from lays.tracer.weight_trace import reconstruct_samples
 
     trace = np.zeros((1, 1, 1, 9, 3), np.uint8)
     for win in (0, 1):
@@ -370,8 +370,8 @@ def test_gustavsnn_campaign_width_four_regroups_waves_from_schedule_shape():
     np = pytest.importorskip("numpy")
     from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
     from lays.cachesim.stream import stream_weight_trace
-    from lays.weight_trace_gen import NodeTileSpec
-    from lays.weight_trace_gen.weight_trace import node_level_spatial_product, reconstruct_samples
+    from lays.tracer import NodeTileSpec
+    from lays.tracer.weight_trace import node_level_spatial_product, reconstruct_samples
 
     strategy = {
         "NodeLevel": {
@@ -445,7 +445,7 @@ def test_gustavsnn_campaign_width_four_regroups_waves_from_schedule_shape():
 
 
 def test_reconstruct_samples_rejects_wave_width_for_other_architectures():
-    from lays.weight_trace_gen.weight_trace import reconstruct_samples
+    from lays.tracer.weight_trace import reconstruct_samples
 
     with pytest.raises(ValueError, match="only valid for gustavsnn"):
         reconstruct_samples("loas", None, [], [], "x", "y", {}, 1, wave_width=4)
@@ -462,9 +462,9 @@ def test_native_1x1_uses_zero_padding_and_the_selected_token(arch, exe, bursts, 
         pytest.skip(f"{exe} not built")
     np = pytest.importorskip("numpy")
     from lays.parser.layer import DIM_COUT, DIM_CIN, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
-    from lays.weight_trace_gen import NodeTileSpec
-    from lays.weight_trace_gen.trace import build_workload_from_trace
-    from lays.weight_trace_gen.weight_trace import reconstruct_samples
+    from lays.tracer import NodeTileSpec
+    from lays.tracer.trace import build_workload_from_trace
+    from lays.tracer.weight_trace import reconstruct_samples
 
     trace = np.zeros((2, 1, 1, 3, 1), np.uint8)
     trace[:, 0, 0, 1, 0] = 1

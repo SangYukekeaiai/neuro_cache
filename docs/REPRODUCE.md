@@ -45,16 +45,16 @@ one `<layer>.npy` per layer (`scripts/pipeline.py:40-41`), e.g.
 - `meta.json` `layers`: layer name to the input shape `[T, B, Cin, Hin, Win]`, five
   positive ints (`scripts/pipeline.py:201-213`).
 - `meta.json` `layer_params`: the same layer names to `{"cout", "kernel", "stride"}`,
-  positive ints, required for every layer (`src/lays/weight_trace_gen/trace.py:84-105`).
+  positive ints, required for every layer (`src/lays/tracer/trace.py:84-105`).
 - `meta.json` `n_samples`, equal to B, and `dtype`, `"uint8"`
   (`scripts/pipeline.py:205-206`, `scripts/pipeline.py:223-229`).
 - `<layer>.npy`: uint8 0/1 spikes whose shape is exactly the declared
-  `[T, B, Cin, Hin, Win]` (`src/lays/weight_trace_gen/trace.py:74-80`,
+  `[T, B, Cin, Hin, Win]` (`src/lays/tracer/trace.py:74-80`,
   `scripts/pipeline.py:218-222`).
 - Only 3x3 stride-1 layers whose output is at least 1x1 with padding 1 can be replayed;
-  every other layer is left out (`src/lays/weight_trace_gen/trace.py:108-129`). The workload a
+  every other layer is left out (`src/lays/tracer/trace.py:108-129`). The workload a
   schedule is solved for is KH=KW=3, CIN=Cin, COUT=`cout`, HO=Hin, WO=Win, T=T
-  (`src/lays/weight_trace_gen/trace.py:152-162`).
+  (`src/lays/tracer/trace.py:152-162`).
 - A tracked schedule must have been solved for that workload, or the pipeline stops and
   names it (`src/lays/scheduler/artifact.py:129-151`, `scripts/pipeline.py:290-297`).
 - Tags: layer `layer_NN_*` of `vgg16_T4_n5` is `V<NN>` and of `resnet19_T4_n5` is
@@ -103,22 +103,22 @@ python -m lays.scheduler solve-trace --arch loas --trace-root examples/input_tra
 - `solve` and `enumerate` solve one hand-written layer YAML instead, default
   `examples/workloads/sample_snn_layer.yaml` (`src/lays/scheduler/cli.py:22-25`).
 
-### 2. Weight-trace generator: `python -m lays.weight_trace_gen gen`
+### 2. Weight-trace generator: `python -m lays.tracer gen`
 
 ```
-python -m lays.weight_trace_gen gen --arch loas --trace-root examples/input_trace/loas --trace-dir resnet19_T4_n5 --layer layer_09_layer2_0_conv2 --schedule-cache examples/schedules --sample-start 0 --sample-count 1 --out-dir $OUT/weight_traces
-python -m lays.weight_trace_gen gen --arch loas --trace-root examples/input_trace/loas --trace-dir resnet19_T4_n5 --layer layer_09_layer2_0_conv2 --schedule-cache examples/schedules --sample-start 0 --sample-count 1 --stream > $OUT/streams/resnet19_T4_n5/layer_09_layer2_0_conv2_s00000.wcts
+python -m lays.tracer gen --arch loas --trace-root examples/input_trace/loas --trace-dir resnet19_T4_n5 --layer layer_09_layer2_0_conv2 --schedule-cache examples/schedules --sample-start 0 --sample-count 1 --out-dir $OUT/weight_traces
+python -m lays.tracer gen --arch loas --trace-root examples/input_trace/loas --trace-dir resnet19_T4_n5 --layer layer_09_layer2_0_conv2 --schedule-cache examples/schedules --sample-start 0 --sample-count 1 --stream > $OUT/streams/resnet19_T4_n5/layer_09_layer2_0_conv2_s00000.wcts
 ```
 
 - Inputs: the schedule `<schedule-cache>/<arch>/<trace_dir>/<layer>.json`
-  (`src/lays/weight_trace_gen/cli.py:130`), `meta.json` and `<layer>.npy`, and the native replay
-  binary built from `src/lays/weight_trace_gen/loas/` through the bridge named in
-  `src/lays/weight_trace_gen/__init__.py:30-36`.
+  (`src/lays/tracer/cli.py:130`), `meta.json` and `<layer>.npy`, and the native replay
+  binary built from `src/lays/tracer/loas/` through the bridge named in
+  `src/lays/tracer/__init__.py:30-36`.
 - Outputs: the per-step cycle counts
   `$OUT/weight_traces/loas/resnet19_T4_n5/layer_09_layer2_0_conv2/sample_00000.json.gz`
-  (`src/lays/weight_trace_gen/cli.py:140-142`), and with `--stream` one WCTS stream (magic
+  (`src/lays/tracer/cli.py:140-142`), and with `--stream` one WCTS stream (magic
   `WCTRACE1`, `src/lays/cachesim/stream.py:43`) on stdout for exactly one sample
-  (`src/lays/weight_trace_gen/cli.py:301-309`). `--dump-trace PATH` writes the same stream to a
+  (`src/lays/tracer/cli.py:301-309`). `--dump-trace PATH` writes the same stream to a
   file, which is how the pipeline calls it (`scripts/pipeline.py:349-350`).
 
 ### 3. NoC simulator: `python -m lays.nocsim`
@@ -205,10 +205,10 @@ speedup_vs_nocsim`, where `speedup_vs_nocsim` is nocsim cycles / cache-simulator
 
 ## Adding a benchmark
 
-1. Native replay model: `src/lays/weight_trace_gen/<bench>/` with `main.cpp`, the generator
+1. Native replay model: `src/lays/tracer/<bench>/` with `main.cpp`, the generator
    header, `native_bridge.py` and a `Makefile`, as for the five existing ones (loas, ptb,
    spinalflow, prosperity, gustavsnn), and an entry in `ARCH_NATIVE_BRIDGES`
-   (`src/lays/weight_trace_gen/__init__.py:30-36`), which also sets the `--arch` choices
+   (`src/lays/tracer/__init__.py:30-36`), which also sets the `--arch` choices
    (`src/lays/scheduler/cli.py:103`).
 2. `examples/arch/<bench>.yaml` and `examples/node_mapspace/<bench>.yaml`
    (`scripts/pipeline.py:179-183`, `src/lays/scheduler/cli.py:188-198`).

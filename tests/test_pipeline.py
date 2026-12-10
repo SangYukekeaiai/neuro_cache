@@ -313,11 +313,11 @@ def test_summary_lists_module_commands(tmp_path, traces, monkeypatch):
             continue
         assert c[0] == sys.executable and c[1] == "-m", c
         modules.add(c[2])
-    assert modules == {"lays.scheduler", "lays.weight_trace_gen", "lays.nocsim", "lays.cachesim"}
+    assert modules == {"lays.scheduler", "lays.tracer", "lays.nocsim", "lays.cachesim"}
 
 
 def test_layers_all_expands_to_every_valid_layer():
-    from lays.weight_trace_gen.trace import valid_layer_names
+    from lays.tracer.trace import valid_layer_names
     got = pipeline.resolve_layers("loas", ["all"])
     want = set()
     for d in ("vgg16_T4_n5", "resnet19_T4_n5"):

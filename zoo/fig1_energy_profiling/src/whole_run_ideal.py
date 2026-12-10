@@ -5,7 +5,7 @@ import numpy as np
 from lays.nocsim.sim import run_eventsim
 from lays.nocsim.step_cycles import load_step_cycles
 from lays.parser.bitwidths import SNNBitwidths
-from lays.weight_trace_gen.weight_trace import load_schedule,reconstruct_samples,node_level_spatial_product
+from lays.tracer.weight_trace import load_schedule,reconstruct_samples,node_level_spatial_product
 from zoo.fig12_edp.nocsim.energycounts import parse_tc_csv
 from count_case import digest,save,REPO
 from contracts import require_no_gb
@@ -83,7 +83,7 @@ def run(case,trace_root,out,manifest_root=None):
     capture=np.load(trace_root/manifest['capture_relative_dir']/(layer+'.npy'),mmap_mode='r')
     selected=np.ascontiguousarray(capture[:,sample:sample+1])
     assert hashlib.sha256(selected.tobytes()).hexdigest()==receipt['inputs']['capture_sample_sha256']
-    module=importlib.import_module(f'lays.weight_trace_gen.{arch}.native_bridge')
+    module=importlib.import_module(f'lays.tracer.{arch}.native_bridge')
     assert digest(module._BINARY)==receipt['inputs']['generator_sha256']
     artifact,_,tiles=load_schedule(schedule)
     options={'wave_width':node_level_spatial_product(artifact.result['strategy'])} if arch=='gustavsnn' else {}

@@ -196,7 +196,7 @@ def build_manifest(args: argparse.Namespace) -> dict[str, Any]:
         "generator": {
             "reuse": "zoo/fig12_edp/stokes/stage1_worker.py:pipeline generation command",
             "argv": [
-                "{python}", "-m", "lays.weight_trace_gen", "gen",
+                "{python}", "-m", "lays.tracer", "gen",
                 "--arch", "{arch}", "--trace-root", "{trace_root}",
                 "--trace-dir", "{trace_dir}", "--layer", "{layer}",
                 "--schedule-cache", "{schedule_cache}", "--stream",

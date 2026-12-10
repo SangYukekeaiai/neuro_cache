@@ -25,7 +25,7 @@ Two modes:
   data showed 2-5s/sample per (arch, layer).
 
 Neither mode contains any native-bridge dispatch of its own -- both call
-lays.weight_trace_gen.weight_trace.reconstruct_samples, the single consolidated
+lays.tracer.weight_trace.reconstruct_samples, the single consolidated
 dispatcher, and lays.nocsim.step_cycles.save_step_cycles for persistence. This
 module owns only CLI parsing, which combos/samples to iterate, and worker-pool
 setup.
@@ -48,14 +48,14 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 from lays.cachesim.stream import stream_weight_trace
 from lays.nocsim.step_cycles import save_step_cycles
 from lays.scheduler.artifact import check_schedule_matches_trace
-from lays.weight_trace_gen.weight_trace import (
+from lays.tracer.weight_trace import (
     load_schedule,
     node_level_spatial_product,
     reconstruct_samples,
     sample_indices,
 )
-from lays.weight_trace_gen import ARCH_NATIVE_BRIDGES
-from lays.weight_trace_gen.trace import load_layer_trace, valid_layer_names
+from lays.tracer import ARCH_NATIVE_BRIDGES
+from lays.tracer.trace import load_layer_trace, valid_layer_names
 from lays.nocsim.schedule.decode import schedule_from_strategy
 
 # The in-repo traces are a 5-sample subset cut from the full captures
@@ -378,7 +378,7 @@ def run_stream(args: argparse.Namespace) -> int:
 # ----------------------------------------------------------------------
 
 def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(prog="python -m lays.weight_trace_gen")
+    parser = argparse.ArgumentParser(prog="python -m lays.tracer")
     subparsers = parser.add_subparsers(dest="command", required=True)
     p = subparsers.add_parser("gen", help="reconstruct weight traces from cached schedules",
                               description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -404,7 +404,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     p.add_argument("--sample-total", type=int,
                    help="Total samples for sample_indices selection; with --sample-count, selects that many from range(sample-total).")
     p.add_argument("--n-samples", type=int, default=100,
-                   help="Fixed, reproducible n-sample subset (lays.weight_trace_gen.weight_trace.sample_indices); "
+                   help="Fixed, reproducible n-sample subset (lays.tracer.weight_trace.sample_indices); "
                         "n=100 (the default) is the canonical subset. Default: 100.")
     p.add_argument("--seed", type=int, default=0, help="Seed for the samples beyond the canonical 100.")
     p.add_argument("--workers", type=int, default=1)

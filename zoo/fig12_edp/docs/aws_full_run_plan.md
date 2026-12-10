@@ -66,7 +66,7 @@ aws s3 sync s3://.../input_trace_delta/ /data/input_trace_delta/
 
 ## 6. Execution pipeline
 
-Stage 1 (counts, no table): per (case, sample): trace gen (`lays.weight_trace_gen`, stream) -> analytic counts -> nocsim + cachesim A + cachesim B -> `run.py count --case <dir> --out <dir>/archx_artifacts/<sample>/counts` -> commit durable rows -> delete trace. 279,500 tasks.
+Stage 1 (counts, no table): per (case, sample): trace gen (`lays.tracer`, stream) -> analytic counts -> nocsim + cachesim A + cachesim B -> `run.py count --case <dir> --out <dir>/archx_artifacts/<sample>/counts` -> commit durable rows -> delete trace. 279,500 tasks.
 
 Orchestration (no Slurm on EC2): a static shard file `shards.txt` lists all (case, sample) indices; each worker runs `worker.sh N_WORKERS WORKER_ID` - a GNU-parallel loop over its shard (`idx % N == id`), ~190 concurrent slots per box, memory-aware packing by tier, writing per-task status rows. Idempotent: finished (case,sample) short-circuits on the result fingerprint. Durable rows sync to S3 every 15 min (`aws s3 sync` of results only, checkpoints stay local).
 

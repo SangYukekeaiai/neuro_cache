@@ -58,7 +58,7 @@ Per box, in order (T71 run_ec2/ scripts wrap steps 2-5):
    `rsync -a --progress /work/nvme/bebv/yyu9/input_trace_delta/ \
     ubuntu@<ip>:/scratch/input_trace/` (~33 GB, run once, then box-to-box
    copy for the other two).
-4. Build natives locally (`make -B` in src/lays/weight_trace_gen/*/ and
+4. Build natives locally (`make -B` in src/lays/tracer/*/ and
    src/lays/cachesim/native/): NEVER reuse binaries from another machine
    (glibc rule from PAUSE-2026-11-11.md).
 5. venv + numpy/PyYAML; `shard_cases.py --shards-file` regenerates cases.

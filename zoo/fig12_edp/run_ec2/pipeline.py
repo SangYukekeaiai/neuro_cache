@@ -114,7 +114,7 @@ def run_case(cfg, task):
     generation = output/'generation.json'
     if not (trace.exists() and generation.exists()):
         directory = Path(cfg['capture_root'])/case['trace_relative_dir']
-        argv = [sys.executable, '-B', '-m', 'lays.weight_trace_gen', 'gen', '--arch', case['arch'],
+        argv = [sys.executable, '-B', '-m', 'lays.tracer', 'gen', '--arch', case['arch'],
                 '--trace-root', str(directory.parent), '--trace-dir', directory.name, '--layer', case['layer'],
                 '--schedule-cache', str(Path(cfg['manifest']).parent/'schedules'), '--stream',
                 '--sample-start', str(sample), '--sample-count', '1', '--workers', '1', '--sample-chunk-size', '1']

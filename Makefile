@@ -5,7 +5,7 @@ PYTHON ?= $(if $(wildcard $(ROOT).baseline/venv/bin/python),$(ROOT).baseline/ven
 build:
 	$(MAKE) -C $(ROOT)src/lays/cachesim/native MODE=release apps
 	$(MAKE) -C $(ROOT)src/lays/nocsim/eventsim
-	$(MAKE) -C $(ROOT)src/lays/weight_trace_gen/loas
+	$(MAKE) -C $(ROOT)src/lays/tracer/loas
 
 demo:
 	$(PYTHON) $(ROOT)scripts/pipeline.py

@@ -146,7 +146,7 @@ def run_case(case, output, memory_gib, energy_table=None):
             return {'status': 'resumed', 'folder': str(folder)}
         trace = folder / 'sample_00000.wcts'; generation = folder / 'generation.json'
         directory = TRACE_ROOT / case['trace_relative_dir']
-        args = [sys.executable, '-m', 'lays.weight_trace_gen', 'gen', '--arch', case['arch'],
+        args = [sys.executable, '-m', 'lays.tracer', 'gen', '--arch', case['arch'],
                 '--trace-root', str(directory.parent), '--trace-dir', directory.name,
                 '--layer', case['layer'], '--schedule-cache', str(MANIFEST.parent/'schedules'),
                 '--stream', '--sample-start', '0', '--sample-count', '1', '--workers', '1']

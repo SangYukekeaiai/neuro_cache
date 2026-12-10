@@ -5,7 +5,7 @@ benchmark, joined into one table.
 Steps: check the inputs under examples/input_trace/<bench>/; take the tracked schedules
 from examples/schedules, solving the missing ones with `python -m lays.scheduler
 solve-trace` into <out>/schedules; build the native tools; `python -m
-lays.weight_trace_gen gen` the step cycles and the WCTS streams; run `python -m
+lays.tracer gen` the step cycles and the WCTS streams; run `python -m
 lays.nocsim --simulate` and `python -m lays.cachesim sweep` over a config grid (default:
 the khkw grid of examples/cache/, or --grid, a JSON array of wcache configs);
 write <out>/results.csv (one row per layer, sample and config) and
@@ -33,8 +33,8 @@ import yaml
 from lays.cachesim.grid import full_grid, write_grid
 from lays.scheduler.artifact import check_schedule_matches_trace
 from lays.util import data_root
-from lays.weight_trace_gen import ARCH_NATIVE_BRIDGES
-from lays.weight_trace_gen.trace import exclusion_reason, layer_params, valid_layer_names
+from lays.tracer import ARCH_NATIVE_BRIDGES
+from lays.tracer.trace import exclusion_reason, layer_params, valid_layer_names
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 # One directory per benchmark: examples/input_trace/<bench>/<trace_dir>/{meta.json,<layer>.npy}.
@@ -178,11 +178,11 @@ def check_bench(spec):
     problems, notes = [], []
     for what, path in (("arch config", ROOT / "examples/arch" / f"{bench}.yaml"),
                        ("dataflow config", ROOT / "examples/node_mapspace" / f"{bench}.yaml"),
-                       ("native model", ROOT / "src/lays/weight_trace_gen" / bench / "Makefile")):
+                       ("native model", ROOT / "src/lays/tracer" / bench / "Makefile")):
         if not path.is_file():
             problems.append(f"no {what} for bench {bench!r}: missing {path.relative_to(ROOT)}")
     if bench not in ARCH_NATIVE_BRIDGES:
-        problems.append(f"bench {bench!r} is not in lays.weight_trace_gen.ARCH_NATIVE_BRIDGES "
+        problems.append(f"bench {bench!r} is not in lays.tracer.ARCH_NATIVE_BRIDGES "
                         f"(known: {sorted(ARCH_NATIVE_BRIDGES)})")
     if bench not in NOCSIM_ARCH:
         problems.append(f"no nocsim arch for bench {bench!r} in pipeline.NOCSIM_ARCH (known: {sorted(NOCSIM_ARCH)})")
@@ -333,11 +333,11 @@ def demo(a):
 
     builds = [["make", "-C", str(ROOT / "src/lays/cachesim/native"), "MODE=release", "apps"],
               ["make", "-C", str(ROOT / "src/lays/nocsim/eventsim")]]
-    if (ROOT / "src/lays/weight_trace_gen" / a.bench / "Makefile").is_file():
-        builds.append(["make", "-C", str(ROOT / "src/lays/weight_trace_gen" / a.bench)])
+    if (ROOT / "src/lays/tracer" / a.bench / "Makefile").is_file():
+        builds.append(["make", "-C", str(ROOT / "src/lays/tracer" / a.bench)])
     run_all(builds, cmds, 1)
 
-    gen = [sys.executable, "-m", "lays.weight_trace_gen", "gen", "--arch", a.bench,
+    gen = [sys.executable, "-m", "lays.tracer", "gen", "--arch", a.bench,
            "--trace-root", str(INPUT_TRACE / a.bench),
            "--schedule-cache", str(sched_root), "--workers", "1"]
     streams = {(d, l, s): out / "streams" / d / f"{l}_s{s:05d}.wcts"

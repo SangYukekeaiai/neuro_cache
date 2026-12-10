@@ -66,11 +66,11 @@ gurobi.lic
 
 # Compiled native binaries (build with: cd <dir> && make)
 src/lays/nocsim/eventsim/eventsim
-src/lays/weight_trace_gen/gustavsnn/gustavgen
-src/lays/weight_trace_gen/loas/loasgen
-src/lays/weight_trace_gen/prosperity/prosperitygen
-src/lays/weight_trace_gen/ptb/ptbgen
-src/lays/weight_trace_gen/spinalflow/spinalflowgen
+src/lays/tracer/gustavsnn/gustavgen
+src/lays/tracer/loas/loasgen
+src/lays/tracer/prosperity/prosperitygen
+src/lays/tracer/ptb/ptbgen
+src/lays/tracer/spinalflow/spinalflowgen
 
 # Local editor and OS files
 .idea/

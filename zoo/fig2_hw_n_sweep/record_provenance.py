@@ -258,7 +258,7 @@ def main():
             record(p) for p in sorted((ROOT / "outputs/feasibility").rglob("*")) if p.is_file()
         ],
         "commands": [
-            "make -C src/lays/weight_trace_gen/spinalflow", "make -C src/lays/nocsim/eventsim",
+            "make -C src/lays/tracer/spinalflow", "make -C src/lays/nocsim/eventsim",
             f"PYTHONPATH=src {python} {prefix}/check_replay.py",
             f"PYTHONPATH=src {python} {prefix}/gen_inputs.py",
             f"PYTHONPATH=src:zoo/fig2_hw_n_sweep/slurm {python} {prefix}/slurm/shard_cases.py --batch-samples --num-shards 250 --cases-per-shard 100",
@@ -276,11 +276,11 @@ def main():
             "slurm/merge_results.py", "slurm/rerun_missing.py", "slurm/assemble_shards.py")],
         "source_files": [record(REPO / name) for name in (
             "src/lays/nocsim/combine.py", "tests/test_weight_dependencies.py",
-            "src/lays/weight_trace_gen/cli.py",
-            "src/lays/weight_trace_gen/spinalflow/SpinalFlowGen.h",
-            "src/lays/weight_trace_gen/spinalflow/native_bridge.py", "src/lays/weight_trace_gen/trace.py")],
+            "src/lays/tracer/cli.py",
+            "src/lays/tracer/spinalflow/SpinalFlowGen.h",
+            "src/lays/tracer/spinalflow/native_bridge.py", "src/lays/tracer/trace.py")],
         "source_patch": None,
-        "binaries": [record(REPO / name) for name in ("src/lays/weight_trace_gen/spinalflow/spinalflowgen", "src/lays/nocsim/eventsim/eventsim")],
+        "binaries": [record(REPO / name) for name in ("src/lays/tracer/spinalflow/spinalflowgen", "src/lays/nocsim/eventsim/eventsim")],
         "outputs": [record(path) for path in output_paths],
         "artifact_counts": {
             "layer_runs": expected_layer_runs,

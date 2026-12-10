@@ -441,7 +441,7 @@ def _generator_command(python: str, arch: str, trace_root: pathlib.Path, trace_d
                        layer: str, schedule_cache: pathlib.Path, *, stream: bool = False,
                        sample_start: int = SAMPLE_START, sample_count: int = SAMPLE_COUNT,
                        out_dir: pathlib.Path | None = None, workers: int = 1) -> list[str]:
-    command = [str(python), "-m", "lays.weight_trace_gen", "gen", "--arch", arch,
+    command = [str(python), "-m", "lays.tracer", "gen", "--arch", arch,
                "--trace-root", str(trace_root), "--trace-dir", trace_dir, "--layer", layer,
                "--schedule-cache", str(schedule_cache), "--sample-start", str(sample_start),
                "--sample-count", str(sample_count)]

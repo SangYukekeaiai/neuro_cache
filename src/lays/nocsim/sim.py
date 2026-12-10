@@ -46,7 +46,7 @@ from lays.parser.layer import (
 )
 from lays.parser.arch import SNNArch
 from lays.parser.bitwidths import SNNBitwidths
-from lays.weight_trace_gen import ArchComputeModel, ComputeCycles
+from lays.tracer import ArchComputeModel, ComputeCycles
 
 from .schedule.decode import decode, schedule_from_strategy
 from .schedule.buf_spatial import BufSpatial
@@ -304,7 +304,7 @@ def _build_parser() -> argparse.ArgumentParser:
         metavar="JSON_GZ",
         help=(
             "path to ONE sample's per-step cycles file (sample_NNNNN.json.gz, "
-            "written by python -m lays.weight_trace_gen gen). "
+            "written by python -m lays.tracer gen). "
             "Charges every schedule step the per-tile mac_cycles stored in "
             "that file instead of a static formula. One file is one sample, "
             "so there is no --sample flag"

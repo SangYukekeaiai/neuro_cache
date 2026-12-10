@@ -21,7 +21,7 @@ def main():
     with (root/'build.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         sources = {}
-        for directory in ('cachesim/native', 'nocsim/eventsim', 'weight_trace_gen'):
+        for directory in ('cachesim/native', 'nocsim/eventsim', 'tracer'):
             for p in (REPO/'src/lays'/directory).rglob('*'):
                 if p.is_file() and 'build' not in p.parts and (p.suffix in ('.cpp', '.h', '.hpp') or p.name == 'Makefile'):
                     sources[str(p.relative_to(REPO))] = worker.digest(p)
@@ -46,7 +46,7 @@ def main():
         run(['make', '-C', 'src/lays/nocsim/eventsim', 'BIN='+str(build/'eventsim'), '-B', '-j2'])
         binaries = [build/'cachesim/cachesim_run', build/'eventsim']
         for arch in ('spinalflow', 'ptb', 'loas', 'gustavsnn', 'prosperity'):
-            directory = REPO/'src/lays/weight_trace_gen'/arch
+            directory = REPO/'src/lays/tracer'/arch
             run(['make', '-C', str(directory), '-B', '-j2'])
             binaries.append(directory/('gustavgen' if arch == 'gustavsnn' else arch+'gen'))
         expected = {'x86_64': 62, 'aarch64': 183}[platform.machine()]

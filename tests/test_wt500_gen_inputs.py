@@ -16,7 +16,7 @@ SPEC.loader.exec_module(GEN)
 
 def _loas_tile(tile_offset=None):
     from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
-    from lays.weight_trace_gen import NodeTileSpec
+    from lays.tracer import NodeTileSpec
 
     return NodeTileSpec(
         dram_i=0,

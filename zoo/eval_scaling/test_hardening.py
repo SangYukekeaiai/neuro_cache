@@ -41,7 +41,7 @@ def test_batch_completeness_before_any_nocsim(
 
     def run(command, log):
         calls.append(command[2])
-        if command[2] == "lays.weight_trace_gen":
+        if command[2] == "lays.tracer":
             trace_dir = scratch / f"es_{point}_{layer}" / "loas" / runner.CAPTURE / layer
             trace_dir.mkdir(parents=True)
             for sample in (3, 4, 5):
@@ -68,12 +68,12 @@ def test_batch_completeness_before_any_nocsim(
         for sample in omitted:
             assert f"sample_{sample:05d}.json.gz" in str(exc.value)
         assert "sample_00003.json.gz" not in str(exc.value)
-        assert calls == ["lays.weight_trace_gen"]
+        assert calls == ["lays.tracer"]
         assert not out.exists()
         assert scratch.exists()
     else:
         assert runner.main() == 0
-        assert calls == ["lays.weight_trace_gen"] + ["lays.nocsim"] * 3
+        assert calls == ["lays.tracer"] + ["lays.nocsim"] * 3
         with out.open() as handle:
             rows = list(csv.DictReader(handle))
         assert [int(row["sample"]) for row in rows] == [3, 4, 5]

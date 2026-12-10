@@ -40,12 +40,12 @@ from lays.parser.layer import (
 )
 from lays.nocsim.schedule.decode import schedule_from_strategy
 from lays.scheduler.artifact import sha256_file
-from lays.weight_trace_gen.trace import (
+from lays.tracer.trace import (
     build_workload_from_trace,
     exclusion_reason,
     valid_layer_names,
 )
-from lays.weight_trace_gen.weight_trace import load_schedule
+from lays.tracer.weight_trace import load_schedule
 
 
 HERE = pathlib.Path(__file__).resolve().parent

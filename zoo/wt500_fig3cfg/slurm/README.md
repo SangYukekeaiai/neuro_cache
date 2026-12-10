@@ -64,7 +64,7 @@ setsid sbatch --partition=normal --cpus-per-task=4 --array=0-N%N \
   --repo "$REPO" --python "$PYTHON"
 ```
 
-Each task invokes `python -m lays.weight_trace_gen gen` once per combo with
+Each task invokes `python -m lays.tracer gen` once per combo with
 `--sample-start 0 --sample-count 500`; the generator writes
 `step_cycles/<arch>/<trace_dir>/<layer>/sample_NNNNN.json.gz`. Then each sample
 is streamed with `--sample-count 1`; stdout is written as

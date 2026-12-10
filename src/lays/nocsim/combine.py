@@ -71,9 +71,9 @@ from lays.parser.layer import (
 )
 from lays.parser.arch import SNNArch
 from lays.parser.bitwidths import SNNBitwidths
-from lays.weight_trace_gen import ArchComputeModel, ComputeCycles
-from lays.weight_trace_gen.dense import DenseStaticComputeModel
-from lays.weight_trace_gen import NodeTileSpec
+from lays.tracer import ArchComputeModel, ComputeCycles
+from lays.tracer.dense import DenseStaticComputeModel
+from lays.tracer import NodeTileSpec
 from lays.nocsim.schedule.tiles import iter_node_tiles
 
 from .core.noc import NoC
@@ -207,14 +207,14 @@ def combine(
     #      which finishes when the slowest PE does. Measured on tile (0,0) of
     #      that layer, per-core spans run 57 / 87 / 126 (min / median / max)
     #      against a stored 127, so one core is 45-69% of the truth. This is
-    #      the same max() weight_trace_gen/weight_trace.py:151 applies when it
+    #      the same max() tracer/weight_trace.py:151 applies when it
     #      writes mac_cycles into the weight trace, which is what makes the two
     #      agree.
     # cycles_by_step (ruling U31):
     # a table read from the weight trace this schedule was reconstructed
     # against. It short-circuits ahead of both other branches and for EITHER
     # arch, because it needs neither a model nor the tile list: the stored
-    # value is already the max over that tile's cores (lays.weight_trace_gen.weight_trace's
+    # value is already the max over that tile's cores (lays.tracer.weight_trace's
     # assemble_layer_traces applies it before writing), which is exactly the
     # reduction the per-tile branch below computes. Skipping iter_node_tiles
     # here is not just an optimization -- with 16 or 128 cores per step it

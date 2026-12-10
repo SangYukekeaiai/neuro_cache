@@ -1,4 +1,4 @@
-from lays.weight_trace_gen.cli import main
+from lays.tracer.cli import main
 
 if __name__ == "__main__":
     raise SystemExit(main())

@@ -3,7 +3,7 @@
 Status: for user review. Parent plan: `docs/plans/2026-11-11-fig12-edp-plan.md`.
 Sources: Prosperity paper (Wei et al., HPCA 2025, arXiv:2503.03379, read in
 full: Secs IV-VII, Table III/IV); lays model
-`src/lays/weight_trace_gen/prosperity/ProsperityGen.h` + `native_bridge.py`;
+`src/lays/tracer/prosperity/ProsperityGen.h` + `native_bridge.py`;
 `zoo/wt500_fig3cfg/walkthroughs/prosperity.md`; `prosperity_infeasibility.md`;
 `zoo/fig12_edp/docs/prosperity_base.md` (BASE needs no special energy
 term; never read temporal_traffic as a count); CAVEATS P1-P3/R1-R5;

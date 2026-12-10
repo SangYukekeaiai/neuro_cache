@@ -13,8 +13,8 @@ import numpy as np
 
 def test_loas_native_records_and_output_words(tmp_path):
     sys.path.insert(0, str(spinal.SRC))
-    from lays.weight_trace_gen import NodeTileSpec
-    from lays.weight_trace_gen.loas import native_bridge as native
+    from lays.tracer import NodeTileSpec
+    from lays.tracer.loas import native_bridge as native
     from lays.cachesim.stream import write_stream_header, write_tile_frame, write_stream_trailer
     capture = spinal.ROOT / "examples/input_trace/loas/vgg16_T4_n5"
     meta = json.loads((capture / "meta.json").read_text())

@@ -1,7 +1,7 @@
-// loasgen -- CLI wrapper around LoASGen.h's reconstruction port.
+// spinalflowgen -- CLI wrapper around SpinalFlowGen.h's reconstruction port.
 //
 // Usage:
-//   loasgen <trace.bin> <task.bin> <out.bin>
+//   spinalflowgen <trace.bin> <task.bin> <out.bin>
 //
 // task.bin (all int32, native-endian):
 //   T, B_full, Cin_full, Hin_full, Win_full
@@ -18,10 +18,9 @@
 //   per tick (ascending): tick_value, num_addresses_at_tick
 //     per address: kh, kw, cin, cout_start, cout_end  (5 int32, tick omitted --
 //     it's the group key above, not repeated per address)
-// See src/lays/weight_trace_gen/tick_output.h for the shared tick-grouping helper this
-// uses -- LoAS's own tick assignment (LoASGen.h) is strictly sequential, so
-// every tick group here has exactly one address, but the wire format and
-// the grouping logic are the same shared shape every arch writes.
+// See src/lays/tracer/tick_output.h for the shared tick-grouping helper.
+// SpinalFlow's own tick assignment (SpinalFlowGen.h) is strictly
+// sequential, so every tick group here has exactly one address.
 
 #include <cstdint>
 #include <cstdio>
@@ -30,7 +29,7 @@
 #include <iostream>
 #include <vector>
 
-#include "LoASGen.h"
+#include "SpinalFlowGen.h"
 #include "../tick_output.h"
 
 namespace {
@@ -39,7 +38,7 @@ int32_t read_i32(std::ifstream& fh) {
     int32_t v;
     fh.read(reinterpret_cast<char*>(&v), sizeof(v));
     if (!fh) {
-        std::cerr << "loasgen: unexpected EOF reading task file\n";
+        std::cerr << "spinalflowgen: unexpected EOF reading task file\n";
         std::exit(2);
     }
     return v;
@@ -53,7 +52,7 @@ void write_i32(std::ostream& fh, int32_t v) {
 
 int main(int argc, char** argv) {
     if (argc != 4) {
-        std::cerr << "usage: loasgen <trace.bin> <task.bin> <out.bin>\n";
+        std::cerr << "usage: spinalflowgen <trace.bin> <task.bin> <out.bin>\n";
         return 2;
     }
     const std::string trace_path = argv[1];
@@ -62,7 +61,7 @@ int main(int argc, char** argv) {
 
     std::ifstream task_fh(task_path, std::ios::binary);
     if (!task_fh) {
-        std::cerr << "loasgen: cannot open task file " << task_path << "\n";
+        std::cerr << "spinalflowgen: cannot open task file " << task_path << "\n";
         return 2;
     }
 
@@ -102,12 +101,12 @@ int main(int argc, char** argv) {
     {
         std::ifstream trace_fh(trace_path, std::ios::binary);
         if (!trace_fh) {
-            std::cerr << "loasgen: cannot open trace file " << trace_path << "\n";
+            std::cerr << "spinalflowgen: cannot open trace file " << trace_path << "\n";
             return 2;
         }
         trace_fh.read(reinterpret_cast<char*>(trace.data()), trace_elems);
         if (!trace_fh) {
-            std::cerr << "loasgen: trace file shorter than expected shape\n";
+            std::cerr << "spinalflowgen: trace file shorter than expected shape\n";
             return 2;
         }
     }
@@ -121,7 +120,7 @@ int main(int argc, char** argv) {
     } else {
         out_file.open(out_path, std::ios::binary);
         if (!out_file) {
-            std::cerr << "loasgen: cannot open output file " << out_path << "\n";
+            std::cerr << "spinalflowgen: cannot open output file " << out_path << "\n";
             return 2;
         }
         out = &out_file;

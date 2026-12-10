@@ -143,7 +143,7 @@ def generator_argv(manifest: dict[str, Any], case: dict[str, Any], python: str) 
     # This is the same argv assembled by stage1_worker.pipeline, including
     # stream mode and one worker.  The wrapper only retains the stdout WCTS.
     return [
-        python, "-m", "lays.weight_trace_gen", "gen",
+        python, "-m", "lays.tracer", "gen",
         "--arch", case["arch"],
         "--trace-root", str(capture_dir.parent),
         "--trace-dir", capture_dir.name,

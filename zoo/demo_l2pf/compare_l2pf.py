@@ -153,12 +153,12 @@ def compare(args):
         ["make", "-C", str(ROOT / "src/lays/cachesim/native"), "MODE=release", "apps"],
         ["make", "-C", str(ROOT / "src/lays/nocsim/eventsim")],
     ]
-    if (ROOT / "src/lays/weight_trace_gen" / args.bench / "Makefile").is_file():
-        builds.append(["make", "-C", str(ROOT / "src/lays/weight_trace_gen" / args.bench)])
+    if (ROOT / "src/lays/tracer" / args.bench / "Makefile").is_file():
+        builds.append(["make", "-C", str(ROOT / "src/lays/tracer" / args.bench)])
     run_all(builds, commands, 1)
 
     gen = [
-        sys.executable, "-m", "lays.weight_trace_gen", "gen", "--arch", args.bench,
+        sys.executable, "-m", "lays.tracer", "gen", "--arch", args.bench,
         "--trace-root", str(pipeline.INPUT_TRACE / args.bench),
         "--schedule-cache", str(schedule_root), "--workers", "1",
     ]

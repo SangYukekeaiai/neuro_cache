@@ -130,7 +130,7 @@ root. After a file is given once in full, later citations use its bare name
 and line: `stats.cpp` is `src/lays/cachesim/native/src/instrument/`,
 `engine.cpp` is `src/lays/cachesim/native/src/core/`, `access_log.h` is
 `src/lays/cachesim/native/include/cachesim/instrument/`, and `cli.py`,
-`trace.py` and `dense.py` are `src/lays/weight_trace_gen/`.
+`trace.py` and `dense.py` are `src/lays/tracer/`.
 
 - **Latency** = `total_cycles` (`stats.cpp:168`), at
   `frequency_MHz = 500`, read from the cachesim row. It is not plotted; it
@@ -285,7 +285,7 @@ resolved, by reading the code rather than the two prose statements.**
 `zoo/fig2_hw_n_sweep/README.md:26-27` says the admitted set is "1x1 (PAD=0)
 or 3x3 (PAD=1) convolutions with stride 1"; `docs/plans/2026-11-04-cin-khkw-concat-layout-plan.md:110-111`
 says `exclusion_reason` "rejects any layer whose kernel is not 3x3
-stride-1". The code is `src/lays/weight_trace_gen/trace.py:101-118`:
+stride-1". The code is `src/lays/tracer/trace.py:101-118`:
 `KERNEL_PADDING = {1: 0, 3: 1}` (`:27`) and the test is
 `if kernel not in KERNEL_PADDING or p["stride"] != 1` (`:111`). **1x1
 stride-1 is admitted; the 2026-11-04 plan doc is stale.** This does not
@@ -421,10 +421,10 @@ a spike-input tensor to a `.wcts` stream to a simulator result is:
 
 ```
 synthetic .npy + meta.json  (trace dir)
-      |  lays.weight_trace_gen.trace: load_layer_trace / build_workload_from_trace
+      |  lays.tracer.trace: load_layer_trace / build_workload_from_trace
       v
 cached schedule JSON  (arch=loas, per layer)
-      |  lays.weight_trace_gen.cli --stream  (native bridge reconstruction)
+      |  lays.tracer.cli --stream  (native bridge reconstruction)
       v
 .wcts stream on stdout, --dump-trace to retain it
       |                                   \
@@ -435,7 +435,7 @@ cacheA row (total_cycles, dram_bytes, ...)
 ```
 
 **The decisive reuse fact, and it is worth stating loudly: the trace loader
-is provenance-agnostic.** `src/lays/weight_trace_gen/trace.py` reads a
+is provenance-agnostic.** `src/lays/tracer/trace.py` reads a
 directory holding one `meta.json` plus one `<layer_name>.npy` per layer, and
 nothing else (`trace.py:4-9`, `load_layer_trace` at `:31-74`). It validates
 the array's shape against `meta["layers"][layer]` (`:68-73`) and derives the
@@ -509,7 +509,7 @@ copies that discipline.
 
 **No synthetic spike-tensor generator exists anywhere in the tree.** A
 search across `src/`, `zoo/` and `tests/` for Bernoulli/binomial/random
-spike construction returns nothing. `src/lays/weight_trace_gen/dense.py` is
+spike construction returns nothing. `src/lays/tracer/dense.py` is
 not it, despite the name: it is the analytic `ArchComputeModel` that assigns
 every tile the same cycle count and "ignores the real trace and the
 NodeTileSpec entirely" (`dense.py:1-9`), returning `[]` for weight addresses
@@ -517,7 +517,7 @@ NodeTileSpec entirely" (`dense.py:1-9`), returning `[]` for weight addresses
 
 ### The `--stream` path to `.wcts`
 
-`lays.weight_trace_gen.cli` (`src/lays/weight_trace_gen/cli.py`) mode 3
+`lays.tracer.cli` (`src/lays/tracer/cli.py`) mode 3
 (`:301-319` for `emit_stream`,
 `:322-379` for `run_stream`) is the path that turns
 a loaded spike tensor into a `.wcts` stream:
@@ -569,7 +569,7 @@ Four pieces, all small, none touching the engine:
    directories (one per density: `meta.json` + three `.npy`). ~120 lines.
    New, because nothing in the tree generates spike tensors.
 2. **`zoo/sensitivity/build_corpus.py`** - for each (layer, density,
-   sample), invokes `weight_trace_gen --stream --dump-trace`, hashes the
+   sample), invokes `tracer --stream --dump-trace`, hashes the
    result, and appends to `provenance.json`. Modeled line-for-line on
    `zoo/concat_vs_khkw/run.py`. New glue, no new mechanism.
 3. **`zoo/sensitivity/mattson.py`** - the reuse-distance consumer: an
@@ -580,7 +580,7 @@ Four pieces, all small, none touching the engine:
 4. **`zoo/sensitivity/aggregate.py` + `plot.py`** - join, aggregate, render.
 
 Explicitly **not** new: any cachesim engine change, any new CLI flag, any
-scheduler/Gurobi run, any change to `weight_trace_gen`.
+scheduler/Gurobi run, any change to `tracer`.
 
 ### The Mattson consumer, and sharing it with Fig 5
 
@@ -717,7 +717,7 @@ blocking questions.
   above with committed ones. Minutes, no simulation.
 - **S2 - generate the corpus.** `gen_synth_inputs.py` writes 9 synthetic
   trace dirs (one per density); `build_corpus.py` drives
-  `weight_trace_gen --stream --dump-trace` over 3 layers x 9 densities x S
+  `tracer --stream --dump-trace` over 3 layers x 9 densities x S
   samples, hashing each stream into `provenance.json`.
   **Gate**: every realized density must match its target within the
   tolerance S2 asserts, and every `check_schedule_matches_trace` must pass.

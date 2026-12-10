@@ -14,11 +14,11 @@ import tempfile
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Dict, List, Tuple
 
-from lays.weight_trace_gen import ComputeCycles
+from lays.tracer import ComputeCycles
 
 if TYPE_CHECKING:
     from lays.scheduler.artifact import ScheduleArtifact
-    from lays.weight_trace_gen.weight_trace import LayerWeightTrace
+    from lays.tracer.weight_trace import LayerWeightTrace
 
 
 STEP_CYCLES_FORMAT = "step_cycles_v1"
@@ -35,7 +35,7 @@ def save_step_cycles(trace: LayerWeightTrace, path: pathlib.Path) -> None:
     Writes to a sibling temp file and os.replace()s it into place, so a
     process killed mid-write (OOM, SLURM time limit, etc.) can never leave
     a truncated file sitting at `path` -- skip-existing checks (this
-    module's callers, weight_trace_gen/cli.py) only ever see either the
+    module's callers, tracer/cli.py) only ever see either the
     complete prior file or nothing, never a corrupted partial one."""
     doc = {
         "format": STEP_CYCLES_FORMAT,

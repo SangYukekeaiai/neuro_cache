@@ -20,19 +20,19 @@ import types
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "src"))
 
 try:
-    import lays.weight_trace_gen.trace  # noqa: F401
+    import lays.tracer.trace  # noqa: F401
 except ImportError:
-    # lays.cachesim.stream needs only `struct`, but lays.weight_trace_gen.weight_trace's
-    # imports reach `from lays.weight_trace_gen.trace import ...`, which pulls in
+    # lays.cachesim.stream needs only `struct`, but lays.tracer.weight_trace's
+    # imports reach `from lays.tracer.trace import ...`, which pulls in
     # numpy, which the wire format has no part in. Where that import cannot be
     # satisfied, a stub stands in so this helper depends on the writer and
     # nothing else.
-    _stub = types.ModuleType("lays.weight_trace_gen.trace")
+    _stub = types.ModuleType("lays.tracer.trace")
     _stub.build_workload_from_trace = None
-    sys.modules["lays.weight_trace_gen.trace"] = _stub
+    sys.modules["lays.tracer.trace"] = _stub
 
 from lays.cachesim.stream import stream_weight_trace  # noqa: E402
-from lays.weight_trace_gen.weight_trace import (CoreEntry, LayerWeightTrace,  # noqa: E402
+from lays.tracer.weight_trace import (CoreEntry, LayerWeightTrace,  # noqa: E402
                                            TickEntry, TileWeightTrace)
 
 N_CORES = 8

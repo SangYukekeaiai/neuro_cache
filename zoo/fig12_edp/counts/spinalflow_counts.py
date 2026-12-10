@@ -472,7 +472,7 @@ def run(args: argparse.Namespace) -> int:
                 # Import the repository helper only after thread pools are capped.
                 if str(SRC) not in sys.path:
                     sys.path.insert(0, str(SRC))
-                from lays.weight_trace_gen.trace import load_layer_trace
+                from lays.tracer.trace import load_layer_trace
 
                 trace = load_layer_trace(capture_dir, layer, mmap=True)
                 samples = _sample_indices(int(trace.shape[1]), args.sample_start,

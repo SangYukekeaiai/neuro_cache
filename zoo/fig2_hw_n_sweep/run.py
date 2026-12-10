@@ -44,7 +44,7 @@ def run_case(case, outputs, generate_weight=True):
     weight_root = outputs / "weight_traces" / f"n{n}"
     if generate_weight:
         invoke([
-            sys.executable, "-m", "lays.weight_trace_gen", "gen", "--arch", "spinalflow",
+            sys.executable, "-m", "lays.tracer", "gen", "--arch", "spinalflow",
             "--trace-root", str(trace.parent), "--trace-dir", trace.name, "--layer", layer,
             "--schedule-cache", str(schedule_cache(n)), "--sample-start", str(sample),
             "--sample-count", "1", "--out-dir", str(weight_root), "--force",
@@ -76,7 +76,7 @@ def run_weight_batch(group, outputs, workers=1):
     trace = NETWORKS[network]
     weight_root = outputs / "weight_traces" / f"n{n}"
     command = [
-        sys.executable, "-m", "lays.weight_trace_gen", "gen", "--arch", "spinalflow",
+        sys.executable, "-m", "lays.tracer", "gen", "--arch", "spinalflow",
         "--trace-root", str(trace.parent), "--trace-dir", trace.name, "--layer", layer,
         "--schedule-cache", str(schedule_cache(n)), "--sample-count", str(SAMPLE_COUNT),
         "--sample-total", str(SAMPLE_TOTAL), "--seed", str(SAMPLE_SEED),

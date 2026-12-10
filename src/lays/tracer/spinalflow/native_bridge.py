@@ -1,8 +1,8 @@
-"""Python bridge to the compiled ptbgen C++ binary, a port of
-reconstruct_tile_sequence_batch + event_to_address + event_to_ticks +
-event_to_cycle. See src/lays/weight_trace_gen/gustavsnn/native_bridge.py for the
-pattern this mirrors (same wire-format shape, same slice-to-requested-
-samples fix for the OOM found there 2026-07-26).
+"""Python bridge to the compiled spinalflowgen C++ binary, a
+port of reconstruct_tile_sequence_batch + event_to_address + event_to_ticks.
+See src/lays/tracer/gustavsnn/native_bridge.py for the pattern this
+mirrors (same wire-format shape, same slice-to-requested-samples fix for
+the OOM found there 2026-07-26).
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, 
 from .. import NodeTileSpec
 
 _HERE = pathlib.Path(__file__).resolve().parent
-_BINARY = _HERE / "ptbgen"
+_BINARY = _HERE / "spinalflowgen"
 
 
 def _pack_task(trace_shape: Sequence[int], tiles: Sequence[NodeTileSpec], sample_indices: Sequence[int]) -> bytes:
@@ -43,11 +43,11 @@ def _pack_task(trace_shape: Sequence[int], tiles: Sequence[NodeTileSpec], sample
 
 
 def _unpack_output(data: bytes, num_tiles: int, sample_indices: Sequence[int]):
-    """Parses the tick-grouped wire format ptbgen's main.cpp now writes
-    (src/lays/weight_trace_gen/tick_output.h): per (tile, sample), tick_value +
+    """Parses the tick-grouped wire format spinalflowgen's main.cpp now
+    writes (src/lays/tracer/tick_output.h): per (tile, sample), tick_value +
     num_addresses_at_tick pairs, addresses without a per-address tick field
     (the tick value is the group key). Yields ticks already in the
-    [{"tick": j, "weight_addresses": [...]}] shape lays.weight_trace_gen.weight_trace.assemble_layer_traces
+    [{"tick": j, "weight_addresses": [...]}] shape lays.tracer.weight_trace.assemble_layer_traces
     expects -- no further adaptation needed."""
     off = 0
     n = len(data)
@@ -66,7 +66,7 @@ def _unpack_output(data: bytes, num_tiles: int, sample_indices: Sequence[int]):
                     addresses.append((kh, kw, cin, cout_start, cout_end))
                 ticks.append({"tick": tick_value, "weight_addresses": addresses})
             yield tile_idx, sample_idx, mac_cycles, ticks
-    assert off == n, f"ptbgen output: {off} bytes consumed, {n} in file (framing bug)"
+    assert off == n, f"spinalflowgen output: {off} bytes consumed, {n} in file (framing bug)"
 
 
 def reconstruct_samples_native(
@@ -81,19 +81,20 @@ def reconstruct_samples_native(
 ):
     """Native-C++ equivalent of the former pure-Python
     reconstruct_samples_for_schedule,
-    specialized to PTB. Same LayerWeightTrace output shape as the Python
-    path. Requires ptbgen to be built first (make in this directory).
+    specialized to SpinalFlow. Same LayerWeightTrace output shape as the
+    Python path. Requires spinalflowgen to be built first
+    (make in this directory).
 
     `tiles` may span multiple (dram_i, noc_i, core_id) triples (multi-node)
     or just dram_i (single-node) -- one subprocess call handles the whole
     flat list either way (see loas/native_bridge.py's docstring for why).
-    lays.weight_trace_gen.weight_trace.assemble_layer_traces owns grouping the flat per-tile results
+    lays.tracer.weight_trace.assemble_layer_traces owns grouping the flat per-tile results
     back into (dram_i, noc_i)-keyed, cross-core-merged LayerWeightTraces."""
-    from lays.weight_trace_gen.weight_trace import assemble_layer_traces
+    from lays.tracer.weight_trace import assemble_layer_traces
 
     if not _BINARY.exists():
         raise FileNotFoundError(
-            f"ptbgen binary not found at {_BINARY} -- build it first: "
+            f"spinalflowgen binary not found at {_BINARY} -- build it first: "
             f"cd {_BINARY.parent} && make"
         )
 

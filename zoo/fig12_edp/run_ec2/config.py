@@ -111,7 +111,7 @@ def scientific_inputs(cfg):
     files = {name: Path(cfg[name]) for name in ('manifest', 'arch_yaml', 'cachesim', 'eventsim',
              'energy_table', 'cache_a', 'cache_b')}
     for arch, binary in zip(ARCHES, ('spinalflowgen', 'ptbgen', 'loasgen', 'gustavgen', 'prosperitygen')):
-        files['generator_'+arch] = root/'src/lays/weight_trace_gen'/arch/binary
+        files['generator_'+arch] = root/'src/lays/tracer'/arch/binary
     paths = [p for p in (root/'src/lays').rglob('*')
              if p.is_file() and p.suffix in ('.py', '.cpp', '.h', '.hpp', '.c')]
     for area in ('counts', 'nocsim'):

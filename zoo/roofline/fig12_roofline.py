@@ -534,7 +534,7 @@ def _roof_config(path: Path, frequency_hz: float, archx_dir: Path,
         backend_source = ""
         if arch_name == "ptb":
             backend_lanes, backend_source = _ptb_backend_lanes(
-                repo_root / "src" / "lays" / "weight_trace_gen" / "ptb" / "PTBGen.h"
+                repo_root / "src" / "lays" / "tracer" / "ptb" / "PTBGen.h"
             )
             if registers is not None and not math.isclose(backend_lanes, registers, rel_tol=0.0, abs_tol=0.0):
                 raise ValueError(f"PTB backend lanes disagree with archx register inventory")

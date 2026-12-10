@@ -344,7 +344,7 @@ def main(argv: list[str] | None = None) -> int:
             generator = [
                 sys.executable,
                 "-m",
-                "lays.weight_trace_gen",
+                "lays.tracer",
                 "gen",
                 "--stream",
                 "--arch",
@@ -392,7 +392,7 @@ def main(argv: list[str] | None = None) -> int:
             [
                 sys.executable,
                 "-m",
-                "lays.weight_trace_gen",
+                "lays.tracer",
                 "gen",
                 "--arch",
                 point.arch,
