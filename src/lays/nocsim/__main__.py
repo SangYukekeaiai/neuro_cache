@@ -23,9 +23,9 @@ from lays.formats.sched_to_tracer_noc_decode import schedule_from_strategy
 from lays.nocsim.core.noc import NoC
 from lays.nocsim.eventsim import run_eventsim
 from lays.nocsim.sim import _solver_result, run_from_json
+from lays.util import data_root
 
-
-_DEFAULT_OUT = "outputs/tc.csv"
+_DEFAULT_OUT = "nocsim/tc.csv"
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -56,9 +56,9 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--out",
-        default=_DEFAULT_OUT,
+        default=str(data_root() / _DEFAULT_OUT),
         metavar="CSV",
-        help=f"output CSV path (default: {_DEFAULT_OUT})",
+        help=f"output CSV path (default: $NEURO_CACHE_DATA/{_DEFAULT_OUT})",
     )
     parser.add_argument(
         "--weight-trace",

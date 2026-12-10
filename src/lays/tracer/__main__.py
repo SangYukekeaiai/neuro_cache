@@ -1,7 +1,7 @@
 """Stage 2 of the generate-once weight-trace pipeline: load a Stage-1-cached
 schedule (no re-solving, no Gurobi) and reconstruct real captured samples
 against it through the arch's native C++ bridge, persisting one JSON per
-sample to outputs/weight_traces/<arch>/<trace_dir>/<layer_name>/sample_<i5>.json.gz.
+sample to $NEURO_CACHE_DATA/tracer/weight_traces/<arch>/<trace_dir>/<layer_name>/sample_<i5>.json.gz.
 That file holds the sample's per-step cycle counts only (what nocsim reads);
 the weight addresses reach the cache simulator through --stream instead.
 
@@ -35,7 +35,7 @@ from __future__ import annotations
 
 import argparse
 from typing import List, Optional
-from lays.util import repo_root
+from lays.util import data_root, repo_root
 ROOT = repo_root()
 
 from lays.formats.shared_constants import ARCH_NAMES
@@ -65,7 +65,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
                    help="--all-layers mode only (default: both).")
     p.add_argument("--trace-root", default=str(DEFAULT_TRACE_ROOT))
     p.add_argument("--schedule-cache", default=str(ROOT / "examples/schedules"))
-    p.add_argument("--out-dir", default=str(ROOT / "outputs/weight_traces"))
+    p.add_argument("--out-dir", default=str(data_root() / "tracer/weight_traces"))
     p.add_argument("--combo-tag", default="",
                    help="Optional path segment inserted as <out-dir>/<arch>/<combo-tag>/<trace-dir>/<layer>/ "
                         "(single-combo mode only). Disambiguates output across arch-config sweeps (e.g. "

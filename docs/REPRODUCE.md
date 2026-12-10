@@ -33,8 +33,8 @@ make build
   `--force`. The pipeline needs it only when a requested layer
   has no schedule in `examples/schedules/` (`scripts/pipeline.py:322-325`).
 - `NEURO_CACHE_DATA` is the root for data kept outside git, default `data/`
-  (`src/lays/util.py:15-24`): the pipeline writes to `$NEURO_CACHE_DATA/demo/<bench>` by
-  default (`scripts/pipeline.py:312-313`).
+  (`src/lays/util.py:15-24`): the pipeline writes to `$NEURO_CACHE_DATA/demo/<bench>` by default
+  (`scripts/pipeline.py:312-313`), a command given no output flag to `scheduler/`, `tracer/weight_traces/` or `nocsim/tc.csv` there.
 
 ## Input contract
 

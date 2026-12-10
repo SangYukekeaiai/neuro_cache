@@ -17,8 +17,8 @@ def data_root() -> pathlib.Path:
 
     Default when unset or empty: <repo>/data.
 
-    Layout under it: demo/<bench>/ is the default output directory
-    written by scripts/pipeline.py, one per benchmark (e.g. demo/loas/).
+    Layout under it (the default outputs): demo/<bench>/ (scripts/pipeline.py),
+    scheduler/{schedule,enumeration}.json, tracer/weight_traces/, nocsim/tc.csv.
     """
     return pathlib.Path(os.environ.get("NEURO_CACHE_DATA")
                         or repo_root() / "data")

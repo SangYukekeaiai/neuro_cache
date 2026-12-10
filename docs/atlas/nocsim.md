@@ -54,11 +54,11 @@ Decoding schedules and enumerating tiles (1.3) live in `src/lays/formats/`, shar
 
 | Entry | Where | Notes |
 |---|---|---|
-| CLI `python -m lays.nocsim` | src/lays/nocsim/__main__.py:86 `main(argv=None) -> int`, run by :177-178 | Works from any cwd once the repo is installed with `pip install -e .` (`package-dir` `src`, pyproject.toml:10-11). Imports `lays.parser` (src/lays/nocsim/__main__.py:16-21) and, through `lays.nocsim.sim`, `lays.formats.shared_tiles` (src/lays/nocsim/sim.py:43), and `lays.formats.shared_constants` through `formats/sched_to_tracer_noc_decode.py` (src/lays/formats/sched_to_tracer_noc_decode.py:39). |
+| CLI `python -m lays.nocsim` | src/lays/nocsim/__main__.py:86 `main(argv=None) -> int`, run by :177-178 | Works from any cwd once the repo is installed with `pip install -e .` (`package-dir` `src`, pyproject.toml:10-11). Imports `lays.parser` (src/lays/nocsim/__main__.py:16-21), `lays.util` (:26) and, through `lays.nocsim.sim`, `lays.formats.shared_tiles` (src/lays/nocsim/sim.py:43), and `lays.formats.shared_constants` through `formats/sched_to_tracer_noc_decode.py` (src/lays/formats/sched_to_tracer_noc_decode.py:39). |
 | `--schedule JSON` (required) | src/lays/nocsim/__main__.py:40 | Raw solver doc, or a `lays.formats.sched_to_tracer_noc_schedule.ScheduleArtifact` (src/lays/formats/sched_to_tracer_noc_schedule.py:24) that nests it under `"result"` (src/lays/nocsim/sim.py:55). |
 | `--layer YAML` (required) | src/lays/nocsim/__main__.py:46 | Read by `lays.parser.layer.SNNProb`. Must match the layer used when solving. |
 | `--arch YAML` (required) | src/lays/nocsim/__main__.py:52 | Read twice: `SNNArch` (for `single_node`) and `SNNBitwidths` (bit widths, `DRAM_LATENCY`). |
-| `--out CSV` (default `outputs/tc.csv`, relative to cwd) | src/lays/nocsim/__main__.py:28, :58 | Suffix `.csv` or `.json` (src/lays/nocsim/core/generator.py:187-195). |
+| `--out CSV` (default `$NEURO_CACHE_DATA/nocsim/tc.csv`, `<repo>/data` when unset, read when the arguments are parsed) | src/lays/nocsim/__main__.py:28, :58-59 | Suffix `.csv` or `.json` (src/lays/nocsim/core/generator.py:187-195). |
 | `--weight-trace JSON_GZ` (optional) | src/lays/nocsim/__main__.py:64 | One per-step cycles `sample_NNNNN.json.gz` (written by `lays.formats.tracer_to_noc_step_cycles.save_step_cycles`, src/lays/formats/tracer_to_noc_step_cycles.py:27, which `python -m lays.tracer gen` calls at src/lays/tracer/generate.py:87, :205); loaded by `lays.formats.tracer_to_noc_step_cycles.load_step_cycles` (src/lays/formats/tracer_to_noc_step_cycles.py:142), giving per-step MAC cycles. |
 | `--simulate` (flag) | src/lays/nocsim/__main__.py:75 | After writing the CSV, runs `src/lays/nocsim/eventsim/eventsim` and prints its 5 counters. |
 | `run(x, prob, bitwidths, out_file, ...)` | src/lays/nocsim/sim.py:72 | Gurobi-variable path (`decode()`); no caller in src/, scripts/ or tests/. |
@@ -199,7 +199,7 @@ Conventions that hold everywhere:
 - `run_eventsim(csv_path, X, Y, dram_port, dram_latency, binary=None) -> Dict[str,int]` (src/lays/nocsim/eventsim.py:19): `subprocess.run(check=True)`; `FileNotFoundError` if not built (:53-57).
 
 **__main__.py**
-- `_DEFAULT_OUT = "outputs/tc.csv"` (src/lays/nocsim/__main__.py:28).
+- `_DEFAULT_OUT = "nocsim/tc.csv"` (src/lays/nocsim/__main__.py:28), relative to `data_root()` (:59).
 - `_build_parser()` (src/lays/nocsim/__main__.py:31): flags in 1.2.
 - `main(argv=None) -> int` (src/lays/nocsim/__main__.py:86): `lays.formats.tracer_to_noc_step_cycles` is imported inside `main` (:108); the comment above it (:105-107) says only the CLI reads the step-cycles file. TC count is re-read from the written file (:127-128). With `--simulate` it re-opens the JSON, rebuilds the Schedule and recomputes X, Y and `NoC(X,Y).dram_port` (:150-156) instead of getting them from combine.
 - `python -m lays.nocsim` runs this `main` and exits with its return code (src/lays/nocsim/__main__.py:177-178).
@@ -344,7 +344,7 @@ packages on the import path.
 10. Values still kept equal by hand across languages or modules: XY routing (src/lays/nocsim/core/noc.py:111 vs src/lays/nocsim/eventsim/NoC.h:34); default `dram_latency=0.25` (src/lays/nocsim/core/generator.py:53 vs src/lays/parser/bitwidths.py:35).
 
 **Config values written as literals**
-12. `outputs/tc.csv` default relative to cwd (src/lays/nocsim/__main__.py:28). Flit width 64 bits (src/lays/nocsim/core/transaction.py:36). Port placement formulas (src/lays/nocsim/core/noc.py:74-82).
+12. `nocsim/tc.csv` default under `data_root()` (src/lays/nocsim/__main__.py:28, :59). Flit width 64 bits (src/lays/nocsim/core/transaction.py:36). Port placement formulas (src/lays/nocsim/core/noc.py:74-82).
 
 **Comments and docstrings that point outside the code**
 16. The comment at src/lays/nocsim/combine.py:212 cites src/lays/tracer/weight_trace.py:151 by line number; it matches today, but line-number citations in code break silently.
@@ -368,8 +368,8 @@ packages on the import path.
 - **Source files read at run time.** `import lays.nocsim.core.transaction` reads src/lays/nocsim/eventsim/constants.h (src/lays/nocsim/core/transaction.py:24, :37), so a copy of the Python package without the eventsim directory fails at import.
 - **External binaries.** `src/lays/nocsim/eventsim/eventsim` (g++ with C++17, make) for `--simulate`. `scripts/pipeline.py` builds it with `make -C src/lays/nocsim/eventsim`; a direct `python -m lays.nocsim --simulate` fails with exit 2 until `make` is run (src/lays/nocsim/eventsim.py:53-57, src/lays/nocsim/__main__.py:158-162).
 - **Inputs.** Tracked: 4 schedules under `examples/schedules/loas/{resnet19_T4_n5,vgg16_T4_n5}/`, the arch YAMLs under `examples/arch/`, and 33 files under `examples/input_trace/loas/` (31 `.npy` spike traces and their two `meta.json`). Not tracked: the layer YAML (`scripts/pipeline.py` writes one per layer from `meta.json`) and the per-step cycles file (written by `python -m lays.tracer gen`).
-- **Data root.** `src/lays/util.py` `data_root()` ($NEURO_CACHE_DATA, default `<repo>/data`) is not used by nocsim.
-- **Hardcoded paths.** None absolute inside nocsim. Relative-to-cwd default output (src/lays/nocsim/__main__.py:28). `scripts/pipeline.py` fixes one arch YAML per benchmark in `NOCSIM_ARCH`.
+- **Data root.** `src/lays/util.py` `data_root()` ($NEURO_CACHE_DATA, default `<repo>/data`) is the base of the default `--out` (src/lays/nocsim/__main__.py:26, :59).
+- **Hardcoded paths.** None absolute inside nocsim. Default output under `data_root()` (src/lays/nocsim/__main__.py:28, :59). `scripts/pipeline.py` fixes one arch YAML per benchmark in `NOCSIM_ARCH`.
 - **Determinism.** nocsim and eventsim are deterministic (sorted groups; tc_id tie-break). Sample selection upstream uses seeded `random.Random` (src/lays/tracer/weight_trace.py:219, :225).
 
 ---

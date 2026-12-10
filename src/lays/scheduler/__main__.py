@@ -13,7 +13,7 @@ from typing import Any, Dict, Optional
 
 from lays.formats.shared_constants import ARCH_NAMES
 from lays.scheduler.report import _print_summary, format_enumeration_summary
-from lays.util import repo_root
+from lays.util import data_root, repo_root
 # gurobipy is imported only inside the handlers that solve, so --help and the
 # skip-cached path of solve-trace run without a Gurobi license.
 
@@ -21,7 +21,7 @@ ROOT = repo_root()
 DEFAULT_LAYER = "examples/workloads/sample_snn_layer.yaml"
 DEFAULT_ARCH = "examples/arch/spinalflow.yaml"
 DEFAULT_DATAFLOW = "examples/node_mapspace/spinalflow.yaml"
-DEFAULT_OUT = "outputs/schedule.json"
+DEFAULT_OUT = "scheduler/schedule.json"
 
 
 def main(argv: Optional[list[str]] = None) -> int:
@@ -56,7 +56,7 @@ def _build_parser() -> argparse.ArgumentParser:
     solve.add_argument(
         "--dataflow", default=DEFAULT_DATAFLOW, help="dataflow YAML path"
     )
-    solve.add_argument("--out", default=DEFAULT_OUT, help="output JSON path")
+    solve.add_argument("--out", default=str(data_root() / DEFAULT_OUT), help="output JSON path")
     solve.add_argument("--time-limit", type=float, default=None, help="seconds")
     solve.add_argument("--mip-gap", type=float, default=None, help="relative MIP gap")
     solve.add_argument(
@@ -74,7 +74,7 @@ def _build_parser() -> argparse.ArgumentParser:
     enum_p.add_argument(
         "--dataflow", default=DEFAULT_DATAFLOW, help="dataflow YAML path"
     )
-    enum_p.add_argument("--out", default="outputs/enumeration.json", help="output JSON path")
+    enum_p.add_argument("--out", default=str(data_root() / "scheduler/enumeration.json"), help="output JSON path")
     enum_p.add_argument("--time-limit", type=float, default=None, help="per-mode seconds")
     enum_p.add_argument("--mip-gap", type=float, default=None, help="per-mode relative MIP gap")
     enum_p.add_argument(
