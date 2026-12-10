@@ -34,7 +34,7 @@ from lays.cachesim.grid import full_grid, write_grid
 from lays.scheduler.artifact import check_schedule_matches_trace
 from lays.util import data_root
 from lays.tracer import ARCH_NATIVE_BRIDGES
-from lays.tracer.trace import exclusion_reason, layer_params, valid_layer_names
+from lays.formats.input_to_sched_tracer_workload import exclusion_reason, layer_params, valid_layer_names
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 # One directory per benchmark: examples/input_trace/<bench>/<trace_dir>/{meta.json,<layer>.npy}.

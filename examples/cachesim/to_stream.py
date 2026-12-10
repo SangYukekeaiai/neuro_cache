@@ -20,16 +20,16 @@ import types
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "src"))
 
 try:
-    import lays.tracer.trace  # noqa: F401
+    import lays.formats.input_to_sched_tracer_workload  # noqa: F401
 except ImportError:
     # lays.cachesim.stream needs only `struct`, but lays.tracer.weight_trace's
-    # imports reach `from lays.tracer.trace import ...`, which pulls in
+    # imports reach `from lays.formats.input_to_sched_tracer_workload import ...`, which pulls in
     # numpy, which the wire format has no part in. Where that import cannot be
     # satisfied, a stub stands in so this helper depends on the writer and
     # nothing else.
-    _stub = types.ModuleType("lays.tracer.trace")
+    _stub = types.ModuleType("lays.formats.input_to_sched_tracer_workload")
     _stub.build_workload_from_trace = None
-    sys.modules["lays.tracer.trace"] = _stub
+    sys.modules["lays.formats.input_to_sched_tracer_workload"] = _stub
 
 from lays.cachesim.stream import stream_weight_trace  # noqa: E402
 from lays.tracer.weight_trace import (CoreEntry, LayerWeightTrace,  # noqa: E402

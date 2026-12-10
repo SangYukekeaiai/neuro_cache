@@ -214,7 +214,7 @@ Evidence and scope:
   (arch, layer) pairs and 30 loader exclusions; its 17 `prosperity`
   `INFEASIBLE` pairs are included in the valid-pair set but have no schedule.
   `schedule_tiles.csv` therefore has 738 schedule rows.
-- `src/lays/tracer/trace.py:100-117` is the shared loader gate:
+- `src/lays/formats/input_to_sched_tracer_workload.py:100-117` is the shared loader gate:
   only 1x1 or 3x3 kernels with stride 1 and positive output dimensions are
   replayable. Thus S4/S5 are loader-policy exclusions, not a claim that the
   native kernels cannot loop over those dimensions.

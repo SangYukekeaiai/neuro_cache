@@ -92,7 +92,7 @@ runs every child with `PYTHONPATH=<repo>/src` prepended
 
 ```
 examples/input_trace/<bench>/<trace_dir>/meta.json + <layer>.npy   (uint8 [T,B,Cin,Hin,Win])
-   | lays.tracer.trace.build_workload_from_trace  (KH=KW=3, PAD=1, COUT from meta.json layer_params)
+   | lays.formats.input_to_sched_tracer_workload.build_workload_from_trace  (KH=KW=3, PAD=1, COUT from meta.json layer_params)
    v
 {"problem": {KH,KW,CIN,COUT,HO,WO,T,shape}}  -> temp YAML -> parser.SNNProb
    | lays.scheduler.solve.solve_best_schedule  (13 TrafficModes, Gurobi, keep lowest score)
@@ -120,19 +120,19 @@ Formats crossing each boundary:
 1. **Input trace.** `meta.json` `layers` maps layer name -> `[T, B, Cin, Hin, Win]`
    (stored subset: T=4, B=5); the `.npy` is that array, uint8.
    `load_layer_trace` refuses a shape that differs from meta.json
-   (`src/lays/tracer/trace.py:75-80`). `meta.json` `layer_params` maps the
+   (`src/lays/formats/input_to_sched_tracer_workload.py:75-80`). `meta.json` `layer_params` maps the
    same names -> `{"cout", "kernel", "stride"}`; `layer_params()`
-   (`src/lays/tracer/trace.py:84`) raises `ValueError` when the dict, the
+   (`src/lays/formats/input_to_sched_tracer_workload.py:84`) raises `ValueError` when the dict, the
    entry, or a positive-int field is missing (keys `LAYER_PARAM_KEYS`, :29;
    bools refused, :97-99). The whole contract (dtype, shape, one `B` per dir,
    `n_samples`, `layer_params`, tracked-schedule staleness) is checked by
    `scripts/pipeline.py --check-bench` (`check_bench`, `scripts/pipeline.py:170`).
-2. **Workload dict.** `build_workload_from_trace` (`src/lays/tracer/trace.py:132`):
+2. **Workload dict.** `build_workload_from_trace` (`src/lays/formats/input_to_sched_tracer_workload.py:132`):
    KH=KW=3 (:26), stride 1, PAD=1 (:30), so HO=Hin, WO=Win (:156); COUT =
    `layer_params[layer]["cout"]` (:159). It raises for a layer `exclusion_reason`
    (:108) names: kernel != 3 or stride != 1 (:117-119; the arch models replay
    only 3x3 stride-1 windows, e.g. `src/lays/tracer/include/archmodels/loas/LoASGen.h:74`
-   reads input row `tile.ho + kh - pad_h`), or HO/WO < 1 (`src/lays/tracer/trace.py:121-122`).
+   reads input row `tile.ho + kh - pad_h`), or HO/WO < 1 (`src/lays/formats/input_to_sched_tracer_workload.py:121-122`).
    `valid_layer_names` (:126) keeps the rest: 25 of the 31 `_n5` layers
    (resnet19 loses layers 01, 08, 15, which are 3x3 stride 2, and the
    shortcuts 03, 10, 17, which are 1x1 stride 2).
@@ -234,7 +234,7 @@ nocsim Schedule + [tracer.NodeTileSpec] --> ARCH_NATIVE_BRIDGES[arch].reconstruc
 Imports across the module packages (the Python packages depend on each other
 in both directions; only the native binaries are one-way):
 
-- `lays.scheduler.artifact` imports `lays.tracer.trace` and
+- `lays.scheduler.artifact` imports `lays.formats.input_to_sched_tracer_workload` and
   `lays.nocsim.schedule.decode` (`src/lays/scheduler/artifact.py:19-20`);
   `lays.scheduler.cli` imports `tracer` for the arch list
   (`src/lays/scheduler/cli.py:16`).
@@ -448,7 +448,7 @@ commands above are repo-relative, so run them from the repo root.
   (:22-24); `main` :28 dispatches `sweep`/`run` before argparse sees the
   native flags (:32-33); `grid` :38-46.
 - `examples/cachesim/to_stream.py` (70 lines): a checked-in fixture -> WCTS on stdout
-  with `n_cores` 8 (:38), stubbing `lays.tracer.trace` when that
+  with `n_cores` 8 (:38), stubbing `lays.formats.input_to_sched_tracer_workload` when that
   import fails, e.g. without numpy (:19-32); see `docs/atlas/cachesim_native.md`.
 
 ### 2.5 `src/lays/util.py` (155 lines)
@@ -500,7 +500,7 @@ Python:
   the same MAC/LIF count for every tile from the loop factors (`_pe_cycles`
   :52, `_lif_cycles` :67 counts only dims with `_A[j][VAR_VMEM]`, :72). Used
   by nocsim when no weight trace is given (`src/lays/nocsim/combine.py:225`).
-- `src/lays/tracer/trace.py`: `KH = KW = 3` :26, `LAYER_PARAM_KEYS` :29, `PAD = 1` :30;
+- `src/lays/formats/input_to_sched_tracer_workload.py`: `KH = KW = 3` :26, `LAYER_PARAM_KEYS` :29, `PAD = 1` :30;
   `load_layer_trace(trace_dir, layer_name, mmap=False)` :39;
   `layer_params(meta, layer_name)` :84; `exclusion_reason(meta, layer_name)` :108
   (kernel/stride, then HO,WO >= 1); `valid_layer_names(meta)` :126;
@@ -903,7 +903,7 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
   each `main.cpp` (e.g. `src/lays/tracer/include/archmodels/loas/main.cpp:116`, :133); no
   such document is in the repo.
 - `src/lays/tracer/__init__.py:85-110` describes per-arch `address.py`
-  modules, and `src/lays/tracer/trace.py:40` an example trace dir `vgg16_T4_B1`;
+  modules, and `src/lays/formats/input_to_sched_tracer_workload.py:40` an example trace dir `vgg16_T4_B1`;
   neither exists.
 - `src/lays/tracer/cli.py:24-25` advises running `--all-layers` "via
   srun on a compute node"; no Slurm file is in the repo.

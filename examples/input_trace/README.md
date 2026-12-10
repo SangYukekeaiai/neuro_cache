@@ -3,7 +3,7 @@
 `loas/<workload>/` holds one `meta.json` (layer name -> input-tensor shape
 `[T, B, Cin, Hin, Win]`) plus one `<layer_name>.npy` per captured layer, binary
 `uint8` spikes over CIFAR-10. Read them through
-`lays.tracer.trace.load_layer_trace` (`src/lays/tracer/trace.py:39`),
+`lays.formats.input_to_sched_tracer_workload.load_layer_trace` (`src/lays/formats/input_to_sched_tracer_workload.py:39`),
 which validates each array against the shape `meta.json` declares.
 
 ## What is committed here, and what is not

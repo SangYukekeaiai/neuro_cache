@@ -16,7 +16,7 @@ from typing import Any, Dict
 
 import yaml
 
-from lays.tracer.trace import build_workload_from_trace
+from lays.formats.input_to_sched_tracer_workload import build_workload_from_trace
 from lays.nocsim.schedule.decode import schedule_from_strategy
 from lays.parser.layer import SNNProb
 

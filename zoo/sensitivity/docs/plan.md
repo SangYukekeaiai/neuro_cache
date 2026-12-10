@@ -129,8 +129,9 @@ a stability contract.
 root. After a file is given once in full, later citations use its bare name
 and line: `stats.cpp` is `src/lays/cachesim/native/src/instrument/`,
 `engine.cpp` is `src/lays/cachesim/native/src/core/`, `access_log.h` is
-`src/lays/cachesim/native/include/cachesim/instrument/`, and `cli.py`,
-`trace.py` and `dense.py` are `src/lays/tracer/`.
+`src/lays/cachesim/native/include/cachesim/instrument/`, `cli.py` and
+`dense.py` are `src/lays/tracer/`, and `input_to_sched_tracer_workload.py` is
+`src/lays/formats/`.
 
 - **Latency** = `total_cycles` (`stats.cpp:168`), at
   `frequency_MHz = 500`, read from the cachesim row. It is not plotted; it
@@ -285,7 +286,7 @@ resolved, by reading the code rather than the two prose statements.**
 `zoo/fig2_hw_n_sweep/README.md:26-27` says the admitted set is "1x1 (PAD=0)
 or 3x3 (PAD=1) convolutions with stride 1"; `docs/plans/2026-11-04-cin-khkw-concat-layout-plan.md:110-111`
 says `exclusion_reason` "rejects any layer whose kernel is not 3x3
-stride-1". The code is `src/lays/tracer/trace.py:101-118`:
+stride-1". The code is `src/lays/formats/input_to_sched_tracer_workload.py:101-118`:
 `KERNEL_PADDING = {1: 0, 3: 1}` (`:27`) and the test is
 `if kernel not in KERNEL_PADDING or p["stride"] != 1` (`:111`). **1x1
 stride-1 is admitted; the 2026-11-04 plan doc is stale.** This does not
@@ -421,7 +422,7 @@ a spike-input tensor to a `.wcts` stream to a simulator result is:
 
 ```
 synthetic .npy + meta.json  (trace dir)
-      |  lays.tracer.trace: load_layer_trace / build_workload_from_trace
+      |  lays.formats.input_to_sched_tracer_workload: load_layer_trace / build_workload_from_trace
       v
 cached schedule JSON  (arch=loas, per layer)
       |  lays.tracer.cli --stream  (native bridge reconstruction)
@@ -435,9 +436,9 @@ cacheA row (total_cycles, dram_bytes, ...)
 ```
 
 **The decisive reuse fact, and it is worth stating loudly: the trace loader
-is provenance-agnostic.** `src/lays/tracer/trace.py` reads a
+is provenance-agnostic.** `src/lays/formats/input_to_sched_tracer_workload.py` reads a
 directory holding one `meta.json` plus one `<layer_name>.npy` per layer, and
-nothing else (`trace.py:4-9`, `load_layer_trace` at `:31-74`). It validates
+nothing else (`input_to_sched_tracer_workload.py:4-9`, `load_layer_trace` at `:31-74`). It validates
 the array's shape against `meta["layers"][layer]` (`:68-73`) and derives the
 workload dims from `meta["layer_params"]` (`build_workload_from_trace`,
 `:127-161`). It does not know, and cannot know, whether the `.npy` came from

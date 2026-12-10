@@ -1137,7 +1137,7 @@ Drivers:
   (docstring `:3`). `load(path)` `:41` turns a v2 example JSON into `lays.tracer.weight_trace`
   dataclasses; `main` `:60` calls `stream_weight_trace(..., n_cores=N_CORES, spatial_factors={3:
   N_CORES}, max_tiles=...)` (`:64-65`, `N_CORES = 8` at `:38`) to stdout. Adds `src/` to `sys.path`
-  (`:20`) and stubs `lays.tracer.trace` when its import fails (numpy absent, `:22-32`). Used by
+  (`:20`) and stubs `lays.formats.input_to_sched_tracer_workload` when its import fails (numpy absent, `:22-32`). Used by
   the four CLI test scripts.
 - Data: `loas_vgg16_layer01_v2.json`, `ptb_resnet19_layer01_v2.json`,
   `prosperity_vgg16_layer01_v2.json`, `spinalflow_vgg16_layer01_v2.json` (JSON v2: tiles -> ticks ->

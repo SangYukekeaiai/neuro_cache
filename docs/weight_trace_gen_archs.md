@@ -39,7 +39,7 @@ internal PEs. See [section 6](#6-gustavsnn-streaming).
 python -m lays.tracer gen --arch ...  cli.py:128 (files) or :301 (--stream)
   check_schedule_matches_trace                  layer shape must match meta.json
   load_schedule -> tiles                        weight_trace.py:23, src/lays/nocsim/schedule/tiles.py:98
-  load_layer_trace -> [T, B, Cin, Hin, Win]     trace.py:39
+  load_layer_trace -> [T, B, Cin, Hin, Win]     input_to_sched_tracer_workload.py:39
   reconstruct_samples                           weight_trace.py:163, picks the arch's bridge
     native_bridge.py                            writes trace.bin + task.bin, runs the binary
       prosperitygen / gustavgen                 loops sample -> tile, calls reconstruct_sample
@@ -311,7 +311,7 @@ not confirm that a borrowed schedule was solved with this repo's current mapspac
 
 - `prosperity/ProsperityGen.h:34` and `prosperity/__init__.py:14` describe `k=16` (KH=KW=4)
   and m=256. Replayable layers have `k=1` for 1x1 kernels or `k=9` for 3x3 kernels
-  (`trace.py:27`, `KERNEL_PADDING`), and `m` varies with the schedule (16 on `layer_07`).
+  (`input_to_sched_tracer_workload.py:27`, `KERNEL_PADDING`), and `m` varies with the schedule (16 on `layer_07`).
 
 ## 7. Reproducing this
 

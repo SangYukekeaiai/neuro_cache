@@ -452,7 +452,7 @@ closed; section 1 holds the dataset note the caption owes the reader.
 
 **Step I2 - the layer set.** "Whole layer set" = every layer the capture's
 `meta.json` marks valid, with the exclusion rules in
-`src/lays/tracer/trace.py`. For the CIFAR-10 capture that is
+`src/lays/formats/input_to_sched_tracer_workload.py`. For the CIFAR-10 capture that is
 **13**: `zoo/wt500_fig3cfg/layer_dim_coverage.md:194` gives `B09/loas_vgg16`
 as **1 GEMM + 12 conv = 13**. The deleted campaign solved exactly 13
 schedules per point, which agreed.

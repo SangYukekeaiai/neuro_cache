@@ -463,7 +463,7 @@ def test_native_1x1_uses_zero_padding_and_the_selected_token(arch, exe, bursts, 
     np = pytest.importorskip("numpy")
     from lays.parser.layer import DIM_COUT, DIM_CIN, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
     from lays.tracer import NodeTileSpec
-    from lays.tracer.trace import build_workload_from_trace
+    from lays.formats.input_to_sched_tracer_workload import build_workload_from_trace
     from lays.tracer.weight_trace import reconstruct_samples
 
     trace = np.zeros((2, 1, 1, 3, 1), np.uint8)

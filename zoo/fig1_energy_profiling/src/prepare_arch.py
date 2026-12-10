@@ -6,7 +6,7 @@ import json
 import math
 
 import yaml
-from lays.tracer.trace import build_workload_from_trace
+from lays.formats.input_to_sched_tracer_workload import build_workload_from_trace
 from zoo.fig12_edp.demo.all_bench.layer_scope import kept
 from schedule_spec import PES, SIZES, ROOT, TRACE, STATE_MARGIN, resident
 

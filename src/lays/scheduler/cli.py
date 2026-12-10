@@ -191,7 +191,7 @@ def _default_arch_yaml(args: argparse.Namespace) -> pathlib.Path:
 
 def _run_solve_trace(args: argparse.Namespace) -> int:
     from lays.scheduler.artifact import sha256_file, solve_and_cache_schedule
-    from lays.tracer.trace import valid_layer_names
+    from lays.formats.input_to_sched_tracer_workload import valid_layer_names
 
     arch = args.arch
     arch_yaml = str(_default_arch_yaml(args))

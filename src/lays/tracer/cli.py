@@ -55,7 +55,7 @@ from lays.tracer.weight_trace import (
     sample_indices,
 )
 from lays.tracer import ARCH_NATIVE_BRIDGES
-from lays.tracer.trace import load_layer_trace, valid_layer_names
+from lays.formats.input_to_sched_tracer_workload import load_layer_trace, valid_layer_names
 from lays.nocsim.schedule.decode import schedule_from_strategy
 
 # The in-repo traces are a 5-sample subset cut from the full captures

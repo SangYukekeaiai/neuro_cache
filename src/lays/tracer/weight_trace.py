@@ -202,7 +202,7 @@ def reconstruct_samples(
     entry point for tracer/cli.py -- callers own the
     trace/worker-pool setup around this, this function owns only the
     dispatch. `trace` should already be loaded (e.g. via
-    lays.tracer.trace.load_layer_trace(..., mmap=True)); this function
+    lays.formats.input_to_sched_tracer_workload.load_layer_trace(..., mmap=True)); this function
     doesn't load it itself so a caller running many samples across
     multiple workers can load it once per worker instead of once per call.
     """

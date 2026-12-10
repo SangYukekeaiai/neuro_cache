@@ -278,7 +278,7 @@ def main():
             "src/lays/nocsim/combine.py", "tests/test_weight_dependencies.py",
             "src/lays/tracer/cli.py",
             "src/lays/tracer/include/archmodels/spinalflow/SpinalFlowGen.h",
-            "src/lays/tracer/include/archmodels/spinalflow/native_bridge.py", "src/lays/tracer/trace.py")],
+            "src/lays/tracer/include/archmodels/spinalflow/native_bridge.py", "src/lays/formats/input_to_sched_tracer_workload.py")],
         "source_patch": None,
         "binaries": [record(REPO / name) for name in ("src/lays/tracer/include/archmodels/spinalflow/spinalflowgen", "src/lays/nocsim/eventsim/eventsim")],
         "outputs": [record(path) for path in output_paths],

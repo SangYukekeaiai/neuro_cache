@@ -317,7 +317,7 @@ def test_summary_lists_module_commands(tmp_path, traces, monkeypatch):
 
 
 def test_layers_all_expands_to_every_valid_layer():
-    from lays.tracer.trace import valid_layer_names
+    from lays.formats.input_to_sched_tracer_workload import valid_layer_names
     got = pipeline.resolve_layers("loas", ["all"])
     want = set()
     for d in ("vgg16_T4_n5", "resnet19_T4_n5"):

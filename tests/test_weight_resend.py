@@ -32,7 +32,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 from lays.nocsim.schedule.decode import LoopItem, Schedule, schedule_from_strategy
 from lays.nocsim.schedule.steps import StepInfo
 from lays.parser.layer import SNNProb
-from lays.tracer.trace import build_workload_from_trace
+from lays.formats.input_to_sched_tracer_workload import build_workload_from_trace
 
 SCHED = ROOT / "examples/schedules/loas"
 TRACES = ROOT / "examples/input_trace/loas"

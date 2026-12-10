@@ -45,16 +45,16 @@ one `<layer>.npy` per layer (`scripts/pipeline.py:40-41`), e.g.
 - `meta.json` `layers`: layer name to the input shape `[T, B, Cin, Hin, Win]`, five
   positive ints (`scripts/pipeline.py:201-213`).
 - `meta.json` `layer_params`: the same layer names to `{"cout", "kernel", "stride"}`,
-  positive ints, required for every layer (`src/lays/tracer/trace.py:84-105`).
+  positive ints, required for every layer (`src/lays/formats/input_to_sched_tracer_workload.py:84-105`).
 - `meta.json` `n_samples`, equal to B, and `dtype`, `"uint8"`
   (`scripts/pipeline.py:205-206`, `scripts/pipeline.py:223-229`).
 - `<layer>.npy`: uint8 0/1 spikes whose shape is exactly the declared
-  `[T, B, Cin, Hin, Win]` (`src/lays/tracer/trace.py:74-80`,
+  `[T, B, Cin, Hin, Win]` (`src/lays/formats/input_to_sched_tracer_workload.py:74-80`,
   `scripts/pipeline.py:218-222`).
 - Only 3x3 stride-1 layers whose output is at least 1x1 with padding 1 can be replayed;
-  every other layer is left out (`src/lays/tracer/trace.py:108-129`). The workload a
+  every other layer is left out (`src/lays/formats/input_to_sched_tracer_workload.py:108-129`). The workload a
   schedule is solved for is KH=KW=3, CIN=Cin, COUT=`cout`, HO=Hin, WO=Win, T=T
-  (`src/lays/tracer/trace.py:152-162`).
+  (`src/lays/formats/input_to_sched_tracer_workload.py:152-162`).
 - A tracked schedule must have been solved for that workload, or the pipeline stops and
   names it (`src/lays/scheduler/artifact.py:129-151`, `scripts/pipeline.py:290-297`).
 - Tags: layer `layer_NN_*` of `vgg16_T4_n5` is `V<NN>` and of `resnet19_T4_n5` is

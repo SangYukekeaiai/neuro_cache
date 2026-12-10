@@ -446,7 +446,7 @@ and layer 13 is a 1x1 GEMM classifier
 
 **Note on the thirteenth layer.** The replay rule admits 1x1 as well as
 3x3 stride-1 - `KERNEL_PADDING = {1: 0, 3: 1}` with a stride-1 check at
-`src/lays/tracer/trace.py:27`, `:111`, rejecting anything else
+`src/lays/formats/input_to_sched_tracer_workload.py:27`, `:111`, rejecting anything else
 with "the arch models replay only 1x1 or 3x3 stride-1 layers". So
 `layer_13_core_classifier` is *not* excluded by the kernel rule, and
 `docs/plans/2026-11-04-cin-khkw-concat-layout-plan.md:110-111` (which says
