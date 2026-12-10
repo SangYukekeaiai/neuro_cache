@@ -20,7 +20,7 @@ about thirty lines of instrumentation. The alternative is the fallback, whose
 cost is stated at the end.
 
 **Path convention.** Repo-relative from the `neuro_cache` root. Short forms:
-`sim.py`, `combine.py`, `step_cycles.py` are `src/lays/nocsim/`;
+`sim.py`, `combine.py` are `src/lays/nocsim/`; `tracer_to_noc_step_cycles.py` is `src/lays/formats/`;
 `generator.py`, `transaction.py` are `src/lays/nocsim/core/`; `dram.py`,
 `weight.py` are `src/lays/nocsim/transactions/`; `EventSim.h`,
 `Transaction.h`, `main.cpp` are `src/lays/nocsim/eventsim/`; `run_case.py` is

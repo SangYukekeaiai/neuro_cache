@@ -1,7 +1,7 @@
 """The weight-trace data model: one layer's trace, per tile, per tick, per core.
 
 LayerWeightTrace is built by lays.tracer.weight_trace (assemble_layer_traces,
-reconstruct_samples); its cycle counts are written by lays.nocsim.step_cycles
+reconstruct_samples); its cycle counts are written by lays.formats.tracer_to_noc_step_cycles
 and its addresses by lays.cachesim.stream.
 """
 

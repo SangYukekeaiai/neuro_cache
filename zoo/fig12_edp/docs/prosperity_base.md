@@ -68,11 +68,11 @@ BASE winner campaign-wide is gustavsnn
 exactly nine keys - format, arch, trace_dir, layer_name, sample_idx,
 workload_dims, dram_num_steps, noc_num_steps, and per-tile
 `{dram_i, noc_i, mac_cycles, lif_cycles}`
-(`src/lays/nocsim/step_cycles.py:40-54`). There is no mode field and no
+(`src/lays/formats/tracer_to_noc_step_cycles.py:40-54`). There is no mode field and no
 field derived from one except the two step counts. A counts script that
 wants the mode must join back to the schedule JSON on
 (arch, trace_dir, layer_name); `StepCycles.check_against`
-(`step_cycles.py:93`) will catch a mis-join, because it compares both step
+(`tracer_to_noc_step_cycles.py:93`) will catch a mis-join, because it compares both step
 counts and the workload dims against the artifact.
 
 The 29 pairs, grouped by benchmark and layer shape

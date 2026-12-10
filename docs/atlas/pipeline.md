@@ -34,7 +34,7 @@ here. Paths are relative to the repo root.
 
 Scope: `src/lays/util.py`, `src/lays/parser/`, `src/lays/scheduler/`,
 `src/lays/tracer/`, the two files the pipeline writes for the simulators
-(`src/lays/nocsim/step_cycles.py`, `src/lays/cachesim/stream.py`), the cache grid and
+(`src/lays/formats/tracer_to_noc_step_cycles.py`, `src/lays/cachesim/stream.py`), the cache grid and
 CLI wrapper (`src/lays/cachesim/grid.py`, `src/lays/cachesim/cli.py`), `scripts/`,
 `examples/`, `examples/input_trace/`, `tests/`, and the build files (`Makefile`,
 `pyproject.toml`, `conftest.py`, `requirements.txt`). The simulator internals
@@ -107,7 +107,7 @@ list[NodeTileSpec]  (dram_i, noc_i, core_id, node_bound{dim}, tile_offset{dim})
    | lays.tracer.weight_trace.assemble_layer_traces (group by (dram_i,noc_i), merge cores per tick, mac = max over cores)
    v
 LayerWeightTrace (one per sample)                                 [python -m lays.tracer gen]
-   |-- lays.nocsim.step_cycles.save_step_cycles -> sample_NNNNN.json.gz --> python -m lays.nocsim --weight-trace F --simulate
+   |-- lays.formats.tracer_to_noc_step_cycles.save_step_cycles -> sample_NNNNN.json.gz --> python -m lays.nocsim --weight-trace F --simulate
    |                                                                       -> stdout "total_cycles  : N"
    '-- lays.cachesim.stream.stream_weight_trace -> WCTS v2 bytes (stdout, or the --dump-trace file)
                                                      --> python -m lays.cachesim sweep --config-grid G --trace X
@@ -168,14 +168,14 @@ Formats crossing each boundary:
    `tile_idx, sample_idx, mac_cycles, num_ticks`, then per tick
    `tick, n_addr`, then `n_addr` x `(kh,kw,cin,cout_start,cout_end)`
    (`write_tick_grouped`, `src/lays/tracer/include/tick_output.h:34`).
-5. **Step-cycles JSON.gz** (`save_step_cycles`, `src/lays/nocsim/step_cycles.py:27`):
+5. **Step-cycles JSON.gz** (`save_step_cycles`, `src/lays/formats/tracer_to_noc_step_cycles.py:27`):
    `{format: "step_cycles_v1" (:24), arch, trace_dir, layer_name, sample_idx,
    workload_dims (the inner "problem" dict, includes "shape"), dram_num_steps,
    noc_num_steps, tiles:[{dram_i, noc_i, mac_cycles, lif_cycles (always null)}]}`
    (:40-54). No weight addresses; those leave only as the WCTS stream (item 6).
    Path: `<out-dir>/<arch>/[<combo-tag>/]<trace_dir>/<layer>/sample_<5 digits>.json.gz`
    (`src/lays/tracer/cli.py:113-116`). `load_step_cycles`
-   (`src/lays/nocsim/step_cycles.py:142`) also
+   (`src/lays/formats/tracer_to_noc_step_cycles.py:142`) also
    reads an older full form (no `format` key, each tile also carrying `ticks`,
    ignored) and raises `ValueError` on any other `format` (:162-165).
 6. **WCTS v2/v3 stream** (`src/lays/cachesim/stream.py`, wire format described in
@@ -228,7 +228,7 @@ nocsim Schedule + [shared_tiles.NodeTileSpec] --> ARCH_NATIVE_BRIDGES[arch].reco
                                                           | (subprocess <arch>gen)
                                                           v
                 lays.formats.tracer_to_noc_cache_weight_trace.LayerWeightTrace{TileWeightTrace{TickEntry{CoreEntry}}}
-                lays.nocsim.step_cycles.StepCycles  (read-back of mac_cycles only, used by nocsim)
+                lays.formats.tracer_to_noc_step_cycles.StepCycles  (read-back of mac_cycles only, used by nocsim)
 ```
 
 Imports across the module packages (the Python packages depend on each other
@@ -243,14 +243,14 @@ in both directions; only the native binaries are one-way):
   `lays.formats.shared_tiles`, `lays.formats.sched_to_tracer_noc_schedule`,
   `lays.formats.tracer_to_noc_cache_weight_trace` and
   `lays.scheduler.artifact` (`src/lays/tracer/weight_trace.py:16-22`); `lays.tracer.cli` also
-  imports `lays.cachesim.stream` and `lays.nocsim.step_cycles`
+  imports `lays.cachesim.stream` and `lays.formats.tracer_to_noc_step_cycles`
   (`src/lays/tracer/cli.py:48-54`); `lays.tracer.dense` imports
   `lays.formats.shared_constants` and `lays.formats.sched_to_tracer_noc_decode`
   (`src/lays/tracer/dense.py:17-18`).
 - `nocsim` imports `tracer` (`src/lays/nocsim/combine.py:75`), `lays.formats.shared_tiles` (`src/lays/nocsim/combine.py:74`, :76-77,
-  `src/lays/nocsim/sim.py:49`, `src/lays/nocsim/step_cycles.py:17`), `lays.formats.shared_constants`
-  (`src/lays/nocsim/schedule/buf_spatial.py:47`) and, for type checking only,
-  `lays.formats.tracer_to_noc_cache_weight_trace` (`src/lays/nocsim/step_cycles.py:21`).
+  `src/lays/nocsim/sim.py:49`), `lays.formats.shared_constants`
+  (`src/lays/nocsim/schedule/buf_spatial.py:47`) and, inside `main`,
+  `lays.formats.tracer_to_noc_step_cycles` (`src/lays/nocsim/sim.py:347`).
 - `lays.cachesim.stream` needs only `struct` at run time
   (`src/lays/cachesim/stream.py:10-14`); the C++ under `src/lays/cachesim/native` has no
   Python dependency.
@@ -402,7 +402,7 @@ first file, the rest in the second; each line number below is in the file its na
   drawn at `seed`; n<100 raises (:220-221). Indices refer to the full
   10,000-sample capture.
 
-### 2.3 `src/lays/nocsim/step_cycles.py` (193 lines): the step-cycles file
+### 2.3 `src/lays/formats/tracer_to_noc_step_cycles.py` (193 lines): the step-cycles file
 
 - `STEP_CYCLES_FORMAT = "step_cycles_v1"` :24.
 - `save_step_cycles(trace, path)` :27: format 5 of 1.3, gzip JSON, written to
@@ -800,7 +800,7 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
 - `util.REGIONS`, `util.KINDS` `src/lays/util.py:11-12`: no reader.
 - `lays.scheduler.analysis` (`src/lays/scheduler/analysis/dram_permutation.py:31`,
   :43): no caller in `src/`, `scripts/` or `tests/`.
-- `StepCycles.check_against` `src/lays/nocsim/step_cycles.py:94`: called only by
+- `StepCycles.check_against` `src/lays/formats/tracer_to_noc_step_cycles.py:94`: called only by
   `tests/test_step_cycles.py:44`; `python -m lays.nocsim` reads only `.by_step`
   (`src/lays/nocsim/sim.py:337`).
 - `ArchComputeModel` Protocol `src/lays/formats/shared_tiles.py:205`: its sole
@@ -900,7 +900,7 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
 
 ### 3.7 Stale references in code comments
 
-- `src/lays/nocsim/step_cycles.py:75` cites a `PROGRESS.md` under `src/lays/cachesim`,
+- `src/lays/formats/tracer_to_noc_step_cycles.py:75` cites a `PROGRESS.md` under `src/lays/cachesim`,
   and :102 its entries B173/B179; no such file exists.
 - `tests/test_stream_dump.py:3` points at a shell test `test_stream_flag.sh`
   that is not in `tests/`.

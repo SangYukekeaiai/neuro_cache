@@ -45,7 +45,7 @@ python -m lays.tracer gen --arch ...  cli.py:128 (files) or :301 (--stream)
       prosperitygen / gustavgen                 loops sample -> tile, calls reconstruct_sample
       write_tick_grouped                        tick_output.h:34, groups addresses by tick
     assemble_layer_traces                       weight_trace.py:109, merges cores per tile
-  save_step_cycles   -> sample_NNNNN.json.gz    src/lays/nocsim/step_cycles.py:27, cycles only
+  save_step_cycles   -> sample_NNNNN.json.gz    src/lays/formats/tracer_to_noc_step_cycles.py:27, cycles only
   stream_weight_trace -> WCTS on stdout         src/lays/cachesim/stream.py:178, addresses
 ```
 
@@ -303,7 +303,7 @@ Generation works once these are handled:
 
 From reading the code, not from running it: the borrowed schedules also carry
 `trace_dir: vgg16_T4_all`, so `StepCycles.check_against`
-(`src/lays/nocsim/step_cycles.py:115`) would reject them against a `vgg16_T4_n5` file in
+(`src/lays/formats/tracer_to_noc_step_cycles.py:115`) would reject them against a `vgg16_T4_n5` file in
 `nocsim`. `check_schedule_matches_trace` compares only the layer shape, so it does
 not confirm that a borrowed schedule was solved with this repo's current mapspace.
 

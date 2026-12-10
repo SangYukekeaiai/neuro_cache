@@ -12,7 +12,7 @@ import time
 
 import numpy as np
 
-from lays.nocsim.step_cycles import save_step_cycles
+from lays.formats.tracer_to_noc_step_cycles import save_step_cycles
 from lays.tracer.weight_trace import load_schedule, reconstruct_samples, node_level_spatial_product
 from zoo.fig12_edp.nocsim.driver import run_case as run_noc
 from contracts import require_no_gb

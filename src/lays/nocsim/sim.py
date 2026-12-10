@@ -112,7 +112,7 @@ def run(
                    parameter existed.
         cycles_by_step: Optional ``{(dram_i, noc_i): ComputeCycles}`` table
                    read from the per-step cycles file (sample_NNNNN.json.gz)
-                   of this schedule (``lays.nocsim.step_cycles.load_step_cycles(...).by_step``), passed
+                   of this schedule (``lays.formats.tracer_to_noc_step_cycles.load_step_cycles(...).by_step``), passed
                    straight through to combine(). When given it is the cycle
                    source for every step and both compute_model and trace are
                    ignored (ruling U31). None (default) behaves exactly as
@@ -344,7 +344,7 @@ def main(argv=None) -> int:
         # Imported here, not at module scope: only the CLI -- the one caller
         # that starts from a file path rather than an in-memory table --
         # reads the step-cycles file.
-        from lays.nocsim.step_cycles import load_step_cycles
+        from lays.formats.tracer_to_noc_step_cycles import load_step_cycles
         try:
             cycles_by_step = load_step_cycles(pathlib.Path(args.weight_trace)).by_step
         except (FileNotFoundError, KeyError, ValueError) as exc:

@@ -26,7 +26,7 @@ Two modes:
 
 Neither mode contains any native-bridge dispatch of its own -- both call
 lays.tracer.weight_trace.reconstruct_samples, the single consolidated
-dispatcher, and lays.nocsim.step_cycles.save_step_cycles for persistence. This
+dispatcher, and lays.formats.tracer_to_noc_step_cycles.save_step_cycles for persistence. This
 module owns only CLI parsing, which combos/samples to iterate, and worker-pool
 setup.
 """
@@ -46,7 +46,7 @@ from typing import List, Optional, Sequence
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 
 from lays.cachesim.stream import stream_weight_trace
-from lays.nocsim.step_cycles import save_step_cycles
+from lays.formats.tracer_to_noc_step_cycles import save_step_cycles
 from lays.formats.sched_to_tracer_noc_schedule import check_schedule_matches_trace
 from lays.tracer.weight_trace import (
     load_schedule,
