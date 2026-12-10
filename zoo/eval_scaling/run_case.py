@@ -112,7 +112,7 @@ def _eventsim_geometry(
     """Return the eventsim mesh and DRAM parameters for one schedule."""
 
     from lays.nocsim.core.noc import NoC
-    from lays.nocsim.schedule.decode import schedule_from_strategy
+    from lays.formats.sched_to_tracer_noc_decode import schedule_from_strategy
     from lays.parser.bitwidths import SNNBitwidths
     from lays.parser.layer import (
         DIM_CIN,

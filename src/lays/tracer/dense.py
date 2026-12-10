@@ -12,21 +12,13 @@ from __future__ import annotations
 
 import operator
 from functools import reduce
-from typing import Any, Dict, List
+from typing import Any, List
 
 from lays.formats.shared_constants import _A, VAR_VMEM
-from lays.nocsim.schedule.decode import Schedule
+from lays.formats.sched_to_tracer_noc_decode import Schedule, dim_totals
 from lays.parser.layer import SNNProb
 
 from . import ArchComputeModel, ComputeCycles, NodeTileSpec
-
-
-def _dim_totals(loops) -> Dict[int, int]:
-    """Return {dim: product-of-all-factors} for every dim that appears in loops."""
-    totals: Dict[int, int] = {}
-    for loop in loops:
-        totals[loop.dim] = totals.get(loop.dim, 1) * loop.factor
-    return totals
 
 
 class DenseStaticComputeModel(ArchComputeModel):
@@ -50,8 +42,8 @@ class DenseStaticComputeModel(ArchComputeModel):
         return []
 
     def _pe_cycles(self) -> int:
-        noc_t = _dim_totals(self._schedule.noc_temporal_loops)
-        dram_t = _dim_totals(self._schedule.dram_temporal_loops)
+        noc_t = dim_totals(self._schedule.noc_temporal_loops)
+        dram_t = dim_totals(self._schedule.dram_temporal_loops)
         cycles = 1
         for j, factors in enumerate(self._prob.prob_factors):
             total_j = reduce(operator.mul, factors, 1)
@@ -65,8 +57,8 @@ class DenseStaticComputeModel(ArchComputeModel):
         return cycles
 
     def _lif_cycles(self) -> int:
-        noc_t = _dim_totals(self._schedule.noc_temporal_loops)
-        dram_t = _dim_totals(self._schedule.dram_temporal_loops)
+        noc_t = dim_totals(self._schedule.noc_temporal_loops)
+        dram_t = dim_totals(self._schedule.dram_temporal_loops)
         cycles = 1
         for j, factors in enumerate(self._prob.prob_factors):
             if _A[j][VAR_VMEM] == 0:

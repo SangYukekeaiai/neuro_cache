@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from lays.tracer import ARCH_NATIVE_BRIDGES, NodeTileSpec
-from lays.nocsim.schedule.decode import schedule_from_strategy
+from lays.formats.sched_to_tracer_noc_decode import schedule_from_strategy
 from lays.nocsim.schedule.tiles import iter_node_tiles
 from lays.parser.layer import SNNProb
 from lays.formats.sched_to_tracer_noc_schedule import ScheduleArtifact, read_artifact

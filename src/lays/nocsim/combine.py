@@ -78,7 +78,7 @@ from lays.nocsim.schedule.tiles import iter_node_tiles
 
 from .core.noc import NoC
 from .core.generator import TC_Generator
-from .schedule.decode import Schedule
+from lays.formats.sched_to_tracer_noc_decode import Schedule, dim_totals
 from .schedule.buf_spatial import BufSpatial
 from .schedule.steps import StepInfo
 from .transactions.weight import load_weight
@@ -91,14 +91,6 @@ from .transactions.dram import load_from_dram, store_to_dram
 # ---------------------------------------------------------------------------
 # Private helpers
 # ---------------------------------------------------------------------------
-
-def _dim_totals(loops) -> Dict[int, int]:
-    """Return {dim: product-of-all-factors} for every dim that appears in loops."""
-    totals: Dict[int, int] = {}
-    for loop in loops:
-        totals[loop.dim] = totals.get(loop.dim, 1) * loop.factor
-    return totals
-
 
 def _vals(d: dict) -> List[int]:
     """Flatten a result-dict's values into a plain list of tc_ids."""
@@ -247,7 +239,7 @@ def combine(
     # Number of distinct T values at the NoC temporal level.  Used for the
     # psum same-T data dep: for T-inner-K, consecutive stores of the same T
     # index are exactly T_noc_steps noc_i apart.
-    T_noc_steps = _dim_totals(schedule.noc_temporal_loops).get(DIM_T, 1)
+    T_noc_steps = dim_totals(schedule.noc_temporal_loops).get(DIM_T, 1)
 
     # ── 4. Cross-dram_i dependency tracking ──────────────────────────────
     # DRAM store tc_ids from dram_i-1 gate the corresponding DRAM loads of

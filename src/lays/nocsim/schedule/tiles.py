@@ -43,13 +43,11 @@ from lays.parser.layer import (
     DIM_T, DIM_WO, DIM_HO, DIM_CIN, DIM_KW, DIM_KH, DIM_COUT,
 )
 
-from .decode import Schedule
+from lays.formats.sched_to_tracer_noc_decode import Schedule, dim_totals
 from .steps import StepInfo, _decode_dim  # _decode_dim is private to steps.py --
 # reused directly rather than re-deriving its mixed-radix decoding a second
 # time (matches this codebase's tolerance for a tiny private cross-module
-# import over duplicating nontrivial logic; see combine.py's/dense.py's own
-# duplicated _dim_totals one-liner for the opposite, "duplicate the trivial
-# stuff" convention this module also follows below).
+# import over duplicating nontrivial logic).
 
 # core_id mixed-radix order, inner -> outer. Deliberately matches combine.py's
 # Way-2 NoC layout (X = T*WO*HO, Y = CIN*KW*KH*COUT) so a core_id decomposes
@@ -82,19 +80,6 @@ def decode_core_id(core_id: int, spatial_factors: Dict[int, int]) -> Dict[int, i
     return idx
 
 
-def _dim_totals(loops) -> Dict[int, int]:
-    """Return {dim: product-of-all-factors} for every dim that appears in loops.
-
-    Local copy matching combine.py's/dense.py's own copies of this
-    one-liner -- this codebase's existing convention for tiny per-module
-    helpers rather than a shared cross-module import.
-    """
-    totals: Dict[int, int] = {}
-    for loop in loops:
-        totals[loop.dim] = totals.get(loop.dim, 1) * loop.factor
-    return totals
-
-
 def iter_node_tiles(schedule: Schedule, prob: SNNProb) -> Iterator[NodeTileSpec]:
     """Yield one NodeTileSpec per (dram_i, noc_i, core_id), in solved-schedule
     order. Degenerates exactly to the original single-node-only behavior
@@ -121,8 +106,8 @@ def iter_node_tiles(schedule: Schedule, prob: SNNProb) -> Iterator[NodeTileSpec]
         is_last_K), one per (dram_i, noc_i, core_id) triple.
     """
     si = StepInfo(schedule, prob)
-    dram_t = _dim_totals(schedule.dram_temporal_loops)
-    noc_t = _dim_totals(schedule.noc_temporal_loops)
+    dram_t = dim_totals(schedule.dram_temporal_loops)
+    noc_t = dim_totals(schedule.noc_temporal_loops)
     spatial = schedule.spatial_factors
 
     node_bound: Dict[int, int] = {}

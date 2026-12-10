@@ -11,7 +11,7 @@ from contracts import require_no_gb
 from lays.nocsim.combine import combine
 from lays.nocsim.core.transaction import COUNT
 from lays.nocsim.schedule.buf_spatial import BufSpatial
-from lays.nocsim.schedule.decode import schedule_from_strategy
+from lays.formats.sched_to_tracer_noc_decode import schedule_from_strategy
 from lays.nocsim.schedule.steps import StepInfo
 from lays.parser.arch import SNNArch
 from lays.parser.bitwidths import SNNBitwidths

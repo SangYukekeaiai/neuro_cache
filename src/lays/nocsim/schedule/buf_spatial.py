@@ -48,7 +48,7 @@ from lays.formats.shared_constants import _A, VAR_WEIGHT, VAR_PSUM, VAR_VMEM
 from lays.parser.layer import (
     SNNProb, DIM_KH, DIM_KW, DIM_CIN, DIM_COUT, DIM_HO, DIM_WO, DIM_T,
 )
-from .decode import Schedule
+from lays.formats.sched_to_tracer_noc_decode import Schedule
 
 # Canonical Way-2 spatial loop order, inner → outer
 _WAY2_ORDER: List[int] = [DIM_T, DIM_WO, DIM_HO, DIM_CIN, DIM_KW, DIM_KH, DIM_COUT]

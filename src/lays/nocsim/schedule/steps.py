@@ -43,7 +43,7 @@ from __future__ import annotations
 from typing import Dict, FrozenSet, List, Tuple
 
 from lays.parser.layer import SNNProb, SNN_REDUCTION_DIMS, DIM_T, DIM_COUT
-from .decode import LoopItem, Schedule
+from lays.formats.sched_to_tracer_noc_decode import LoopItem, Schedule, dim_totals
 
 
 # Convenience alias: K dims and T dim as frozensets
@@ -66,8 +66,8 @@ class StepInfo:
         self._dram = schedule.dram_temporal_loops   # inner → outer
 
         # Pre-compute per-dim total iteration counts at each level
-        self._noc_totals:  Dict[int, int] = _compute_totals(self._noc)
-        self._dram_totals: Dict[int, int] = _compute_totals(self._dram)
+        self._noc_totals:  Dict[int, int] = dim_totals(self._noc)
+        self._dram_totals: Dict[int, int] = dim_totals(self._dram)
 
         # How many NoC steps one DRAM step contains. weight_changes needs it to
         # name the step before (dram_i, 0), which is (dram_i - 1, this - 1).
@@ -245,14 +245,6 @@ def _is_dims_innermost(loops: List[LoopItem], target: FrozenSet[int]) -> bool:
         else:
             seen_non_target = True
     return True
-
-
-def _compute_totals(loops: List[LoopItem]) -> Dict[int, int]:
-    """Return {dim: product_of_factors} for all dims in loops."""
-    totals: Dict[int, int] = {}
-    for loop in loops:
-        totals[loop.dim] = totals.get(loop.dim, 1) * loop.factor
-    return totals
 
 
 def _decode_dim(step: int, loops: List[LoopItem], dim: int) -> int:

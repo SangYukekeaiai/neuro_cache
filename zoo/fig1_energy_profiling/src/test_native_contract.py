@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 import yaml
 
-from lays.nocsim.schedule.decode import schedule_from_strategy
+from lays.formats.sched_to_tracer_noc_decode import schedule_from_strategy
 from lays.nocsim.schedule.tiles import iter_node_tiles
 from lays.nocsim.step_cycles import save_step_cycles
 from lays.parser.layer import SNNProb

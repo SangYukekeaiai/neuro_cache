@@ -5,7 +5,7 @@ from pathlib import Path
 
 import yaml
 
-from lays.nocsim.schedule.decode import schedule_from_strategy
+from lays.formats.sched_to_tracer_noc_decode import schedule_from_strategy
 from lays.nocsim.schedule.steps import StepInfo
 from lays.nocsim.schedule.tiles import iter_node_tiles
 from lays.parser.arch import SNNArch
@@ -84,7 +84,7 @@ def main():
     gustav_minimum = inspect('gustavsnn', first, build_workload_from_trace(meta, first)['problem'],
                             ROOT / 'arch/gustavsnn_128k.yaml', cout=PES['gustavsnn'])
     sources = [TRACE / 'meta.json', SCOPE_PATH, Path(__file__),
-               REPO / 'src/lays/nocsim/schedule/decode.py',
+               REPO / 'src/lays/formats/sched_to_tracer_noc_decode.py',
                REPO / 'src/lays/nocsim/schedule/steps.py',
                REPO / 'src/lays/scheduler/objectives/utilization.py',
                REPO / 'src/lays/formats/shared_constants.py',

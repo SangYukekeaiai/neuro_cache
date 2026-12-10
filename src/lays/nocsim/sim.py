@@ -48,7 +48,7 @@ from lays.parser.arch import SNNArch
 from lays.parser.bitwidths import SNNBitwidths
 from lays.tracer import ArchComputeModel, ComputeCycles
 
-from .schedule.decode import decode, schedule_from_strategy
+from lays.formats.sched_to_tracer_noc_decode import decode, schedule_from_strategy
 from .schedule.buf_spatial import BufSpatial
 from .schedule.steps import StepInfo
 from .combine import combine

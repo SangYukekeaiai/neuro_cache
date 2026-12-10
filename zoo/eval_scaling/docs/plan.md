@@ -37,7 +37,7 @@ basename in the text is unambiguous:
 |---|---|
 | `cli.py` | `src/lays/tracer/cli.py` - the cachesim one is always written in full as `src/lays/cachesim/cli.py` |
 | `sim.py` | `src/lays/nocsim/sim.py` |
-| `decode.py` | `src/lays/nocsim/schedule/decode.py` |
+| `sched_to_tracer_noc_decode.py` | `src/lays/formats/sched_to_tracer_noc_decode.py` |
 | `stats.cpp` | `src/lays/cachesim/native/src/instrument/stats.cpp` |
 | `config.cpp` | `src/lays/cachesim/native/src/config.cpp` |
 | `cli_args.h` | `src/lays/cachesim/native/apps/cli_args.h` |
@@ -563,7 +563,7 @@ dataflow is preserved and only the partitioning differs. **Q7.**
 **One number that only a solve can give.** The per-core geometry the cache
 arm needs (7.7) is the schedule's **NoC-level spatial product**: `n_cores` is
 the product of the factors in `strategy.NoCLevel.spatial_splitting.loops`
-(`src/lays/nocsim/schedule/decode.py:272-275`, read for the stream at
+(`src/lays/formats/sched_to_tracer_noc_decode.py:272-275`, read for the stream at
 `src/lays/tracer/cli.py:347-357`), not a field of any config above.
 Whether the multi-node schedule unrolls across 4, 16 or 64 cores is therefore
 **not determinable from the mapspace alone** and is read off the first solves
@@ -938,7 +938,7 @@ geometry.** Two parts:
 - **How 16 nodes map onto cachesim's core/L1/L2 geometry.** The partition is
   `NodeLevel.instances: 16` in the arch yaml, which the stream generator never
   reads; what it reads is the schedule's NoC-level spatial product
-  (`decode.py:272-275`, `cli.py:347-357`), and no solved schedule exists to
+  (`sched_to_tracer_noc_decode.py:272-275`, `cli.py:347-357`), and no solved schedule exists to
   read it from. 7.7 states the three readings rather than picking one. Q12.
 - **~~Whether nocsim exposes a weight-only makespan~~ - DETERMINED.** It does
   not, and none can be assembled from its counters; `docs/q11_row1.md` gives

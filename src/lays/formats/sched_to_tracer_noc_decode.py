@@ -309,3 +309,11 @@ def schedule_from_strategy(strategy: Dict[str, Any], prob: SNNProb) -> Schedule:
         dram_start=dram_start,
         perm_levels=perm_levels,
     )
+
+
+def dim_totals(loops) -> Dict[int, int]:
+    """Return {dim: product-of-all-factors} for every dim that appears in loops."""
+    totals: Dict[int, int] = {}
+    for loop in loops:
+        totals[loop.dim] = totals.get(loop.dim, 1) * loop.factor
+    return totals
