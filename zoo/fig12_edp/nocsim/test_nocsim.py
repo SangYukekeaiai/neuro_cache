@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 import yaml
 
-from lays.cachesim.stream import stream_weight_trace
+from lays.formats.tracer_to_cache_weight_stream import stream_weight_trace
 from lays.nocsim.core.generator import TC_Generator
 from lays.nocsim.core.noc import NoC
 from lays.formats.sched_to_tracer_noc_decode import schedule_from_strategy

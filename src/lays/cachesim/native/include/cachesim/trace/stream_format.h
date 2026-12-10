@@ -8,7 +8,7 @@
 // semantics (that is stream_trace.h).
 //
 // Endianness and alignment. Every multi-byte field is little-endian on the
-// wire whatever the host is, matching the Python producer in src/lays/cachesim/stream.py
+// wire whatever the host is, matching the Python producer in src/lays/formats/tracer_to_cache_weight_stream.py
 // (write_stream_header and friends), which packs every field with `<`. The
 // stream has no alignment guarantee, so every load goes through memcpy and
 // never through a pointer cast into the buffer.
@@ -227,7 +227,7 @@ inline StreamHeader decode_header(const unsigned char* buf, std::size_t len) {
             std::to_string(kFormatVersionV3) +
             "; version 1 streams store [kh, kw, cin, run_start, run_end] records that "
             "cannot hold a non-COUT anchor, so regenerate the stream with the current "
-            "src/lays/cachesim/stream.py");
+            "src/lays/formats/tracer_to_cache_weight_stream.py");
     }
     const std::uint32_t header_bytes = cur.take<std::uint32_t>("header_bytes");
     if (header_bytes != len) {

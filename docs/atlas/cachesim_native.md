@@ -95,8 +95,8 @@ resolver needs nothing else to read the file.
    OUTSIDE that tree, under the repo-root `examples/cachesim/`; they are resolved by the third
    clause below, not by this one. Every name in the tree is unique, so the lookup needs no
    section context: `cachesim_run.cpp` is `apps/cachesim_run.cpp`,
-   `engine.cpp` is `src/core/engine.cpp`, `check.h` is `tests/check.h`, `test_block_pack.cpp` is
-   `tests/layout/test_block_pack.cpp`, and `stream.py` is `src/lays/cachesim/stream.py`. A section or
+   `engine.cpp` is `src/core/engine.cpp`, `check.h` is `tests/check.h`, and `test_block_pack.cpp` is
+   `tests/layout/test_block_pack.cpp`. A section or
    entry heading that names a directory (`apps/` in 2.3, `tests/` in 2.4, `prefetch/` in 2.2) says
    where that section's files sit; it does not change where a name resolves. Exactly one name occurs
    twice in the tree, and the second copy is always spelled with its directory: a bare
@@ -123,7 +123,7 @@ resolver needs nothing else to read the file.
    cross-reference in one entry and a subject in another: `include/cachesim/enum_names.h` is a
    cross-reference in 2.2's `instrument/stats.cpp` entry and again in 2.2's `sweep.cpp` entry, so
    the bares there stay on `src/instrument/stats.cpp` and `src/sweep.cpp`;
-   `src/lays/cachesim/stream.py` is a cross-reference in 2.1's `trace/stream_format.h` entry, so
+   `src/lays/formats/tracer_to_cache_weight_stream.py` is a cross-reference in 2.1's `trace/stream_format.h` entry, so
    the bares there stay on `include/cachesim/trace/stream_format.h`, and a subject in the two
    places named below; and 2.5's `core/engine.h` entry cites `src/core/engine.cpp` and
    `src/instrument/stats.cpp` in the middle of a bullet while its `:257-258`, `:268-273`, `:318`,
@@ -133,10 +133,10 @@ resolver needs nothing else to read the file.
    after it cannot be read against it.
    A path DOES anchor the bares after it wherever it is
    an entry's own subject - a path opening a sub-entry as `` `path`: ``, or heading a bold
-   paragraph. `src/lays/cachesim/stream.py` is a cross-reference in one entry and a subject in
-   two: 2.5's own `src/lays/cachesim/stream.py` bullet, and the "Upstream connection" paragraph,
-   whose eleven bares after `src/lays/cachesim/stream.py:47` are lines of
-   `src/lays/cachesim/stream.py` (`:48`, `:57`, `:61`, `:108`, `:141`, `:152`, `:157`, `:183`,
+   paragraph. `src/lays/formats/tracer_to_cache_weight_stream.py` is a cross-reference in one entry and a subject in
+   two: 2.5's own `src/lays/formats/tracer_to_cache_weight_stream.py` bullet, and the "Upstream connection" paragraph,
+   whose eleven bares after `src/lays/formats/tracer_to_cache_weight_stream.py:47` are lines of
+   `src/lays/formats/tracer_to_cache_weight_stream.py` (`:48`, `:57`, `:61`, `:108`, `:141`, `:152`, `:157`, `:183`,
    `:194`, `:212`, `:219`), each verified against that file.
    In an entry whose heading names a header and source pair, a bare `:N` is always the header and
    `.cpp:N` is line N of the source: under 2.2's
@@ -153,9 +153,9 @@ resolver needs nothing else to read the file.
 > (`src/lays/cachesim/native/include/cachesim/trace/stream_format.h:222-231`, `kFormatVersion = 2` at
 > `trace/stream_format.h:42`, `kFormatVersionV3 = 3` at `:43`). The two versions are byte-identical;
 > they differ only in the per-core tick-ordering contract (1.7). The writer is
-> `lays.cachesim.stream.stream_weight_trace` (`src/lays/cachesim/stream.py:194`), which picks the
+> `lays.formats.tracer_to_cache_weight_stream.stream_weight_trace` (`src/lays/formats/tracer_to_cache_weight_stream.py:194`), which picks the
 > version from the arch rather than from a caller argument -- v3 when `trace.arch == "gustavsnn"`,
-> v2 otherwise (`src/lays/cachesim/stream.py:219`, constants `WCTS_VERSION = 2` `:47` and
+> v2 otherwise (`src/lays/formats/tracer_to_cache_weight_stream.py:219`, constants `WCTS_VERSION = 2` `:47` and
 > `WCTS_VERSION_V3 = 3` `:48`).
 
 There is **no `CMakeLists.txt`**. The native build is `src/lays/cachesim/native/Makefile` (GNU make).
@@ -244,7 +244,7 @@ Inputs come from two Python producers. The configs: `python -m lays.cachesim gri
 takes one object, `cachesim_sweep` a whole file. The trace: `python -m lays.tracer gen --stream`
 writes one layer-sample as a WCTS stream on stdout (`--stream` flag
 `src/lays/tracer/cli.py:383`, `emit_stream` `src/lays/tracer/cli.py:280`, which calls
-`lays.cachesim.stream.stream_weight_trace` at `src/lays/tracer/cli.py:290`), and
+`lays.formats.tracer_to_cache_weight_stream.stream_weight_trace` at `src/lays/tracer/cli.py:290`), and
 `python -m lays.cachesim sweep --config-grid GRID --trace STREAM` replays it.
 
 1. **Config text -> `RunConfig`**: `parse_config` (`src/lays/cachesim/native/src/config.cpp:419`), a strict
@@ -272,8 +272,8 @@ writes one layer-sample as a WCTS stream on stdout (`--stream` flag
 `cachesim_sweep` is the same with steps 4-9 per grid point, `BroadcastSweep` (`src/sweep.cpp:32`)
 driving all engines over one window (`src/sweep.cpp:112`).
 
-**Upstream connection (visible in code).** The WCTS writer is `src/lays/cachesim/stream.py` (2.5). The
-pieces that fix the wire format: `WCTS_VERSION = 2` (`src/lays/cachesim/stream.py:47`),
+**Upstream connection (visible in code).** The WCTS writer is `src/lays/formats/tracer_to_cache_weight_stream.py` (2.5). The
+pieces that fix the wire format: `WCTS_VERSION = 2` (`src/lays/formats/tracer_to_cache_weight_stream.py:47`),
 `WCTS_VERSION_V3 = 3` (`:48`), `WCTS_ADDR_FIELDS = (0, 1, 2, 3, 4)` (`:57`),
 `write_stream_header` (`:61`), `write_tile_frame` (`:108`,
 refuses a run that is empty along `burst_dim` at `:141`), `write_stream_trailer` (`:152`),
@@ -422,7 +422,7 @@ the decoded header -- `ticks_strictly_ascending = header_.format_version == kFor
 (`src/trace/stream_trace.cpp:283-284`) and then `tick <= prev_tick` for v2 against `tick < prev_tick`
 for v3 (`:285`, throwing `std::runtime_error` at `:286-289`); `tick < 0` is refused in both (`:277`).
 The writer applies the mirror-image check, with the word in the message switched the same way
-(`src/lays/cachesim/stream.py:134-140`, format comment `:41-43`). Within one same-tick group nothing
+(`src/lays/formats/tracer_to_cache_weight_stream.py:134-140`, format comment `:41-43`). Within one same-tick group nothing
 beyond file order is defined: the reader stores records in wire order
 (`src/trace/stream_trace.cpp:307-308`) and imposes no sort key on their address fields, and neither
 side caps a group's size. One consequence is that `gap` returns 0 inside a group (`:127`), where v2
@@ -635,7 +635,7 @@ is a line of the file the entry is named after (a source file, not the header na
   cfg), `to_engine_params(cfg)` `:191`.
 
 **trace/stream_format.h** (namespace `cachesim::stream`, header-only; file comment `:1-3` says WCTS
-versions 2 and 3 and `:10-12` names `src/lays/cachesim/stream.py` as the producer)
+versions 2 and 3 and `:10-12` names `src/lays/formats/tracer_to_cache_weight_stream.py` as the producer)
 - Constants `kMagic` `:41`, `kFormatVersion = 2` `:42`, `kFormatVersionV3 = 3` `:43`,
   `kFixedHeaderBytes`=56 `:47`, `kEndMagic`=-1
   `:48`, `kAddrFields`=5 `:49`, `kDims`=7 `:50`; `enum DimCode` `:54`, `enum FieldCode {KH, KW, CIN,
@@ -651,7 +651,7 @@ versions 2 and 3 and `:10-12` names `src/lays/cachesim/stream.py` as the produce
   (see 1.7) and stores the version on the header (`:240`). Version
   check `:222-231`: any value other than 2 or 3 throws, the message names both versions this reader
   speaks (`:226-227`) and says that v1 records cannot hold a
-  non-COUT anchor and to regenerate with `src/lays/cachesim/stream.py`. `burst_span >= 1` is the only check on
+  non-COUT anchor and to regenerate with `src/lays/formats/tracer_to_cache_weight_stream.py`. `burst_span >= 1` is the only check on
   the span (`:262-266`). The later field checks are shared by both versions and their messages say
   so (`:274`, `:283`, `:305`, `:346`, `:367`).
 
@@ -1100,11 +1100,11 @@ Drivers:
 - `cout_golden.sh` + `cout_golden.csv` (run by `make test-cli`,
   `Makefile:147`): converts the committed loas example to a v2 stream, asserts the stream's version
   is 2 (`cout_golden.sh:35-36`) -- it stays v2 because the fixture's arch is not `gustavsnn`
-  (`src/lays/cachesim/stream.py:219`) -- runs a 4-point grid through `build/fixture/cachesim_sweep`
+  (`src/lays/formats/tracer_to_cache_weight_stream.py:219`) -- runs a 4-point grid through `build/fixture/cachesim_sweep`
   (`:12,30-31`), and requires the CSV to equal the golden captured from the v1 reader on the same
   stream, ignoring only `git_commit` and `sim_wall_seconds` (`:38-48`).
 
-### 2.5 `src/lays/cachesim/*.py` and `examples/cachesim/`
+### 2.5 `src/lays/cachesim/*.py`, its WCTS writer `src/lays/formats/tracer_to_cache_weight_stream.py`, and `examples/cachesim/`
 
 - `src/lays/cachesim/__init__.py`: docstring only (`src/lays/cachesim/__init__.py:1`).
 - `src/lays/cachesim/__main__.py`: `python -m lays.cachesim` runs `lays.cachesim.cli.main` (`src/lays/cachesim/__main__.py:1-4`).
@@ -1115,7 +1115,7 @@ Drivers:
   `:20` (the points at one line size; keys stay in `base.json` order); `full_grid` `:44` (line size
   slowest); `write_grid(out_dir, grid, name="khkw")` `:51` (one file per `cin_block` in order of first
   appearance, because `cachesim_sweep` builds one mapper per grid file; returns `{cin_block: path}`).
-- `src/lays/cachesim/stream.py`: the WCTS v2 and v3 writer (module docstring `:1-6`; byte layout and
+- `src/lays/formats/tracer_to_cache_weight_stream.py`: the WCTS v2 and v3 writer (module docstring `:1-6`; byte layout and
   tick-rule comment `:29-43`). Constants
   `WCTS_MAGIC` `:46`, `WCTS_VERSION = 2` `:47`, `WCTS_VERSION_V3 = 3` `:48`,
   `WCTS_FIXED_HEADER_BYTES = 56` `:49`,
@@ -1187,7 +1187,7 @@ Drivers:
 9. Output still names the simulator `wcache`: the comment line the line trace writes
    (`include/cachesim/instrument/line_trace.h:71`) and the one the cache-state log writes
    (`include/cachesim/instrument/cache_state_log.h:60`). The writer's comment points at a plan and a ruling that
-   are not in the repo (`src/lays/cachesim/stream.py:22`, `:26`).
+   are not in the repo (`src/lays/formats/tracer_to_cache_weight_stream.py:22`, `:26`).
 
 ### 3.2 Duplicated logic
 1. Mapper helpers: the checks, `expand`, `locate` and `line_size_terms` live in
@@ -1257,9 +1257,9 @@ Drivers:
    (`src/layout/layout_common.h:138-139`). For stride `s > 1` a run `[start, end)` holds
    `ceil((end - start) / s)` elements, but the decoder asks for `end - start` of them, so the walk
    runs past `run_end` (or is refused as out of range). The writer does the same: `burst_span` is the
-   largest `cout_end - cout_start` (`src/lays/cachesim/stream.py:183`) and `lines_per_burst` expands
+   largest `cout_end - cout_start` (`src/lays/formats/tracer_to_cache_weight_stream.py:183`) and `lines_per_burst` expands
    `burst_span` elements at `burst_stride` (`apps/output.h:38-44`). Unreachable today because
-   `stream_weight_trace` defaults `burst_stride=1` (`src/lays/cachesim/stream.py:194`) and every test uses 1
+   `stream_weight_trace` defaults `burst_stride=1` (`src/lays/formats/tracer_to_cache_weight_stream.py:194`) and every test uses 1
    (`tests/stream_builder.h:112`).
 6. **H9** The header's `burst_span` is never checked against the bursts. `decode_header` only
    requires `burst_span >= 1` (`trace/stream_format.h:262-266`) and `advance` never reads it
@@ -1323,11 +1323,11 @@ What the code needs:
   `python -m lays.cachesim sweep` / `run` need `build/release/cachesim_sweep` / `cachesim_run` and build
   them with `make MODE=release apps` when they are missing (`src/lays/cachesim/cli.py`).
 - **Tests**: `make test` needs only the compiler and bash; `wait -n` in `compile_fail.sh:109` needs
-  bash >= 4.3. `make test-cli` needs `python3` (override with `PYTHON`) and importable `lays.cachesim.stream`
+  bash >= 4.3. `make test-cli` needs `python3` (override with `PYTHON`) and importable `lays.formats.tracer_to_cache_weight_stream`
   and `lays.formats.tracer_to_noc_cache_weight_trace` (`examples/cachesim/to_stream.py:19`, `:21-23`); neither needs
   numpy.
 - **Inputs**: real runs need WCTS **v2 or v3** streams, written by `python -m lays.tracer gen --stream`
-  (`stream_weight_trace`, `src/lays/cachesim/stream.py:194`; v3 only for the `gustavsnn` arch, `:219`)
+  (`stream_weight_trace`, `src/lays/formats/tracer_to_cache_weight_stream.py:194`; v3 only for the `gustavsnn` arch, `:219`)
   from a schedule and the input traces under
   `examples/input_trace/`; `scripts/pipeline.py` writes them under its output directory. Only the five small
   example slices are committed (`examples/cachesim/`). A version-1 stream is refused (top note).
@@ -1373,7 +1373,7 @@ What the code needs:
 - `tests/*.cpp` and the two big shell drivers were summarised from their header comments and
   targeted greps, not read line by line.
 - `src/lays/cachesim/native/compile_flags.txt` was not read (`.txt` is excluded by the reading rules).
-- `src/lays/tracer`, which builds the `LayerWeightTrace` that `stream.py` writes, is covered in
+- `src/lays/tracer`, which builds the `LayerWeightTrace` that `src/lays/formats/tracer_to_cache_weight_stream.py` writes, is covered in
   `docs/atlas/pipeline.md`.
 - `src/lays/cachesim/cli.py` is described without line numbers.
 - `python -m lays.cachesim grid`, `sweep` and `run` were run once on one stream (resnet19 layer 9,

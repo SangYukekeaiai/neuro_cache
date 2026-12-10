@@ -15,7 +15,7 @@ def test_loas_native_records_and_output_words(tmp_path):
     sys.path.insert(0, str(spinal.SRC))
     from lays.formats.shared_tiles import NodeTileSpec
     from lays.tracer.include.archmodels.loas import native_bridge as native
-    from lays.cachesim.stream import write_stream_header, write_tile_frame, write_stream_trailer
+    from lays.formats.tracer_to_cache_weight_stream import write_stream_header, write_tile_frame, write_stream_trailer
     capture = spinal.ROOT / "examples/input_trace/loas/vgg16_T4_n5"
     meta = json.loads((capture / "meta.json").read_text())
     for layer in ("layer_04_features_14", "layer_07_features_24"):

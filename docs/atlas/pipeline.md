@@ -34,7 +34,7 @@ here. Paths are relative to the repo root.
 
 Scope: `src/lays/util.py`, `src/lays/parser/`, `src/lays/scheduler/`,
 `src/lays/tracer/`, the two files the pipeline writes for the simulators
-(`src/lays/formats/tracer_to_noc_step_cycles.py`, `src/lays/cachesim/stream.py`), the cache grid and
+(`src/lays/formats/tracer_to_noc_step_cycles.py`, `src/lays/formats/tracer_to_cache_weight_stream.py`), the cache grid and
 CLI wrapper (`src/lays/cachesim/grid.py`, `src/lays/cachesim/cli.py`), `scripts/`,
 `examples/`, `examples/input_trace/`, `tests/`, and the build files (`Makefile`,
 `pyproject.toml`, `conftest.py`, `requirements.txt`). The simulator internals
@@ -109,7 +109,7 @@ list[NodeTileSpec]  (dram_i, noc_i, core_id, node_bound{dim}, tile_offset{dim})
 LayerWeightTrace (one per sample)                                 [python -m lays.tracer gen]
    |-- lays.formats.tracer_to_noc_step_cycles.save_step_cycles -> sample_NNNNN.json.gz --> python -m lays.nocsim --weight-trace F --simulate
    |                                                                       -> stdout "total_cycles  : N"
-   '-- lays.cachesim.stream.stream_weight_trace -> WCTS v2 bytes (stdout, or the --dump-trace file)
+   '-- lays.formats.tracer_to_cache_weight_stream.stream_weight_trace -> WCTS v2 bytes (stdout, or the --dump-trace file)
                                                      --> python -m lays.cachesim sweep --config-grid G --trace X
                                                            -> CSV, one row per config (G from lays.cachesim.grid)
    scripts/pipeline.py: join on (trace_dir, layer, sample) -> results.csv (speedup_vs_nocsim), summary.md
@@ -178,7 +178,7 @@ Formats crossing each boundary:
    (`src/lays/formats/tracer_to_noc_step_cycles.py:142`) also
    reads an older full form (no `format` key, each tile also carrying `ticks`,
    ignored) and raises `ValueError` on any other `format` (:162-165).
-6. **WCTS v2/v3 stream** (`src/lays/cachesim/stream.py`, wire format described in
+6. **WCTS v2/v3 stream** (`src/lays/formats/tracer_to_cache_weight_stream.py`, wire format described in
    the module comment :29-44 and fixed by the constants :46-58): 56-byte fixed
    header (layout table :29-40; magic `WCTRACE1` :46, version 2 or 3 :47-48,
    written from the `format_version` argument :96), then the 5
@@ -243,7 +243,7 @@ in both directions; only the native binaries are one-way):
   `lays.formats.shared_tiles`, `lays.formats.sched_to_tracer_noc_schedule`,
   `lays.formats.tracer_to_noc_cache_weight_trace` and
   `lays.scheduler.artifact` (`src/lays/tracer/weight_trace.py:16-22`); `lays.tracer.cli` also
-  imports `lays.cachesim.stream` and `lays.formats.tracer_to_noc_step_cycles`
+  imports `lays.formats.tracer_to_cache_weight_stream` and `lays.formats.tracer_to_noc_step_cycles`
   (`src/lays/tracer/cli.py:48-54`); `lays.tracer.dense` imports
   `lays.formats.shared_constants` and `lays.formats.sched_to_tracer_noc_decode`
   (`src/lays/tracer/dense.py:17-18`).
@@ -251,8 +251,8 @@ in both directions; only the native binaries are one-way):
   `src/lays/nocsim/sim.py:49`), `lays.formats.shared_constants`
   (`src/lays/nocsim/schedule/buf_spatial.py:47`) and, inside `main`,
   `lays.formats.tracer_to_noc_step_cycles` (`src/lays/nocsim/sim.py:347`).
-- `lays.cachesim.stream` needs only `struct` at run time
-  (`src/lays/cachesim/stream.py:10-14`); the C++ under `src/lays/cachesim/native` has no
+- `lays.formats.tracer_to_cache_weight_stream` needs only `struct` at run time
+  (`src/lays/formats/tracer_to_cache_weight_stream.py:10-14`); the C++ under `src/lays/cachesim/native` has no
   Python dependency.
 - `scripts/pipeline.py` imports `lays.cachesim.grid`, `lays.formats.sched_to_tracer_noc_schedule`,
   `util` and `tracer` (`scripts/pipeline.py:33-37`) and runs every
@@ -415,9 +415,9 @@ first file, the rest in the second; each line number below is in the file its na
   than `dram_num_steps*noc_num_steps` (:176-182). Read by
   `python -m lays.nocsim --weight-trace` (`src/lays/nocsim/sim.py:335-337`).
 
-### 2.4 `src/lays/cachesim/` Python: `stream.py`, `grid.py`, `cli.py`
+### 2.4 The WCTS writer `src/lays/formats/tracer_to_cache_weight_stream.py` and `src/lays/cachesim/` Python: `grid.py`, `cli.py`
 
-- `src/lays/cachesim/stream.py` (238 lines): constants :46-58 (`_WCTS_BURST_BYTES` = 28, :58).
+- `src/lays/formats/tracer_to_cache_weight_stream.py` (238 lines): constants :46-58 (`_WCTS_BURST_BYTES` = 28, :58).
   - `write_stream_header(...)` :61: refuses a `format_version` outside (2, 3)
     (:71-74) and `burst_dim` outside 0..3 (:75-76) before
     writing a byte, then `prod(spatial_factors) == n_cores` (:77-84) and all 7
@@ -810,7 +810,7 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
 - `lif_cycles` is always `None` in generated traces
   (`src/lays/tracer/weight_trace.py:151`).
 - `stream_weight_trace` has a `burst_dim` parameter
-  (`src/lays/cachesim/stream.py:178`) whose only legal value is its default 3 (:195).
+  (`src/lays/formats/tracer_to_cache_weight_stream.py:178`) whose only legal value is its default 3 (:195).
 - `matplotlib` in `requirements.txt:4`: no file in `src/`, `scripts/` or
   `tests/` imports it. `pytest`, which `make test` runs (`Makefile:14`), is
   not listed.
@@ -830,7 +830,7 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
 - The three `gen` modes each locate and check the schedule:
   `src/lays/tracer/cli.py:130-138`, :205-206, :311-321.
 - The WCTS byte layout lives in three places: the writer's comment
-  (`src/lays/cachesim/stream.py:29-40`), a Python reader in the tests
+  (`src/lays/formats/tracer_to_cache_weight_stream.py:29-40`), a Python reader in the tests
   (`decode_stream`, `tests/test_stream_writer.py:154`), and the C++ reader.
 
 ### 3.3 Hardcoded paths and host values
@@ -905,7 +905,7 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
 - `tests/test_stream_dump.py:3` points at a shell test `test_stream_flag.sh`
   that is not in `tests/`.
 - A "Phase D campaign plan" is cited in `src/lays/tracer/weight_trace.py:127`,
-  `src/lays/tracer/cli.py:285`, :404, `src/lays/cachesim/stream.py:22` and
+  `src/lays/tracer/cli.py:285`, :404, `src/lays/formats/tracer_to_cache_weight_stream.py:22` and
   each `main.cpp` (e.g. `src/lays/tracer/include/archmodels/loas/main.cpp:116`, :133); no
   such document is in the repo.
 - `src/lays/formats/shared_tiles.py:223-248` describes per-arch `address.py`
@@ -972,7 +972,7 @@ Inputs missing from the repo:
 4. Is `examples/arch/ptb.yaml` (marked reconstructed, :2) equal to the one any
    past PTB schedule was solved with?
 5. Is a non-COUT burst axis meant to be produced from layer traces some day?
-   The writer accepts `burst_dim` 0..3 (`src/lays/cachesim/stream.py:65`), but
+   The writer accepts `burst_dim` 0..3 (`src/lays/formats/tracer_to_cache_weight_stream.py:65`), but
    `stream_weight_trace` refuses anything but 3 (:195).
 6. LoAS COUT node-level spatial capacity: 16 (`src/lays/tracer/include/archmodels/loas/__init__.py:12`)
    or 4 (`examples/node_mapspace/loas.yaml:9`)?

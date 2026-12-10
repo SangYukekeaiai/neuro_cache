@@ -2,7 +2,7 @@
 
 LayerWeightTrace is built by lays.tracer.weight_trace (assemble_layer_traces,
 reconstruct_samples); its cycle counts are written by lays.formats.tracer_to_noc_step_cycles
-and its addresses by lays.cachesim.stream.
+and its addresses by lays.formats.tracer_to_cache_weight_stream.
 """
 
 from __future__ import annotations

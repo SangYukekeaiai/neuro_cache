@@ -13,7 +13,7 @@ import struct
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 
-from lays.cachesim.stream import stream_weight_trace  # noqa: E402
+from lays.formats.tracer_to_cache_weight_stream import stream_weight_trace  # noqa: E402
 from lays.formats.tracer_to_noc_cache_weight_trace import (CoreEntry, LayerWeightTrace,  # noqa: E402
                                                          TickEntry, TileWeightTrace)
 
@@ -266,7 +266,7 @@ def test_round_trip_a_real_fixture():
 
 
 def _write_one_burst_stream(buf, burst_dim, addr):
-    from lays.cachesim.stream import write_stream_header, write_tile_frame, write_stream_trailer
+    from lays.formats.tracer_to_cache_weight_stream import write_stream_header, write_tile_frame, write_stream_trailer
     write_stream_header(buf, n_tiles=1, n_cores=1, weight_bytes=1, burst_dim=burst_dim,
                         burst_stride=1, burst_span=addr[4] - addr[burst_dim],
                         spatial_factors={3: 1},
@@ -310,7 +310,7 @@ def test_stream_weight_trace_refuses_a_non_cout_burst_dim():
 
 
 def test_write_stream_header_refuses_burst_dim_outside_0_to_3():
-    from lays.cachesim.stream import write_stream_header
+    from lays.formats.tracer_to_cache_weight_stream import write_stream_header
     for bd in (-1, 4, 6):
         buf = io.BytesIO()
         try:
@@ -325,7 +325,7 @@ def test_write_stream_header_refuses_burst_dim_outside_0_to_3():
 
 
 def test_write_tile_frame_requires_burst_dim():
-    from lays.cachesim.stream import write_tile_frame
+    from lays.formats.tracer_to_cache_weight_stream import write_tile_frame
     try:
         write_tile_frame(io.BytesIO(), tile_index=0, mac_cycles=4,
                          cores=[(0, [(0, (0, 0, 0, 0, 16))])])

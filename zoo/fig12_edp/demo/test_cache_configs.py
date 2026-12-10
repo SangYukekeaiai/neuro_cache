@@ -36,7 +36,7 @@ def test_both_configs_in_native_simulator(tmp_path):
     harvest.cap_threads()
     repo = Path(__file__).resolve().parents[3]
     sys.path.insert(0, str(repo / "src"))
-    from lays.cachesim.stream import write_stream_header, write_tile_frame, write_stream_trailer
+    from lays.formats.tracer_to_cache_weight_stream import write_stream_header, write_tile_frame, write_stream_trailer
     trace = tmp_path / "sample.wcts"
     with trace.open("wb") as stream:
         write_stream_header(stream, n_tiles=1, n_cores=16, weight_bytes=1, burst_dim=3,

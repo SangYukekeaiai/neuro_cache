@@ -14,7 +14,7 @@ def main():
     import numpy as np
     from lays.formats.shared_tiles import NodeTileSpec
     from lays.tracer.include.archmodels.spinalflow.native_bridge import _pack_task, _unpack_output, _BINARY
-    from lays.cachesim.stream import write_stream_header, write_tile_frame, write_stream_trailer
+    from lays.formats.tracer_to_cache_weight_stream import write_stream_header, write_tile_frame, write_stream_trailer
 
     capture = counts.ROOT / "examples/input_trace/loas/vgg16_T4_n5"
     meta = json.loads((capture / "meta.json").read_text())

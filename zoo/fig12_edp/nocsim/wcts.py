@@ -4,7 +4,7 @@ import math
 import struct
 from pathlib import Path
 
-from lays.cachesim.stream import WCTS_ADDR_FIELDS, WCTS_DIM_CODES, WCTS_MAGIC
+from lays.formats.tracer_to_cache_weight_stream import WCTS_ADDR_FIELDS, WCTS_DIM_CODES, WCTS_MAGIC
 from lays.formats.tracer_to_noc_step_cycles import StepCycles
 from lays.formats.shared_tiles import ComputeCycles
 

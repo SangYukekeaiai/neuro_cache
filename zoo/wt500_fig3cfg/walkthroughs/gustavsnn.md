@@ -194,7 +194,7 @@ arch that needs it.
 
 Both sides of the pipe are involved. The **writer** picks the version from the
 architecture name and enforces the matching rule as it writes, refusing a stream
-that violates it (`src/lays/cachesim/stream.py:219` for the selection,
+that violates it (`src/lays/formats/tracer_to_cache_weight_stream.py:219` for the selection,
 `:134-140` for the check). The **reader** is the C++ decoder in
 `src/lays/cachesim/native/include/cachesim/trace/stream_format.h`, which accepts
 either version and applies the corresponding rule, so a v2 stream with equal
@@ -328,9 +328,9 @@ The path is the same six hops as LoAS; see `walkthroughs/loas.md` section 3.
 Differences only.
 
 **Shared:** schedule loading, dispatch, the regroup step and the stream writer.
-`src/lays/cachesim/stream.py:219` selects the format version by architecture
+`src/lays/formats/tracer_to_cache_weight_stream.py:219` selects the format version by architecture
 name, and GustavSNN is the one name that yields **v3**; the version-dependent
-tick comparison is at `stream.py:134-140`.
+tick comparison is at `tracer_to_cache_weight_stream.py:134-140`.
 
 **The dispatch is not quite shared.** `weight_trace.py:reconstruct_samples`
 takes a `wave_width` argument and raises `ValueError` for any arch other than

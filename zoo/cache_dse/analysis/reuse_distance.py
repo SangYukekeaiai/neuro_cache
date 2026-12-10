@@ -1,6 +1,6 @@
 """Exact LRU reuse (stack) distance over one WCTS weight trace.
 
-Reads one .wcts stream (format: src/lays/cachesim/stream.py), linearizes each
+Reads one .wcts stream (format: src/lays/formats/tracer_to_cache_weight_stream.py), linearizes each
 COUT burst to 64-byte lines of the canonical row-major [KH][KW][CIN][COUT]
 weight layout at 1 byte/weight (the campaign's weight_bytes), merges cores
 within a tile by local_tick (the order a shared cache sees), and computes the

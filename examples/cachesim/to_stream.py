@@ -18,7 +18,7 @@ import sys
 # The repo's src/ directory holds the lays package.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "src"))
 
-from lays.cachesim.stream import stream_weight_trace  # noqa: E402
+from lays.formats.tracer_to_cache_weight_stream import stream_weight_trace  # noqa: E402
 from lays.formats.tracer_to_noc_cache_weight_trace import (CoreEntry, LayerWeightTrace,  # noqa: E402
                                                          TickEntry, TileWeightTrace)
 

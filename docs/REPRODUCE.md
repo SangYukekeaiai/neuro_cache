@@ -117,7 +117,7 @@ python -m lays.tracer gen --arch loas --trace-root examples/input_trace/loas --t
 - Outputs: the per-step cycle counts
   `$OUT/weight_traces/loas/resnet19_T4_n5/layer_09_layer2_0_conv2/sample_00000.json.gz`
   (`src/lays/tracer/cli.py:140-142`), and with `--stream` one WCTS stream (magic
-  `WCTRACE1`, `src/lays/cachesim/stream.py:43`) on stdout for exactly one sample
+  `WCTRACE1`, `src/lays/formats/tracer_to_cache_weight_stream.py:43`) on stdout for exactly one sample
   (`src/lays/tracer/cli.py:301-309`). `--dump-trace PATH` writes the same stream to a
   file, which is how the pipeline calls it (`scripts/pipeline.py:349-350`).
 

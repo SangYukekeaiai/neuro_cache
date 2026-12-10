@@ -298,9 +298,9 @@ Identical to LoAS:
   packing.
 - **Regroup**: `assemble_layer_traces` is shared; `mac_cycles` is the maximum
   across a group's cores.
-- **Stream**: `src/lays/cachesim/stream.py:219` selects the v3 format only for
+- **Stream**: `src/lays/formats/tracer_to_cache_weight_stream.py:219` selects the v3 format only for
   gustavsnn, so PTB writes **v2**, whose strictly-ascending tick rule is
-  enforced at `stream.py:134-140`.
+  enforced at `tracer_to_cache_weight_stream.py:134-140`.
 
 PTB-specific, all in `ptb/PTBGen.h`:
 

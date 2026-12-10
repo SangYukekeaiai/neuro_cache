@@ -249,7 +249,7 @@ bool StreamingTileTrace::advance() {
                                      std::to_string(prev_core));
         }
         // A core with nothing to issue is omitted, never written as an empty
-        // block, which is the Python writer's own rule (src/lays/cachesim/stream.py)
+        // block, which is the Python writer's own rule (src/lays/formats/tracer_to_cache_weight_stream.py)
         // and keeps `n_bursts == 0` a fact about the tile rather than a shape
         // on the wire.
         if (n_bursts_here < 1) {

@@ -46,7 +46,7 @@ python -m lays.tracer gen --arch ...  cli.py:128 (files) or :301 (--stream)
       write_tick_grouped                        tick_output.h:34, groups addresses by tick
     assemble_layer_traces                       weight_trace.py:109, merges cores per tile
   save_step_cycles   -> sample_NNNNN.json.gz    src/lays/formats/tracer_to_noc_step_cycles.py:27, cycles only
-  stream_weight_trace -> WCTS on stdout         src/lays/cachesim/stream.py:178, addresses
+  stream_weight_trace -> WCTS on stdout         src/lays/formats/tracer_to_cache_weight_stream.py:178, addresses
 ```
 
 The Python side is shared. The per-arch parts are only `ProsperityGen.h`,
@@ -276,7 +276,7 @@ WCTS v2 requires strictly ascending ticks within a core; v3 permits equal ticks
 but never decreasing ticks.
 
 The generator carries the configured wave width in its task record. The
-version-gated v3 writer rule is selected in `src/lays/cachesim/stream.py`; the
+version-gated v3 writer rule is selected in `src/lays/formats/tracer_to_cache_weight_stream.py`; the
 reader enforces non-decreasing v3 ticks in
 `src/lays/cachesim/native/src/trace/stream_trace.cpp:283-290`, declared by
 `stream_trace.h:56-57`. `stream_format.h` supplies the wire-version constants

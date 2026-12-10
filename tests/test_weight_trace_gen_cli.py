@@ -275,7 +275,7 @@ def test_gustavsnn_section4_example1_streams_same_tick_bursts_in_one_core():
         pytest.skip("gustavgen not built")
     np = pytest.importorskip("numpy")
     from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
-    from lays.cachesim.stream import stream_weight_trace
+    from lays.formats.tracer_to_cache_weight_stream import stream_weight_trace
     from lays.formats.shared_tiles import NodeTileSpec
     from lays.tracer.weight_trace import reconstruct_samples
 
@@ -327,7 +327,7 @@ def test_gustavsnn_section4_example2_streams_wave2_in_one_core():
         pytest.skip("gustavgen not built")
     np = pytest.importorskip("numpy")
     from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
-    from lays.cachesim.stream import stream_weight_trace
+    from lays.formats.tracer_to_cache_weight_stream import stream_weight_trace
     from lays.formats.shared_tiles import NodeTileSpec
     from lays.tracer.weight_trace import reconstruct_samples
 
@@ -369,7 +369,7 @@ def test_gustavsnn_campaign_width_four_regroups_waves_from_schedule_shape():
         pytest.skip("gustavgen not built")
     np = pytest.importorskip("numpy")
     from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
-    from lays.cachesim.stream import stream_weight_trace
+    from lays.formats.tracer_to_cache_weight_stream import stream_weight_trace
     from lays.formats.shared_tiles import NodeTileSpec
     from lays.tracer.weight_trace import node_level_spatial_product, reconstruct_samples
 

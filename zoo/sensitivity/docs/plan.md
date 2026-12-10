@@ -534,9 +534,9 @@ a loaded spike tensor into a `.wcts` stream:
   arch's native C++ bridge (`reconstruct_samples`, `:366-369`), and writes
   the stream (`emit_stream`, `:371-373`).
 - `emit_stream` (`cli.py:301-319`) calls `stream_weight_trace` from
-  `lays.cachesim.stream` and, with `--dump-trace PATH` (`cli.py:418-420`),
+  `lays.formats.tracer_to_cache_weight_stream` and, with `--dump-trace PATH` (`cli.py:418-420`),
   writes a second, valid copy to disk (`stream_weight_trace` itself is
-  `src/lays/cachesim/stream.py:194`). The docstring is explicit that this
+  `src/lays/formats/tracer_to_cache_weight_stream.py:194`). The docstring is explicit that this
   is "Not a byte tee ... a second pass over data already in memory produces
   a VALID short stream instead of a truncated one".
 - `--stream` is serial by construction and refuses more than one sample

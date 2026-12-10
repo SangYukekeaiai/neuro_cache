@@ -371,7 +371,7 @@ one `LayerWeightTrace` per sample. **N `NodeTileSpec`s collapse into fewer
 `TileWeightTrace`s**: one per `(dram_i, noc_i)` pair, each holding several
 cores. A core with no fetch at a tick is omitted, never padded.
 
-### Hop 5 - `cachesim/stream.py:stream_weight_trace` (WCTS v2)
+### Hop 5 - `formats/tracer_to_cache_weight_stream.py:stream_weight_trace` (WCTS v2)
 
 loas is not gustavsnn, so `format_version = WCTS_VERSION = 2`.
 `_wcts_tile_frames` performs the tick-major -> core-major inversion (flagged in
@@ -645,7 +645,7 @@ solve via `lays.scheduler.artifact.solve_and_cache_schedule` with the campaign
 `arch.yaml` + `mapspaces/loas.yaml`; tiles via
 `lays.tracer.weight_trace.load_schedule`; generation via
 `reconstruct_samples('loas', ...)` on a `load_layer_trace(..., mmap=True)`
-array; stream via `lays.cachesim.stream.stream_weight_trace` with
+array; stream via `lays.formats.tracer_to_cache_weight_stream.stream_weight_trace` with
 `n_cores`/`spatial_factors` taken from `schedule.spatial_factors` as
 `src/lays/tracer/cli.py:356-359` does. Schedule JSON cache and the `.wcts` output were written
 under the scratchpad, nothing into the repo.

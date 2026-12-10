@@ -45,7 +45,7 @@ from typing import List, Optional, Sequence
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 
-from lays.cachesim.stream import stream_weight_trace
+from lays.formats.tracer_to_cache_weight_stream import stream_weight_trace
 from lays.formats.tracer_to_noc_step_cycles import save_step_cycles
 from lays.formats.sched_to_tracer_noc_schedule import check_schedule_matches_trace
 from lays.tracer.weight_trace import (
