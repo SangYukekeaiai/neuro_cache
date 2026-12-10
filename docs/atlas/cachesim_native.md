@@ -178,8 +178,8 @@ its next burst at `max(trace gap, core_accept_ii)` after its previous burst was 
 
 ### 1.2 Entry points
 
-**`python -m lays.cachesim {grid, sweep, run}`** (`src/lays/cachesim/__main__.py:1-4` calls `main` in
-`src/lays/cachesim/cli.py`):
+**`python -m lays.cachesim {grid, sweep, run}`** (`main` in
+`src/lays/cachesim/__main__.py`, run by its guard :50-51):
 - `grid --out DIR [--base PATH] [--sweep PATH]`: crosses the base config `examples/cache/base.json`
   with the sweep axes `examples/cache/khkw_sweep.json` (`BASE_JSON`, `SWEEP_JSON`,
   `src/lays/cachesim/grid.py:8-9`) and writes one JSON array per `cin_block` to `DIR/khkw_<k>.json`
@@ -193,7 +193,7 @@ its next burst at `max(trace gap, core_accept_ii)` after its previous burst was 
 - `sweep ARGS...` / `run ARGS...`: runs `src/lays/cachesim/native/build/release/cachesim_sweep` /
   `cachesim_run` with every later argument passed unchanged (`--help` included) and returns its exit
   code; if the binary is missing it first runs `make -C src/lays/cachesim/native MODE=release apps`
-  (`native` in `src/lays/cachesim/cli.py`).
+  (`native` in `src/lays/cachesim/__main__.py`).
 
 Two native programs, both `main()` in `src/lays/cachesim/native/apps/`, sharing `apps/cli_args.h`,
 `apps/oracle_io.h`, and `apps/output.h`. Exit codes: 0 ok, 2 usage error (`UsageError`,
@@ -1107,8 +1107,7 @@ Drivers:
 ### 2.5 `src/lays/cachesim/*.py`, its WCTS writer `src/lays/formats/tracer_to_cache_weight_stream.py`, and `examples/cachesim/`
 
 - `src/lays/cachesim/__init__.py`: docstring only (`src/lays/cachesim/__init__.py:1`).
-- `src/lays/cachesim/__main__.py`: `python -m lays.cachesim` runs `lays.cachesim.cli.main` (`src/lays/cachesim/__main__.py:1-4`).
-- `src/lays/cachesim/cli.py`: the `grid` / `sweep` / `run` dispatcher of 1.2. `sweep` and `run` are dispatched before
+- `src/lays/cachesim/__main__.py`: the `grid` / `sweep` / `run` dispatcher of 1.2, run by `python -m lays.cachesim` (guard :50-51). `sweep` and `run` are dispatched before
   argparse sees the arguments, so every native flag (and `--help`) reaches the binary unchanged.
 - `src/lays/cachesim/grid.py`: `ROOT` = repo root, `lays.util.repo_root()` (`src/lays/cachesim/grid.py:7`), `BASE_JSON` /
   `SWEEP_JSON` (`:8-9`); `load_base` `:12`, `load_sweep` `:16`; `grid_for(line_bytes, base, sweep)`
@@ -1288,7 +1287,7 @@ Drivers:
 - `to_stream.py` hardcodes 8 cores and `spatial_factors={3: 8}`
   (`examples/cachesim/to_stream.py:25,51-52`).
 - `python -m lays.cachesim sweep` / `run` always run the `build/release` binaries and build them only when
-  the file is missing (`native` in `src/lays/cachesim/cli.py`), so a binary older than the sources is run
+  the file is missing (`native` in `src/lays/cachesim/__main__.py`), so a binary older than the sources is run
   as is.
 - The grid defaults are fixed files: `examples/cache/base.json` and `examples/cache/khkw_sweep.json`
   (`src/lays/cachesim/grid.py:8-9`), found from the repo root `ROOT` (`src/lays/cachesim/grid.py:7`).
@@ -1321,7 +1320,7 @@ What the code needs:
   up by `SRCS := $(sort $(shell find src -type f -name '*.cpp' -print))` (`Makefile:43`).
 - **Release programs**: `make release` builds only `libcachesim.a` (`Makefile:182-183`).
   `python -m lays.cachesim sweep` / `run` need `build/release/cachesim_sweep` / `cachesim_run` and build
-  them with `make MODE=release apps` when they are missing (`src/lays/cachesim/cli.py`).
+  them with `make MODE=release apps` when they are missing (`src/lays/cachesim/__main__.py`).
 - **Tests**: `make test` needs only the compiler and bash; `wait -n` in `compile_fail.sh:109` needs
   bash >= 4.3. `make test-cli` needs `python3` (override with `PYTHON`) and importable `lays.formats.tracer_to_cache_weight_stream`
   and `lays.formats.tracer_to_noc_cache_weight_trace` (`examples/cachesim/to_stream.py:19`, `:21-23`); neither needs
@@ -1344,7 +1343,7 @@ What the code needs:
 - **Binary formats**: the AccessLog is written in host byte order with no endianness marker
   (`include/cachesim/instrument/access_log.h:129-130`), unlike WCTS, which is explicitly little-endian. The WCTS magic did not
   change across v1, v2 and v3 (`trace/stream_format.h:41`); only the version field tells them apart.
-- **Paths**: `src/lays/cachesim/cli.py` and `scripts/pipeline.py` locate the binaries and configs from the
+- **Paths**: `src/lays/cachesim/__main__.py` and `scripts/pipeline.py` locate the binaries and configs from the
   repo root (`ROOT`, `src/lays/cachesim/grid.py:7`), not through absolute paths.
 
 ---
@@ -1375,6 +1374,6 @@ What the code needs:
 - `src/lays/cachesim/native/compile_flags.txt` was not read (`.txt` is excluded by the reading rules).
 - `src/lays/tracer`, which builds the `LayerWeightTrace` that `src/lays/formats/tracer_to_cache_weight_stream.py` writes, is covered in
   `docs/atlas/pipeline.md`.
-- `src/lays/cachesim/cli.py` is described without line numbers.
+- `src/lays/cachesim/__main__.py` is described without line numbers.
 - `python -m lays.cachesim grid`, `sweep` and `run` were run once on one stream (resnet19 layer 9,
   sample 0) to check 1.2; every other behaviour claim comes from reading the code.

@@ -18,7 +18,7 @@ make build
   `src/lays/nocsim/eventsim/eventsim`, and the loas replay binary (`Makefile:5-8`).
   `scripts/pipeline.py` runs the same makes itself, for the benchmark it runs
   (`scripts/pipeline.py:333-337`), and `python -m lays.cachesim sweep|run` builds the cache
-  simulator when its binary is missing (`src/lays/cachesim/cli.py:20-25`).
+  simulator when its binary is missing (`src/lays/cachesim/__main__.py:20-25`).
 - Gurobi (`gurobipy` in `requirements.txt:1`) is needed only to solve a schedule. Set
   `GRB_LICENSE_FILE` to the path of your license file; never copy the file into the repo.
   `solve-trace` imports gurobipy only when it has a layer to solve
@@ -152,9 +152,9 @@ python -m lays.cachesim sweep --config-grid $OUT/grid/khkw_0.json --trace $OUT/s
   per `cin_block` = line bytes / (`cout_block` x `weight_bytes`), because one sweep uses
   one mapper: `khkw_0.json`, `khkw_1.json`, `khkw_2.json` for 16, 32 and 64-byte lines
   (`src/lays/cachesim/grid.py:26`, `src/lays/cachesim/grid.py:39-53`). `--base` and `--sweep` take
-  other files (`src/lays/cachesim/cli.py:38-46`).
+  other files (`src/lays/cachesim/__main__.py:38-46`).
 - `sweep` and `run` pass every later argument to the native `cachesim_sweep` /
-  `cachesim_run` (`src/lays/cachesim/cli.py:15-33`); `python -m lays.cachesim sweep --help` prints
+  `cachesim_run` (`src/lays/cachesim/__main__.py:15-33`); `python -m lays.cachesim sweep --help` prints
   the native usage. The `--out` directory must exist.
 - Output: a CSV with one row per config, including `total_cycles`, `l1_hits`, `l2_hits`,
   `dram_bytes` (`src/lays/cachesim/native/src/instrument/stats.cpp:187-189`).

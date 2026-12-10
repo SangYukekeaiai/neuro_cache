@@ -10,7 +10,7 @@ model and writes per-step cycle counts and the weight-address stream
 (`src/lays/tracer/__main__.py:1-6`). The **NoC simulator** turns the schedule and
 the cycle counts into NoC/DRAM transactions and a cycle total (`src/lays/nocsim/__main__.py:145-168`).
 The **cache simulator** runs the weight-address stream through a cache hierarchy over a
-grid of configurations (`src/lays/cachesim/cli.py:15-25`). `scripts/pipeline.py` runs the
+grid of configurations (`src/lays/cachesim/__main__.py:15-25`). `scripts/pipeline.py` runs the
 four and joins their cycle totals (`scripts/pipeline.py:68-79`).
 
 ```
