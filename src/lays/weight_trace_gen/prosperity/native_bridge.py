@@ -14,7 +14,7 @@ import struct
 import subprocess
 import tempfile
 from dataclasses import replace
-from typing import Any, Dict, List, Sequence
+from typing import Any, Dict, Sequence
 
 import numpy as np
 
