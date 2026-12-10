@@ -1134,10 +1134,10 @@ Drivers:
   validated on read as well (`trace/stream_format.h:222-231`); the per-frame check is the one with no
   reader counterpart, because a tile frame carries no version field to validate.
 - `examples/cachesim/to_stream.py`: `python3 to_stream.py <fixture.json> [max_tiles] > slice.wcts`
-  (docstring `:3`). `load(path)` `:41` turns a v2 example JSON into `lays.tracer.weight_trace`
-  dataclasses; `main` `:60` calls `stream_weight_trace(..., n_cores=N_CORES, spatial_factors={3:
-  N_CORES}, max_tiles=...)` (`:64-65`, `N_CORES = 8` at `:38`) to stdout. Adds `src/` to `sys.path`
-  (`:20`) and stubs `lays.formats.input_to_sched_tracer_workload` when its import fails (numpy absent, `:22-32`). Used by
+  (docstring `:3`). `load(path)` `:28` turns a v2 example JSON into `lays.formats.tracer_to_noc_cache_weight_trace`
+  dataclasses; `main` `:47` calls `stream_weight_trace(..., n_cores=N_CORES, spatial_factors={3:
+  N_CORES}, max_tiles=...)` (`:51-52`, `N_CORES = 8` at `:25`) to stdout. Adds `src/` to `sys.path`
+  (`:19`). Used by
   the four CLI test scripts.
 - Data: `loas_vgg16_layer01_v2.json`, `ptb_resnet19_layer01_v2.json`,
   `prosperity_vgg16_layer01_v2.json`, `spinalflow_vgg16_layer01_v2.json` (JSON v2: tiles -> ticks ->
@@ -1286,7 +1286,7 @@ Drivers:
   `make MODE=release test-cli` builds release apps and then tests the fixture binary (or fails if
   it was never built).
 - `to_stream.py` hardcodes 8 cores and `spatial_factors={3: 8}`
-  (`examples/cachesim/to_stream.py:38,64-65`).
+  (`examples/cachesim/to_stream.py:25,51-52`).
 - `python -m lays.cachesim sweep` / `run` always run the `build/release` binaries and build them only when
   the file is missing (`native` in `src/lays/cachesim/cli.py`), so a binary older than the sources is run
   as is.
@@ -1324,8 +1324,8 @@ What the code needs:
   them with `make MODE=release apps` when they are missing (`src/lays/cachesim/cli.py`).
 - **Tests**: `make test` needs only the compiler and bash; `wait -n` in `compile_fail.sh:109` needs
   bash >= 4.3. `make test-cli` needs `python3` (override with `PYTHON`) and importable `lays.cachesim.stream`
-  and `lays.tracer.weight_trace` (`examples/cachesim/to_stream.py:20`, `:34-36`); numpy is optional thanks to the
-  stub.
+  and `lays.formats.tracer_to_noc_cache_weight_trace` (`examples/cachesim/to_stream.py:19`, `:21-23`); neither needs
+  numpy.
 - **Inputs**: real runs need WCTS **v2 or v3** streams, written by `python -m lays.tracer gen --stream`
   (`stream_weight_trace`, `src/lays/cachesim/stream.py:194`; v3 only for the `gustavsnn` arch, `:219`)
   from a schedule and the input traces under

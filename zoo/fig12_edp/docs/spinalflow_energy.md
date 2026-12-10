@@ -35,7 +35,7 @@ L1 vmem/psum 1 KB).
      spikes x cout_n per node, summed over nodes.
    - **step_cycles cannot supply this count.** `assemble_layer_traces`
      stores mac_cycles as the MAX over the 16 nodes per step
-     (`src/lays/tracer/weight_trace.py:174`): right for latency,
+     (`src/lays/tracer/weight_trace.py:128`): right for latency,
      wrong for energy (energy needs the SUM of work over nodes).
      `lif_cycles` is always None for trace-driven archs.
 4. **The lays model contains no compute hardware at all** (no accumulate,

@@ -1,8 +1,8 @@
-"""The weight-trace data model and its assembly from native-bridge output.
+"""Assembly of the weight trace from native-bridge output.
 
-LayerWeightTrace is built here (assemble_layer_traces, reconstruct_samples);
-its cycle counts are written by lays.nocsim.step_cycles and its addresses by
-lays.cachesim.stream.
+Loads a schedule, merges model output by tick and builds the LayerWeightTrace
+of a layer (assemble_layer_traces, reconstruct_samples). The data classes are
+in lays.formats.tracer_to_noc_cache_weight_trace.
 """
 
 from __future__ import annotations
@@ -10,7 +10,6 @@ from __future__ import annotations
 import importlib
 import pathlib
 import random
-from dataclasses import dataclass
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from lays.tracer import ARCH_NATIVE_BRIDGES
@@ -19,6 +18,7 @@ from lays.formats.sched_to_tracer_noc_decode import schedule_from_strategy
 from lays.formats.shared_tiles import iter_node_tiles
 from lays.parser.layer import SNNProb
 from lays.formats.sched_to_tracer_noc_schedule import ScheduleArtifact, read_artifact
+from lays.formats.tracer_to_noc_cache_weight_trace import CoreEntry, LayerWeightTrace, TickEntry, TileWeightTrace
 from lays.scheduler.artifact import _prob_from_workload
 
 
@@ -61,27 +61,6 @@ def node_level_spatial_product(strategy: Dict[str, Any]) -> int:
     return product
 
 
-@dataclass
-class CoreEntry:
-    """One core's weight fetches at one tick, within one (dram_i, noc_i)
-    tile. weight_addresses is that core's own raw bursted-event list for
-    this tick only -- same [kh, kw, cin, cout_start, cout_end] shape as
-    TileWeightTrace.weight_addresses, just scoped to one core/one tick.
-    core_id decodes via lays.formats.shared_tiles.decode_core_id."""
-    core_id: int
-    weight_addresses: List[Any]
-
-
-@dataclass
-class TickEntry:
-    """All cores' fetches at one tick, within one (dram_i, noc_i) tile. A
-    core absent from `cores` had no fetch this tick (e.g. it finished its
-    local work for the tile earlier) -- omitted, never padded with an
-    empty CoreEntry."""
-    tick: int
-    cores: List[CoreEntry]
-
-
 def merge_cores_by_tick(core_results: Dict[int, Dict[str, Any]]) -> List[TickEntry]:
     """Merge N cores' own per-tile results into one tile's tick-major
     ticks list -- the canonical on-disk order is dram_i -> noc_i -> tick ->
@@ -106,31 +85,6 @@ def merge_cores_by_tick(core_results: Dict[int, Dict[str, Any]]) -> List[TickEnt
                 CoreEntry(core_id=core_id, weight_addresses=entry["weight_addresses"])
             )
     return [TickEntry(tick=t, cores=by_tick[t]) for t in sorted(by_tick)]
-
-
-@dataclass
-class TileWeightTrace:
-    """One (dram_i, noc_i) tile's reconstructed weight fetches, tick-major.
-    noc_i is always 0 and ticks always has exactly one core (core_id=0) for
-    a single-node schedule -- the degenerate case of this same shape, not a
-    separate format."""
-    dram_i: int
-    noc_i: int
-    mac_cycles: int
-    lif_cycles: Optional[int]
-    ticks: List[TickEntry]
-
-
-@dataclass
-class LayerWeightTrace:
-    arch: str
-    trace_dir: str
-    layer_name: str
-    sample_idx: int
-    workload_dims: Dict[str, Any]
-    dram_num_steps: int
-    noc_num_steps: int
-    tiles: List[TileWeightTrace]
 
 
 def assemble_layer_traces(

@@ -14,26 +14,13 @@ per-tile prefix cases want.
 import json
 import pathlib
 import sys
-import types
 
 # The repo's src/ directory holds the lays package.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "src"))
 
-try:
-    import lays.formats.input_to_sched_tracer_workload  # noqa: F401
-except ImportError:
-    # lays.cachesim.stream needs only `struct`, but lays.tracer.weight_trace's
-    # imports reach `from lays.formats.input_to_sched_tracer_workload import ...`, which pulls in
-    # numpy, which the wire format has no part in. Where that import cannot be
-    # satisfied, a stub stands in so this helper depends on the writer and
-    # nothing else.
-    _stub = types.ModuleType("lays.formats.input_to_sched_tracer_workload")
-    _stub.build_workload_from_trace = None
-    sys.modules["lays.formats.input_to_sched_tracer_workload"] = _stub
-
 from lays.cachesim.stream import stream_weight_trace  # noqa: E402
-from lays.tracer.weight_trace import (CoreEntry, LayerWeightTrace,  # noqa: E402
-                                           TickEntry, TileWeightTrace)
+from lays.formats.tracer_to_noc_cache_weight_trace import (CoreEntry, LayerWeightTrace,  # noqa: E402
+                                                         TickEntry, TileWeightTrace)
 
 N_CORES = 8
 

@@ -16,8 +16,8 @@ import pytest
 from lays.nocsim.step_cycles import load_step_cycles, save_step_cycles  # noqa: E402
 from lays.formats.sched_to_tracer_noc_schedule import check_schedule_matches_trace  # noqa: E402
 from lays.formats.shared_tiles import ComputeCycles  # noqa: E402
-from lays.tracer.weight_trace import (CoreEntry, LayerWeightTrace, TickEntry,  # noqa: E402
-                                           TileWeightTrace)
+from lays.formats.tracer_to_noc_cache_weight_trace import (CoreEntry, LayerWeightTrace, TickEntry,  # noqa: E402
+                                                         TileWeightTrace)
 import lays.tracer.cli as gwt  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parents[1]

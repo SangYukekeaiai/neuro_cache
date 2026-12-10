@@ -4,8 +4,8 @@ import pytest
 
 from lays.nocsim.step_cycles import load_step_cycles, save_step_cycles
 from lays.formats.shared_tiles import ComputeCycles
-from lays.tracer.weight_trace import (CoreEntry, LayerWeightTrace, TickEntry,
-                                           TileWeightTrace)
+from lays.formats.tracer_to_noc_cache_weight_trace import (CoreEntry, LayerWeightTrace, TickEntry,
+                                                         TileWeightTrace)
 
 DIMS = {"KH": 3, "KW": 3, "CIN": 8, "COUT": 4, "HO": 2, "WO": 2, "T": 4,
         "shape": "snn-layer"}

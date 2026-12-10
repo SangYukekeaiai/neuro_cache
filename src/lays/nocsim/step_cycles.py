@@ -18,7 +18,7 @@ from lays.formats.shared_tiles import ComputeCycles
 
 if TYPE_CHECKING:
     from lays.formats.sched_to_tracer_noc_schedule import ScheduleArtifact
-    from lays.tracer.weight_trace import LayerWeightTrace
+    from lays.formats.tracer_to_noc_cache_weight_trace import LayerWeightTrace
 
 
 STEP_CYCLES_FORMAT = "step_cycles_v1"

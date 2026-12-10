@@ -11,7 +11,7 @@ import struct
 from typing import TYPE_CHECKING, Dict, List, Tuple
 
 if TYPE_CHECKING:
-    from lays.tracer.weight_trace import LayerWeightTrace
+    from lays.formats.tracer_to_noc_cache_weight_trace import LayerWeightTrace
 
 
 # ----------------------------------------------------------------------

@@ -227,7 +227,7 @@ lays.formats.sched_to_tracer_noc_schedule.ScheduleArtifact (persisted) <--------
 nocsim Schedule + [shared_tiles.NodeTileSpec] --> ARCH_NATIVE_BRIDGES[arch].reconstruct_samples_native
                                                           | (subprocess <arch>gen)
                                                           v
-                lays.tracer.weight_trace.LayerWeightTrace{TileWeightTrace{TickEntry{CoreEntry}}}
+                lays.formats.tracer_to_noc_cache_weight_trace.LayerWeightTrace{TileWeightTrace{TickEntry{CoreEntry}}}
                 lays.nocsim.step_cycles.StepCycles  (read-back of mac_cycles only, used by nocsim)
 ```
 
@@ -240,16 +240,17 @@ in both directions; only the native binaries are one-way):
   `lays.scheduler.cli` imports `tracer` for the arch list
   (`src/lays/scheduler/cli.py:16`).
 - `lays.tracer.weight_trace` imports `lays.formats.sched_to_tracer_noc_decode`,
-  `lays.formats.shared_tiles`, `lays.formats.sched_to_tracer_noc_schedule` and
-  `lays.scheduler.artifact` (`src/lays/tracer/weight_trace.py:17-22`); `lays.tracer.cli` also
+  `lays.formats.shared_tiles`, `lays.formats.sched_to_tracer_noc_schedule`,
+  `lays.formats.tracer_to_noc_cache_weight_trace` and
+  `lays.scheduler.artifact` (`src/lays/tracer/weight_trace.py:16-22`); `lays.tracer.cli` also
   imports `lays.cachesim.stream` and `lays.nocsim.step_cycles`
   (`src/lays/tracer/cli.py:48-54`); `lays.tracer.dense` imports
   `lays.formats.shared_constants` and `lays.formats.sched_to_tracer_noc_decode`
   (`src/lays/tracer/dense.py:17-18`).
-- `nocsim` imports `tracer` (`src/lays/nocsim/combine.py:75`,
-  `src/lays/nocsim/step_cycles.py:21`), `lays.formats.shared_tiles` (`src/lays/nocsim/combine.py:74`, :76-77,
-  `src/lays/nocsim/sim.py:49`, `src/lays/nocsim/step_cycles.py:17`) and `lays.formats.shared_constants`
-  (`src/lays/nocsim/schedule/buf_spatial.py:47`).
+- `nocsim` imports `tracer` (`src/lays/nocsim/combine.py:75`), `lays.formats.shared_tiles` (`src/lays/nocsim/combine.py:74`, :76-77,
+  `src/lays/nocsim/sim.py:49`, `src/lays/nocsim/step_cycles.py:17`), `lays.formats.shared_constants`
+  (`src/lays/nocsim/schedule/buf_spatial.py:47`) and, for type checking only,
+  `lays.formats.tracer_to_noc_cache_weight_trace` (`src/lays/nocsim/step_cycles.py:21`).
 - `lays.cachesim.stream` needs only `struct` at run time
   (`src/lays/cachesim/stream.py:10-14`); the C++ under `src/lays/cachesim/native` has no
   Python dependency.
@@ -382,12 +383,13 @@ first file, the rest in the second; each line number below is in the file its na
   `src/lays/tracer/cli.py` (:135, :206, :317) and by `scripts/pipeline.py`
   (:242, :293).
 
-### 2.2 `src/lays/tracer/weight_trace.py` (226 lines): the weight-trace data model
+### 2.2 `src/lays/tracer/weight_trace.py` (214 lines): assembling the weight trace
 
 - `load_schedule(path)` :23 -> `(artifact, prob, tiles)`; tiles rebuilt with
   `iter_node_tiles`, not stored (:30-34).
-- `CoreEntry` :38, `TickEntry` :49, `TileWeightTrace` :85, `LayerWeightTrace` :98:
-  the nested trace shape. Absent cores are omitted, not padded (:51-53).
+- `CoreEntry` :14, `TickEntry` :25, `TileWeightTrace` :34, `LayerWeightTrace` :47 in
+  `src/lays/formats/tracer_to_noc_cache_weight_trace.py` (56 lines):
+  the nested trace shape. Absent cores are omitted, not padded (:27-30).
 - `merge_cores_by_tick(core_results)` :58: cross-core merge, ticks ascending (:81).
 - `assemble_layer_traces(tiles, sample_indices, unpacked, arch_name, trace_dir_name, layer_name, workload_dims, dram_num_steps)` :109:
   keys on each record's own indices; `noc_num_steps = max(noc_i)+1` (:134);
@@ -451,9 +453,8 @@ first file, the rest in the second; each line number below is in the file its na
   `make -C src/lays/cachesim/native MODE=release apps` when the binary is missing
   (:22-24); `main` :28 dispatches `sweep`/`run` before argparse sees the
   native flags (:32-33); `grid` :38-46.
-- `examples/cachesim/to_stream.py` (70 lines): a checked-in fixture -> WCTS on stdout
-  with `n_cores` 8 (:38), stubbing `lays.formats.input_to_sched_tracer_workload` when that
-  import fails, e.g. without numpy (:19-32); see `docs/atlas/cachesim_native.md`.
+- `examples/cachesim/to_stream.py` (57 lines): a checked-in fixture -> WCTS on stdout
+  with `n_cores` 8 (:25); see `docs/atlas/cachesim_native.md`.
 
 ### 2.5 `src/lays/util.py` (155 lines)
 
