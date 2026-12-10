@@ -54,10 +54,6 @@ examples/input_trace/delta/
 # The campaign's sweep configuration is source-controlled.
 !zoo/demo_l2pf/l2pf_demo.json
 
-# The concat-vs-khkw comparison's six configs and stream provenance are
-# source-controlled deliverables, not captured data.
-!zoo/concat_vs_khkw/*.json
-
 # The wt500 campaign's architecture, mapspace, and sweep configs are
 # hand-written source, not captured data (outputs/ stays ignored above).
 !zoo/wt500_fig3cfg/*.yaml
