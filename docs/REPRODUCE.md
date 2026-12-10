@@ -111,14 +111,14 @@ python -m lays.tracer gen --arch loas --trace-root examples/input_trace/loas --t
 ```
 
 - Inputs: the schedule `<schedule-cache>/<arch>/<trace_dir>/<layer>.json`
-  (`src/lays/tracer/cli.py:130`), `meta.json` and `<layer>.npy`, and the native replay
+  (`src/lays/tracer/generate.py:97`), `meta.json` and `<layer>.npy`, and the native replay
   binary built from `src/lays/tracer/include/archmodels/loas/` through the bridge named in
   `src/lays/tracer/__init__.py:19-21`.
 - Outputs: the per-step cycle counts
   `$OUT/weight_traces/loas/resnet19_T4_n5/layer_09_layer2_0_conv2/sample_00000.json.gz`
-  (`src/lays/tracer/cli.py:140-142`), and with `--stream` one WCTS stream (magic
+  (`src/lays/tracer/generate.py:83-86`), and with `--stream` one WCTS stream (magic
   `WCTRACE1`, `src/lays/formats/tracer_to_cache_weight_stream.py:43`) on stdout for exactly one sample
-  (`src/lays/tracer/cli.py:301-309`). `--dump-trace PATH` writes the same stream to a
+  (`src/lays/tracer/stream.py:48-56`). `--dump-trace PATH` writes the same stream to a
   file, which is how the pipeline calls it (`scripts/pipeline.py:349-350`).
 
 ### 3. NoC simulator: `python -m lays.nocsim`
@@ -210,7 +210,7 @@ speedup_vs_nocsim`, where `speedup_vs_nocsim` is nocsim cycles / cache-simulator
    spinalflow, prosperity, gustavsnn), and its name in `ARCH_NAMES`
    (`src/lays/formats/shared_constants.py:106`), from which `ARCH_NATIVE_BRIDGES` is built
    (`src/lays/tracer/__init__.py:19-21`) and which also sets the `--arch` choices
-   (`src/lays/scheduler/cli.py:103`, `src/lays/tracer/cli.py:385`).
+   (`src/lays/scheduler/cli.py:103`, `src/lays/tracer/__main__.py:59`).
 2. `examples/arch/<bench>.yaml` and `examples/node_mapspace/<bench>.yaml`
    (`scripts/pipeline.py:179-183`, `src/lays/scheduler/cli.py:188-198`).
 3. The nocsim arch: an entry in `NOCSIM_ARCH`; only loas has one

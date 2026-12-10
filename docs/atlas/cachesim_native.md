@@ -243,8 +243,8 @@ Inputs come from two Python producers. The configs: `python -m lays.cachesim gri
 `examples/cache/base.json` and `examples/cache/khkw_sweep.json` into grid files (1.2); `cachesim_run`
 takes one object, `cachesim_sweep` a whole file. The trace: `python -m lays.tracer gen --stream`
 writes one layer-sample as a WCTS stream on stdout (`--stream` flag
-`src/lays/tracer/cli.py:383`, `emit_stream` `src/lays/tracer/cli.py:280`, which calls
-`lays.formats.tracer_to_cache_weight_stream.stream_weight_trace` at `src/lays/tracer/cli.py:290`), and
+`src/lays/tracer/__main__.py:88`, `emit_stream` `src/lays/tracer/stream.py:27`, which calls
+`lays.formats.tracer_to_cache_weight_stream.stream_weight_trace` at `src/lays/tracer/stream.py:37`), and
 `python -m lays.cachesim sweep --config-grid GRID --trace STREAM` replays it.
 
 1. **Config text -> `RunConfig`**: `parse_config` (`src/lays/cachesim/native/src/config.cpp:419`), a strict

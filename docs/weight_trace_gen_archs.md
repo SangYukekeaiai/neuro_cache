@@ -36,7 +36,7 @@ internal PEs. See [section 6](#6-gustavsnn-streaming).
 ## 1. The data flow
 
 ```
-python -m lays.tracer gen --arch ...  cli.py:128 (files) or :301 (--stream)
+python -m lays.tracer gen --arch ...  generate.py:95 (files) or stream.py:48 (--stream)
   check_schedule_matches_trace                  layer shape must match meta.json
   load_schedule -> tiles                        weight_trace.py:23, src/lays/formats/shared_tiles.py:98
   load_layer_trace -> [T, B, Cin, Hin, Win]     input_to_sched_tracer_workload.py:39

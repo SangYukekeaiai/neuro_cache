@@ -155,15 +155,15 @@ grid and is not this figure's number.
 - **Input:** the **multi-node** S1 schedules; the capture's spike samples;
   `configs/cache_x{m}.json`.
 - **Components:** `lays.tracer gen --stream`
-  (`src/lays/tracer/cli.py:322-375`) piped into `cachesim_run` via
+  (`src/lays/tracer/stream.py:48-101`) piped into `cachesim_run` via
   `lays.cachesim run` (`src/lays/cachesim/cli.py:15-17, 22-24`). One stream is
-  one sample (`cli.py:328-330`), so a task walks its `S` samples serially.
+  one sample (`stream.py:54-56`), so a task walks its `S` samples serially.
 - **Output:** `outputs/s4c/{arch}_cache_x{m}_{layer}.csv`, one native-schema
   cachesim row per sample. `total_cycles` and `dram_bytes` are the two columns
   the figure reads; `tick_base_total`, `stretch_cycles`, the hit rates and the
   stall causes are kept as diagnostics.
 - **Nothing is materialized**: the stream never becomes a file
-  (`cli.py:298`).
+  (`stream.py:24`).
 - **Gates:** `total_cycles >= tick_base_total` for every row - a cache cannot
   make the weight path shorter than its no-stall baseline; and the binary's
   own stall-cause identity, which it throws on rather than reports

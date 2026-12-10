@@ -385,7 +385,7 @@ refused rather than mislabelled. **v2 enforces strictly ascending local ticks
 within each core**, checked in `write_tile_frame`.
 
 `n_cores` and `spatial_factors` come from the schedule, not the arch:
-`src/lays/tracer/cli.py:356-359` takes `dict(schedule.spatial_factors)` and multiplies them to
+`src/lays/tracer/stream.py:82-85` takes `dict(schedule.spatial_factors)` and multiplies them to
 get `n_cores`. The dim ids already match the WCTS wire codes, so they pass
 through untranslated.
 
@@ -551,7 +551,7 @@ different length and the spatial-factor count differs - so the byte math here
 is: `192 (header) + 32 x 24 (frame headers) + 512 x 8 (core headers) +
 28 x 528,896 (bursts) + 12 (trailer) = 14,814,156`, matching the measured size.
 The 192 is for the `spatial_factors={COUT: 16}` single-entry mapping my driver
-passed. The production path differs: `src/lays/tracer/cli.py` passes
+passed. The production path differs: `src/lays/tracer/stream.py` passes
 `dict(schedule.spatial_factors)`, which carries **all seven** dim keys
 (`{KH:1, KW:1, CIN:1, COUT:16, HO:1, WO:1, T:1}`), making the header 240 bytes
 and the stream 14,814,204. Both are valid - `write_stream_header` only requires
@@ -633,7 +633,7 @@ against a recomputed figure.
    validates that the binary's output matches the expected tile/sample count.
 10. **`stream_weight_trace` trusts its caller for `n_cores`.** The header
     writer validates `prod(spatial_factors) == n_cores`, but both come from the
-    same `schedule.spatial_factors` in `src/lays/tracer/cli.py`, so the check cannot catch a
+    same `schedule.spatial_factors` in `src/lays/tracer/stream.py`, so the check cannot catch a
     schedule/machine mismatch - only a caller that computed the product
     inconsistently. The `core_id < n_cores` bound check in `_wcts_tile_frames`
     is the one that would actually catch a wrong machine width.
@@ -647,5 +647,5 @@ solve via `lays.scheduler.artifact.solve_and_cache_schedule` with the campaign
 `reconstruct_samples('loas', ...)` on a `load_layer_trace(..., mmap=True)`
 array; stream via `lays.formats.tracer_to_cache_weight_stream.stream_weight_trace` with
 `n_cores`/`spatial_factors` taken from `schedule.spatial_factors` as
-`src/lays/tracer/cli.py:356-359` does. Schedule JSON cache and the `.wcts` output were written
+`src/lays/tracer/stream.py:82-85` does. Schedule JSON cache and the `.wcts` output were written
 under the scratchpad, nothing into the repo.

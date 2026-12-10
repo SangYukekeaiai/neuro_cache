@@ -425,7 +425,7 @@ synthetic .npy + meta.json  (trace dir)
       |  lays.formats.input_to_sched_tracer_workload: load_layer_trace / build_workload_from_trace
       v
 cached schedule JSON  (arch=loas, per layer)
-      |  lays.tracer.cli --stream  (native bridge reconstruction)
+      |  lays.tracer.stream (gen --stream; native bridge reconstruction)
       v
 .wcts stream on stdout, --dump-trace to retain it
       |                                   \
@@ -518,29 +518,29 @@ NodeTileSpec entirely" (`dense.py:1-9`), returning `[]` for weight addresses
 
 ### The `--stream` path to `.wcts`
 
-`lays.tracer.cli` (`src/lays/tracer/cli.py`) mode 3
-(`:301-319` for `emit_stream`,
-`:322-379` for `run_stream`) is the path that turns
+`lays.tracer.stream` (`src/lays/tracer/stream.py`) mode 3
+(`:27-45` for `emit_stream`,
+`:48-101` for `run_stream`) is the path that turns
 a loaded spike tensor into a `.wcts` stream:
 
-- `run_stream` (`cli.py:322`) refuses any selection that is not exactly one
-  sample (`:327-330`), locates the cached schedule at
-  `<schedule-cache>/<arch>/<trace-dir>/<layer>.json` (`:332`), runs
-  `check_schedule_matches_trace` (`:338-339`), derives
+- `run_stream` (`stream.py:48`) refuses any selection that is not exactly one
+  sample (`:53-56`), locates the cached schedule at
+  `<schedule-cache>/<arch>/<trace-dir>/<layer>.json` (`:58`), runs
+  `check_schedule_matches_trace` (`:64-65`), derives
   `n_cores` from the schedule's spatial factors rather than from the data
-  (`:349-359`, with the reasoning given inline at `:349-352`: taking
+  (`:75-85`, with the reasoning given inline at `:75-78`: taking
   `max(core_id)` "undercounts whenever some core drew no work"), loads the
-  tensor via `load_layer_trace` (`:361-362`), reconstructs through the
-  arch's native C++ bridge (`reconstruct_samples`, `:366-369`), and writes
-  the stream (`emit_stream`, `:371-373`).
-- `emit_stream` (`cli.py:301-319`) calls `stream_weight_trace` from
-  `lays.formats.tracer_to_cache_weight_stream` and, with `--dump-trace PATH` (`cli.py:418-420`),
+  tensor via `load_layer_trace` (`:87-88`), reconstructs through the
+  arch's native C++ bridge (`reconstruct_samples`, `:92-95`), and writes
+  the stream (`emit_stream`, `:97-99`).
+- `emit_stream` (`stream.py:27-45`) calls `stream_weight_trace` from
+  `lays.formats.tracer_to_cache_weight_stream` and, with `--dump-trace PATH` (`__main__.py:92-94`),
   writes a second, valid copy to disk (`stream_weight_trace` itself is
   `src/lays/formats/tracer_to_cache_weight_stream.py:194`). The docstring is explicit that this
   is "Not a byte tee ... a second pass over data already in memory produces
   a VALID short stream instead of a truncated one".
 - `--stream` is serial by construction and refuses more than one sample
-  (`cli.py:327-330`) or multiple workers (`:442-443`). Parallelism is across
+  (`stream.py:53-56`) or multiple workers (`__main__.py:116-117`). Parallelism is across
   (layer, density, sample) tasks, not inside one.
 
 **So `--dump-trace` is the retention mechanism this plan needs, and it

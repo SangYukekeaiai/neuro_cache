@@ -35,7 +35,7 @@ def solve_and_cache_schedule(
     it to cache_dir/<arch>/<trace_dir>/<layer_name>.json. Always re-solves --
     callers wanting skip-existing behavior should check for that file
     themselves first, matching every other skip-existing check in this
-    pipeline (see tracer/cli.py).
+    pipeline (see tracer/generate.py).
 
     BASE is always feasible (unconstrained) but is not special-cased, and
     it does sometimes win: over the wt500 campaign's 437 solved (arch,

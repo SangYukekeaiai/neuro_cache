@@ -155,7 +155,7 @@ def reconstruct_samples(
 ) -> List[LayerWeightTrace]:
     """One LayerWeightTrace per requested sample, dispatching to arch_name's
     native C++ bridge (lays.tracer.ARCH_NATIVE_BRIDGES). The single dispatch
-    entry point for tracer/cli.py -- callers own the
+    entry point for tracer/generate.py and tracer/stream.py -- callers own the
     trace/worker-pool setup around this, this function owns only the
     dispatch. `trace` should already be loaded (e.g. via
     lays.formats.input_to_sched_tracer_workload.load_layer_trace(..., mmap=True)); this function

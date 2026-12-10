@@ -59,7 +59,7 @@ Decoding schedules and enumerating tiles (1.3) live in `src/lays/formats/`, shar
 | `--layer YAML` (required) | src/lays/nocsim/__main__.py:46 | Read by `lays.parser.layer.SNNProb`. Must match the layer used when solving. |
 | `--arch YAML` (required) | src/lays/nocsim/__main__.py:52 | Read twice: `SNNArch` (for `single_node`) and `SNNBitwidths` (bit widths, `DRAM_LATENCY`). |
 | `--out CSV` (default `outputs/tc.csv`, relative to cwd) | src/lays/nocsim/__main__.py:28, :58 | Suffix `.csv` or `.json` (src/lays/nocsim/core/generator.py:187-195). |
-| `--weight-trace JSON_GZ` (optional) | src/lays/nocsim/__main__.py:64 | One per-step cycles `sample_NNNNN.json.gz` (written by `lays.formats.tracer_to_noc_step_cycles.save_step_cycles`, src/lays/formats/tracer_to_noc_step_cycles.py:27, which `python -m lays.tracer gen` calls at src/lays/tracer/cli.py:117, :224); loaded by `lays.formats.tracer_to_noc_step_cycles.load_step_cycles` (src/lays/formats/tracer_to_noc_step_cycles.py:142), giving per-step MAC cycles. |
+| `--weight-trace JSON_GZ` (optional) | src/lays/nocsim/__main__.py:64 | One per-step cycles `sample_NNNNN.json.gz` (written by `lays.formats.tracer_to_noc_step_cycles.save_step_cycles`, src/lays/formats/tracer_to_noc_step_cycles.py:27, which `python -m lays.tracer gen` calls at src/lays/tracer/generate.py:87, :205); loaded by `lays.formats.tracer_to_noc_step_cycles.load_step_cycles` (src/lays/formats/tracer_to_noc_step_cycles.py:142), giving per-step MAC cycles. |
 | `--simulate` (flag) | src/lays/nocsim/__main__.py:75 | After writing the CSV, runs `src/lays/nocsim/eventsim/eventsim` and prints its 5 counters. |
 | `run(x, prob, bitwidths, out_file, ...)` | src/lays/nocsim/sim.py:72 | Gurobi-variable path (`decode()`); no caller in src/, scripts/ or tests/. |
 | `run_from_json(schedule_path, ...)` | src/lays/nocsim/sim.py:136 | JSON path used by the CLI. |
@@ -76,8 +76,8 @@ simulation, missing or failing eventsim (src/lays/nocsim/__main__.py:99, :113, :
   `iter_node_tiles` (weight-trace reconstruction, the input of both nocsim
   `--weight-trace` and the cache simulator's WCTS stream).
 - `src/lays/scheduler/artifact.py:17` imports `schedule_from_strategy`.
-- `src/lays/tracer/cli.py:49` imports `save_step_cycles` and
-  `src/lays/tracer/cli.py:54` imports `schedule_from_strategy`.
+- `src/lays/tracer/generate.py:19` imports `save_step_cycles` and
+  `src/lays/tracer/stream.py:20` imports `schedule_from_strategy`.
 - `src/lays/nocsim/dense_model.py:18` imports `Schedule`, and
   `src/lays/nocsim/combine.py:75` imports `DenseStaticComputeModel` from it
   (both inside nocsim).

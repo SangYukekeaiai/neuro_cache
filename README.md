@@ -7,7 +7,7 @@ traces with four components. The **SNN scheduler** solves a mapping schedule per
 layer with Gurobi (`src/lays/scheduler/cli.py:99-127`). The **weight-trace generator**
 replays the captured spikes against that schedule through each architecture's native
 model and writes per-step cycle counts and the weight-address stream
-(`src/lays/tracer/cli.py:1-6`). The **NoC simulator** turns the schedule and
+(`src/lays/tracer/__main__.py:1-6`). The **NoC simulator** turns the schedule and
 the cycle counts into NoC/DRAM transactions and a cycle total (`src/lays/nocsim/__main__.py:145-168`).
 The **cache simulator** runs the weight-address stream through a cache hierarchy over a
 grid of configurations (`src/lays/cachesim/cli.py:15-25`). `scripts/pipeline.py` runs the

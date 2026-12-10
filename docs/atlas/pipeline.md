@@ -74,7 +74,7 @@ from any cwd.
 | `python -m lays.scheduler solve` (`src/lays/scheduler/__main__.py:1-2` -> `cli.main` `src/lays/scheduler/cli.py:28`) | Solve one layer YAML in one TrafficMode, write the result JSON | `--layer` (`examples/workloads/sample_snn_layer.yaml`), `--arch` (`examples/arch/spinalflow.yaml`), `--dataflow` (`examples/node_mapspace/spinalflow.yaml`), `--out` (`outputs/schedule.json`), `--time-limit`, `--mip-gap`, `--solver-log`; defaults are cwd-relative strings (`src/lays/scheduler/cli.py:22-25`) |
 | `python -m lays.scheduler enumerate` | Solve all 13 TrafficModes, report the best, write JSON plus a `.txt` summary | as `solve`, `--out` (`outputs/enumeration.json`, :78), `--w-u 0.1 --w-tr 1.0 --w-dl 10.0` (:86-97) |
 | `python -m lays.scheduler solve-trace` (`_run_solve_trace` `src/lays/scheduler/cli.py:192`) | Solve and cache the schedule of every valid layer (or of `--layers`) of captured trace dirs; skip cached ones; write `summary.csv` | `--arch` (required, one of the 5 bridges, :103), `--arch-yaml` (`examples/arch/loas_inst16_node32kb.yaml` for loas, else `examples/arch/<arch>.yaml`; `src/lays/scheduler/cli.py:183-189`), `--node-mapspace` (`examples/node_mapspace/<arch>.yaml`, :198), `--trace-root` (`<repo>/examples/input_trace/loas`, :116), `--trace-dirs` (`vgg16_T4_n5 resnet19_T4_n5`, :117), `--layers` (each name applies only to the dirs whose meta.json has it, `src/lays/scheduler/cli.py:215-216`; a name in no dir exits 2, :207-211), `--cache-dir` (required), `--force` |
-| `python -m lays.tracer gen` (`src/lays/tracer/__main__.py:1-4` -> `cli.main` `src/lays/tracer/cli.py:421`) | Load a cached schedule, reconstruct samples through the native bridge; three modes: one combo (step-cycles files), `--all-layers`, `--stream` (one WCTS stream on stdout) | `--arch` (required), `--trace-dir`, `--layer`, `--trace-dirs` (`resnet19_T4_n5 vgg16_T4_n5`, `--all-layers` only), `--trace-root` (`<repo>/examples/input_trace/loas`), `--schedule-cache` (`<repo>/examples/schedules`), `--out-dir` (`<repo>/outputs/weight_traces`), `--combo-tag` (`""`), `--sample-start` (0), `--sample-count`, `--n-samples` (100), `--seed` (0), `--workers` (1), `--force`, `--all-layers`, `--stream`, `--dump-trace PATH`, `--dump-trace-tiles N` (`src/lays/tracer/cli.py:353-392`) |
+| `python -m lays.tracer gen` (`main` `src/lays/tracer/__main__.py:134`; file mode in `generate.py`, `--stream` in `stream.py`) | Load a cached schedule, reconstruct samples through the native bridge; three modes: one combo (step-cycles files), `--all-layers`, `--stream` (one WCTS stream on stdout) | `--arch` (required), `--trace-dir`, `--layer`, `--trace-dirs` (`resnet19_T4_n5 vgg16_T4_n5`, `--all-layers` only), `--trace-root` (`<repo>/examples/input_trace/loas`), `--schedule-cache` (`<repo>/examples/schedules`), `--out-dir` (`<repo>/outputs/weight_traces`), `--combo-tag` (`""`), `--sample-start` (0), `--sample-count`, `--n-samples` (100), `--seed` (0), `--workers` (1), `--force`, `--all-layers`, `--stream`, `--dump-trace PATH`, `--dump-trace-tiles N` (`src/lays/tracer/__main__.py:54-97`) |
 | `python -m lays.nocsim` (`main` `src/lays/nocsim/__main__.py:86`) | NoC simulation of one schedule; with `--weight-trace` it charges each step the step-cycles file's MAC cycles, with `--simulate` it runs eventsim and prints `total_cycles` | see `docs/atlas/nocsim.md` |
 | `python -m lays.cachesim grid` (`src/lays/cachesim/cli.py:28`) | Write the khkw grid (`examples/cache/base.json` x `examples/cache/khkw_sweep.json`) as one JSON file per `cin_block`, print the paths | `--out` (required), `--base`, `--sweep` (`src/lays/cachesim/cli.py:38-41`) |
 | `python -m lays.cachesim sweep` / `run` | Run the native `cachesim_sweep` / `cachesim_run` with every later argument passed through, building them first if missing (`src/lays/cachesim/cli.py:20-25`, dispatch :32-33) | native flags; see `docs/atlas/cachesim_native.md` |
@@ -174,7 +174,7 @@ Formats crossing each boundary:
    noc_num_steps, tiles:[{dram_i, noc_i, mac_cycles, lif_cycles (always null)}]}`
    (:40-54). No weight addresses; those leave only as the WCTS stream (item 6).
    Path: `<out-dir>/<arch>/[<combo-tag>/]<trace_dir>/<layer>/sample_<5 digits>.json.gz`
-   (`src/lays/tracer/cli.py:113-116`). `load_step_cycles`
+   (`src/lays/tracer/generate.py:83-86`). `load_step_cycles`
    (`src/lays/formats/tracer_to_noc_step_cycles.py:142`) also
    reads an older full form (no `format` key, each tile also carrying `ticks`,
    ignored) and raises `ValueError` on any other `format` (:162-165).
@@ -241,9 +241,9 @@ in both directions; only the native binaries are one-way):
   (`src/lays/scheduler/cli.py:16`).
 - `lays.tracer.weight_trace` imports `lays.formats.sched_to_tracer_noc_decode`,
   `lays.formats.shared_tiles`, `lays.formats.sched_to_tracer_noc_schedule` and
-  `lays.formats.tracer_to_noc_cache_weight_trace` (`src/lays/tracer/weight_trace.py:16-22`); `lays.tracer.cli` also
-  imports `lays.formats.tracer_to_cache_weight_stream` and `lays.formats.tracer_to_noc_step_cycles`
-  (`src/lays/tracer/cli.py:48-54`).
+  `lays.formats.tracer_to_noc_cache_weight_trace` (`src/lays/tracer/weight_trace.py:16-22`); `lays.tracer.generate` also
+  imports `lays.formats.tracer_to_noc_step_cycles` (`src/lays/tracer/generate.py:19`) and `lays.tracer.stream`
+  imports `lays.formats.tracer_to_cache_weight_stream` (`src/lays/tracer/stream.py:12`).
 - `nocsim` imports `lays.formats.shared_tiles` (`src/lays/nocsim/combine.py:74`, :76-77,
   `src/lays/nocsim/sim.py:43`), `lays.formats.shared_constants`
   (`src/lays/nocsim/buf_spatial.py:47`, `src/lays/nocsim/dense_model.py:17`), `lays.formats.sched_to_tracer_noc_decode`
@@ -344,7 +344,7 @@ python -m lays.cachesim sweep --config-grid $OUT/grid/khkw_0.json \
 
 All four module CLIs and `scripts/pipeline.py` resolve their repo-relative
 defaults from the repo folder: `lays.util.repo_root()` (`src/lays/util.py:10`, worked out
-from its own `__file__`) in `src/lays/scheduler/cli.py:21`, `src/lays/tracer/cli.py:46`
+from its own `__file__`) in `src/lays/scheduler/cli.py:21`, `src/lays/tracer/__main__.py:39`
 and `src/lays/cachesim/grid.py:7`, and `__file__` in `scripts/pipeline.py:39`, except
 the `solve`/`enumerate` defaults, which are cwd-relative (`src/lays/scheduler/cli.py:22-25`).
 The input paths in the commands above are repo-relative, so run them from the repo root.
@@ -382,7 +382,7 @@ second; each line number below is in the file its name is in.
   `result.configs.arch` it was solved with (:66-75), or the layer's
   exclusion reason (:60-63). It compares the workload only; the config
   digests are not consulted here. Called before every schedule load in
-  `src/lays/tracer/cli.py` (:135, :206, :317) and by `scripts/pipeline.py`
+  `src/lays/tracer/generate.py` (:102, :182), `src/lays/tracer/stream.py:64` and by `scripts/pipeline.py`
   (:242, :293).
 
 ### 2.2 `src/lays/tracer/weight_trace.py` (214 lines): assembling the weight trace
@@ -461,7 +461,7 @@ second; each line number below is in the file its name is in.
 ### 2.5 `src/lays/util.py` (36 lines) and `src/lays/scheduler/strategy.py` (141 lines)
 
 - `repo_root()` `src/lays/util.py:10`: the repo folder, `parents[2]` of the resolved `util.py`
-  (:12). Read by `ROOT` in `src/lays/scheduler/cli.py:21`, `src/lays/tracer/cli.py:46` and
+  (:12). Read by `ROOT` in `src/lays/scheduler/cli.py:21`, `src/lays/tracer/__main__.py:39` and
   `src/lays/cachesim/grid.py:7`, and by `data_root` (:24).
 - `data_root()` :15: `Path($NEURO_CACHE_DATA)` when set and non-empty, else
   `<repo>/data` (:23-24), with no log of the fallback. Layout in the
@@ -520,26 +520,27 @@ Python:
   (kernel/stride, then HO,WO >= 1); `valid_layer_names(meta)` :126;
   `build_workload_from_trace(meta, layer_name)` :132.
 - `src/lays/tracer/weight_trace.py`: 2.2.
-- `src/lays/tracer/cli.py` (427 lines): `ROOT` :46; `DEFAULT_TRACE_ROOT` :59,
-  `DEFAULT_TRACE_DIRS` :60; `_resolve_samples` :76 (explicit range, else
-  `sample_indices`).
-  - Mode 1, one combo: `run_one_combo` :128: refuses a missing schedule
-    (:131-133) or a stale one (:134-138) before skipping existing samples
-    (:145-148, unless `--force`); `_STATE` :91, `_init_worker` :94,
-    `_process_chunk` :106, `_chunks` :121; `--workers > 1` uses a
-    `multiprocessing.Pool` (:169-175).
-  - Mode 2, `--all-layers`: `run_all_layers` :259 with `_layers_for` :188,
-    `_all_layer_targets` :194, `_regenerate_layer` :202 (checks the schedule,
-    :206, then skips existing samples, :210; chunks of `SAMPLE_CHUNK_SIZE=10`,
-    :66), `_regenerate_one_layer_task` :228, `_run_pass` :234 (two passes,
-    `FIRST_PASS_SAMPLES=10` :69; `--workers 0` = `len(os.sched_getaffinity(0))`, :265).
-  - Mode 3, `--stream`: `run_stream` :301 (exactly one sample, :305-309;
-    `n_cores` = product of `schedule.spatial_factors`, :330-334, so idle cores
-    count), `emit_stream` :280 (a second pass writes the `--dump-trace` file,
-    optionally truncated to `--dump-trace-tiles` frames, :293-297).
-  - `parse_args` :353 (`--sample-count` vs `--n-samples` uses the default
-    100 as sentinel, :395; `--stream` refuses `--all-layers`, `--workers > 1`
-    and a missing `--trace-dir/--layer`, :399-407); `main` :421.
+- `src/lays/tracer/__main__.py` (144 lines): the `gen` arguments and entry. `ROOT` :39;
+  `DEFAULT_TRACE_ROOT` :48, `DEFAULT_TRACE_DIRS` :49; `parse_args` :54
+  (`--sample-count` vs `--n-samples` uses the default 100 as sentinel, :100;
+  `--stream` refuses `--all-layers`, `--workers > 1` and a missing
+  `--trace-dir/--layer`, :112-120); `main` :134.
+- `src/lays/tracer/generate.py` (256 lines): file mode. `_resolve_samples` :42
+  (explicit range, else `sample_indices`; `stream.py` imports it from here).
+  - Mode 1, one combo: `run_one_combo` :95: refuses a missing schedule
+    (:98-100) or a stale one (:101-105) before skipping existing samples
+    (:112-115, unless `--force`); `_STATE` :58, `_init_worker` :61,
+    `_process_chunk` :75, `_fixed_chunks` :91; `--workers > 1` uses a
+    `multiprocessing.Pool` (:143-150).
+  - Mode 2, `--all-layers`: `run_all_layers` :242 with `_layers_for` :163,
+    `_all_layer_targets` :169, `_regenerate_layer` :177 (checks the schedule,
+    :182, then skips existing samples, :186; chunks of `SAMPLE_CHUNK_SIZE=10`,
+    :32), `_regenerate_one_layer_task` :209, `_run_pass` :216 (two passes,
+    `FIRST_PASS_SAMPLES=10` :35; `--workers 0` = `len(os.sched_getaffinity(0))`, :248).
+- `src/lays/tracer/stream.py` (101 lines): mode 3, `--stream`. `run_stream` :48
+  (exactly one sample, :52-56; `n_cores` = product of `schedule.spatial_factors`,
+  :81-85, so idle cores count), `emit_stream` :27 (a second pass writes the
+  `--dump-trace` file, optionally truncated to `--dump-trace-tiles` frames, :40-44).
 - `<arch>/__init__.py` (5 files): docstrings only (paper, fixed deployment),
   e.g. `src/lays/tracer/include/archmodels/loas/__init__.py:12-18`.
 - `<arch>/native_bridge.py` (5 near-identical files; loas lines given):
@@ -836,7 +837,7 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
 - Five arch `main.cpp` and five `native_bridge.py` differ only in names and
   the tile record (2.7).
 - The three `gen` modes each locate and check the schedule:
-  `src/lays/tracer/cli.py:130-138`, :205-206, :311-321.
+  `src/lays/tracer/generate.py:97-105`, :181-182, `src/lays/tracer/stream.py:58-68`.
 - The WCTS byte layout lives in three places: the writer's comment
   (`src/lays/formats/tracer_to_cache_weight_stream.py:29-40`), a Python reader in the tests
   (`decode_stream`, `tests/test_stream_writer.py:154`), and the C++ reader.
@@ -862,7 +863,7 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
   are set (`src/lays/scheduler/solve.py:75-79`), never `Threads`/`Seed`;
   :160-167 documents a long-lived-worker bug worked around by `dispose`.
 - `os.sched_getaffinity` (Linux only) for `--workers 0`
-  (`src/lays/tracer/cli.py:265`).
+  (`src/lays/tracer/generate.py:248`).
 - Memory: one pipeline command can hold several GB, so `--jobs` defaults to
   at most 8 (`scripts/pipeline.py:55-57`).
 - `python -m lays.cachesim sweep/run` runs `make` on first use
@@ -876,11 +877,11 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
   (nocsim) and `src/lays/scheduler/cli.py:188` (solve). Minimal collapse: the
   pipeline reads the solve default, or both read one constant.
 - The default trace root `examples/input_trace/loas` and the two `_n5` trace dirs:
-  `src/lays/scheduler/cli.py:116-117`, `src/lays/tracer/cli.py:59-60`,
+  `src/lays/scheduler/cli.py:116-117`, `src/lays/tracer/__main__.py:48-49`,
   `scripts/pipeline.py:41`, :49; the two CLIs list the dirs in opposite order.
 - Scoring weights 0.1/1.0/10.0 in four places (3.2).
 - Output defaults under `<repo>/outputs/` (`src/lays/scheduler/cli.py:25`,
-  :78, `src/lays/tracer/cli.py:367`) while the pipeline writes under
+  :78, `src/lays/tracer/__main__.py:68`) while the pipeline writes under
   `data_root()` (`scripts/pipeline.py:313`).
 - The cache base config has one source, `examples/cache/base.json`, read only
   through `src/lays/cachesim/grid.py:8`, :12.
@@ -894,17 +895,17 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
   node-level spatial capacity 16" while `examples/node_mapspace/loas.yaml:9`
   has `{spatial: 4}`.
 - `--n-samples` conflict check uses the default as sentinel
-  (`src/lays/tracer/cli.py:395`), so `--n-samples 100 --sample-count 5` passes.
+  (`src/lays/tracer/__main__.py:100`), so `--n-samples 100 --sample-count 5` passes.
 - `--all-layers` ignores `--combo-tag` (`_regenerate_layer`,
-  `src/lays/tracer/cli.py:207`).
+  `src/lays/tracer/generate.py:183`).
 - The cache simulator is `cachesim` everywhere in code, but the pipeline's
   result columns and comments still say `wcache` (`wcache_total_cycles`,
   `scripts/pipeline.py:76`; `KEY_FIELDS` comment :50; `--grid` help :460),
   and `--verify-baseline` reads `DIR/wcache/khkw_sweep.csv` (:424).
 - `solve-trace` exits 2 for an unknown layer name (`src/lays/scheduler/cli.py:211`)
   but 1 when a layer is infeasible (:255); `gen` uses 1 for a missing or
-  stale schedule (`src/lays/tracer/cli.py:133`, :138) and 2 for a bad
-  `--stream` sample count (:309).
+  stale schedule (`src/lays/tracer/generate.py:100`, :105) and 2 for a bad
+  `--stream` sample count (`src/lays/tracer/stream.py:56`).
 
 ### 3.7 Stale references in code comments
 
@@ -913,13 +914,13 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
 - `tests/test_stream_dump.py:3` points at a shell test `test_stream_flag.sh`
   that is not in `tests/`.
 - A "Phase D campaign plan" is cited in `src/lays/tracer/weight_trace.py:127`,
-  `src/lays/tracer/cli.py:285`, :404, `src/lays/formats/tracer_to_cache_weight_stream.py:22` and
+  `src/lays/tracer/stream.py:32`, `src/lays/tracer/__main__.py:117`, `src/lays/formats/tracer_to_cache_weight_stream.py:22` and
   each `main.cpp` (e.g. `src/lays/tracer/include/archmodels/loas/main.cpp:116`, :133); no
   such document is in the repo.
 - `src/lays/formats/shared_tiles.py:223-248` describes per-arch `address.py`
   modules, and `src/lays/formats/input_to_sched_tracer_workload.py:40` an example trace dir `vgg16_T4_B1`;
   neither exists.
-- `src/lays/tracer/cli.py:24-25` advises running `--all-layers` "via
+- `src/lays/tracer/__main__.py:24-25` advises running `--all-layers` "via
   srun on a compute node"; no Slurm file is in the repo.
 
 ### 3.8 Tracked data and build products

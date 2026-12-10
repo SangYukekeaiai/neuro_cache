@@ -25,8 +25,8 @@ one integer and the first tile's output-row **count** receives its output-row
 Whether that surfaces depends on the sample chunk size. At a chunk of one or two
 the shifted sample index falls outside the requested set and the assembly step
 raises `IndexError: list index out of range`, which is how this was found. **The
-campaign chunks in tens** - `cli.py:70` sets `SAMPLE_CHUNK_SIZE = 10`, used at
-`:216` and `:255`, and `slurm/harness.py:443` passes `--sample-count` with no
+campaign chunks in tens** - `generate.py:32` sets `SAMPLE_CHUNK_SIZE = 10`, used at
+`:178` and `:217`, and `slurm/harness.py:443` passes `--sample-count` with no
 chunk-size override - and at ten the garbage index lands inside the requested
 range, so nothing raises and the empty traces are kept. **The configuration that
 raises is the benign one; the campaign's own configuration is the silent one.**

@@ -35,7 +35,7 @@ basename in the text is unambiguous:
 
 | short form | full path |
 |---|---|
-| `cli.py` | `src/lays/tracer/cli.py` - the cachesim one is always written in full as `src/lays/cachesim/cli.py` |
+| `stream.py` | `src/lays/tracer/stream.py` (the tracer's `--stream` mode) |
 | `sim.py` | `src/lays/nocsim/sim.py` |
 | `__main__.py` | `src/lays/nocsim/__main__.py` (the nocsim command line) |
 | `sched_to_tracer_noc_decode.py` | `src/lays/formats/sched_to_tracer_noc_decode.py` |
@@ -152,7 +152,7 @@ the two rows `Speedup / single 1x` and `DRAM traffic / single 1x`.
 All five architectures are supported by the machinery:
 `ARCH_NATIVE_BRIDGES` resolves to exactly
 `['gustavsnn', 'loas', 'prosperity', 'ptb', 'spinalflow']`
-(`src/lays/tracer/cli.py:385`, and the scheduler takes the same
+(`src/lays/tracer/__main__.py:59`, and the scheduler takes the same
 set at `src/lays/scheduler/cli.py:103`), and all five mapspaces exist under
 `zoo/wt500_fig3cfg/mapspaces/`. Replaying one capture on all five archs is
 the wt500 campaign's own design - `zoo/wt500_fig3cfg/sweep_config.yaml:16-31`
@@ -498,10 +498,10 @@ none of which the scratchpad arms need:
 
 1. **A WCTS weight-address stream per (point, layer, sample)**, produced by
    `lays.tracer gen --stream` from the **multi-node schedule** at
-   that point (`src/lays/tracer/cli.py:322-375`). One stream is one
+   that point (`src/lays/tracer/stream.py:48-101`). One stream is one
    sample: `--stream` refuses a selection that resolves to more
-   (`cli.py:328-330`), so the 10 samples are 10 streams, run serially down a
-   pipe with nothing materialized (`cli.py:298`).
+   (`stream.py:54-56`), so the 10 samples are 10 streams, run serially down a
+   pipe with nothing materialized (`stream.py:24`).
 2. **A cachesim config JSON per point**, a flat object
    (`src/lays/cachesim/native/src/config.cpp:155-158` lists the integer
    fields) derived from `examples/cache/base.json` by overwriting
@@ -565,7 +565,7 @@ dataflow is preserved and only the partitioning differs. **Q7.**
 arm needs (7.7) is the schedule's **NoC-level spatial product**: `n_cores` is
 the product of the factors in `strategy.NoCLevel.spatial_splitting.loops`
 (`src/lays/formats/sched_to_tracer_noc_decode.py:272-275`, read for the stream at
-`src/lays/tracer/cli.py:347-357`), not a field of any config above.
+`src/lays/tracer/stream.py:81-85`), not a field of any config above.
 Whether the multi-node schedule unrolls across 4, 16 or 64 cores is therefore
 **not determinable from the mapspace alone** and is read off the first solves
 in S1b. Everything in 7.7 that depends on it is written as a rule over that
@@ -600,7 +600,7 @@ simulator changes with it. The full configuration:
 | field | value | why |
 |---|---|---|
 | schedule | the multi-node schedule at the same `m` | fixes the dataflow, so only organization differs |
-| trace | WCTS stream from that schedule, one per sample | `cli.py:322-375`; capacity is not in it |
+| trace | WCTS stream from that schedule, one per sample | `stream.py:48-101`; capacity is not in it |
 | `l1_size_bytes` | `32768 * m` per core | the per-node scratchpad's bytes, now a cache |
 | `l2_size_bytes` | `524288 * m` | the NoC-level scratchpad's bytes, now a shared cache |
 | line geometry | `cin_block: 16`, `cout_block: 4`, `weight_bytes: 1` -> 64 B lines | `config.cpp:422-424`; the committed base |
@@ -661,7 +661,7 @@ the second half of **Q12**.
 | S1b dedup | **new** `zoo/eval_scaling/dedup.py` | section 4; writes `outputs/dedup_map.json` and the reduced `cases.txt` |
 | S3 traces | `lays.tracer` | `run_case.py:391-414`; LoAS/PTB/... native bridge per `--arch` |
 | S4 simulation, spad arms | `lays.nocsim` | `run_case.py:435-452`, `--simulate` |
-| S3c streams, cache arm | `lays.tracer gen --stream` | `cli.py:322-375`, one sample per stream, piped |
+| S3c streams, cache arm | `lays.tracer gen --stream` | `stream.py:48-101`, one sample per stream, piped |
 | S4c simulation, cache arm | `lays.cachesim run` -> native `cachesim_run` | `src/lays/cachesim/cli.py:15-17, 22-24`; config JSON + WCTS on stdin, CSV row out |
 | S5 aggregate | `zoo/eval_scaling/aggregate.py` | **row 1 is performance** (A6), and the two arms' column names differ; re-expand deduped scratchpad rows only |
 | S6 plot | `zoo/eval_scaling/plot.py`, styled from `docs/scaling_mock.py` | 2 x 5 panels |
@@ -678,7 +678,7 @@ the second half of **Q12**.
 - the cache-arm case runner: config-JSON emission per point, and the
   `gen --stream | cachesim_run` pipe with its CSV row collected. This is new
   but small - both ends exist and the stream is designed for exactly this
-  pipe (`cli.py:298`);
+  pipe (`stream.py:24`);
 - the performance metric, the two arms' different column names, and the dedup
   re-expansion in `aggregate.py`;
 - **the eventsim ablation** adopted for Q11 and dispatched as T72: `var_name`
@@ -733,7 +733,7 @@ zoo/eval_scaling/
 into scratch and `shutil.rmtree`s after S4 consumes them - the wave pattern the
 other zoo figures use, and the reason this figure needs no trace quota. **The
 cache arm materializes even less**: its WCTS stream goes down a pipe and is
-never a file at all (`cli.py:298`), so `--dump-trace` is used only if a run
+never a file at all (`stream.py:24`), so `--dump-trace` is used only if a run
 has to be reproduced byte-for-byte.
 
 **Into the paper repo**: only `eval_scaling.pdf`, and only after sign-off.
@@ -939,7 +939,7 @@ geometry.** Two parts:
 - **How 16 nodes map onto cachesim's core/L1/L2 geometry.** The partition is
   `NodeLevel.instances: 16` in the arch yaml, which the stream generator never
   reads; what it reads is the schedule's NoC-level spatial product
-  (`sched_to_tracer_noc_decode.py:272-275`, `cli.py:347-357`), and no solved schedule exists to
+  (`sched_to_tracer_noc_decode.py:272-275`, `stream.py:81-85`), and no solved schedule exists to
   read it from. 7.7 states the three readings rather than picking one. Q12.
 - **~~Whether nocsim exposes a weight-only makespan~~ - DETERMINED.** It does
   not, and none can be assembled from its counters; `docs/q11_row1.md` gives
