@@ -122,12 +122,11 @@ def add_pe_spatial_split_constraints(
         # the equality). For a spatial_split dim like COUT, node_capacity.py
         # explicitly skips it ("governed by the separate spatial-fanout
         # mechanism instead"), assuming this function is the complete story
-        # -- but until this fix, this function only ever pinned the SPATIAL
-        # portion, leaving COUT's remaining (non-spatial) prime factors free
-        # to ALSO sit at level 0 as k=1, unconstrained, at zero traffic cost
-        # (temporal.py's perm_range excludes level 0 entirely) -- so the
-        # solver always parked any leftover there for free instead of
-        # pushing it to DRAM. This constraint supplies the missing "nothing
+        # -- but pinning only the SPATIAL portion would leave COUT's
+        # remaining (non-spatial) prime factors free to ALSO sit at level 0
+        # as k=1, unconstrained, at zero traffic cost (temporal.py's
+        # perm_range excludes level 0 entirely) -- so the solver would park
+        # any leftover there for free instead of pushing it to DRAM. This constraint supplies the missing "nothing
         # more" half explicitly: once the spatial equality above has used up
         # exactly effective_F_j's worth of this dim's factors, every
         # remaining factor is barred from level 0 altogether, so it MUST be

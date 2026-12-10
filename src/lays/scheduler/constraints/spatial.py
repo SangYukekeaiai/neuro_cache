@@ -69,12 +69,11 @@ def add_spatial_constraints(
     # PE-parallel spatial fanout always lives at NodeLevel (level 0 spatial
     # budget = num_pes), regardless of whether a local_buffer is configured
     # -- matching node_level.py's Constraint C. NoCLevel spatial budget is
-    # the inter-node fanout S[1]. (Previously this branched on
-    # arch.has_local_buffer, forcing node_budget=1 -- i.e. no spatial
-    # allowed at level 0 at all -- and moving the num_pes budget to NoCLevel
-    # when no local_buffer was configured. Removed: that directly
-    # contradicted node_level.py's now-unconditional level-0 pinning for
-    # named spatial-split dims, e.g. COUT, causing infeasibility.)
+    # the inter-node fanout S[1]. (Branching on arch.has_local_buffer here,
+    # with node_budget=1 -- i.e. no spatial at level 0 at all -- and the
+    # num_pes budget at NoCLevel when no local_buffer is configured, would
+    # contradict node_level.py's unconditional level-0 pinning for named
+    # spatial-split dims, e.g. COUT, and make the model infeasible.)
     node_budget = arch.node_pe_num_pes
     noc_budget  = arch.S[1]
 
