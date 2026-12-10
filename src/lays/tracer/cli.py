@@ -42,8 +42,8 @@ import time
 import traceback
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from typing import List, Optional, Sequence
-
-ROOT = pathlib.Path(__file__).resolve().parents[3]
+from lays.util import repo_root
+ROOT = repo_root()
 
 from lays.formats.tracer_to_cache_weight_stream import stream_weight_trace
 from lays.formats.tracer_to_noc_step_cycles import save_step_cycles

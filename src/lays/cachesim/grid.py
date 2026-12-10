@@ -3,8 +3,8 @@ the sweep axes in examples/cache/khkw_sweep.json, and the grid files
 cachesim_sweep reads."""
 import json
 import pathlib
-
-ROOT = pathlib.Path(__file__).resolve().parents[3]
+from lays.util import repo_root
+ROOT = repo_root()
 BASE_JSON = ROOT / "examples/cache/base.json"
 SWEEP_JSON = ROOT / "examples/cache/khkw_sweep.json"
 

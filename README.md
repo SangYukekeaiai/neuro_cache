@@ -18,7 +18,7 @@ src/lays/scheduler/          SNN scheduler            python -m lays.scheduler {
 src/lays/tracer/   weight-trace generator   python -m lays.tracer gen
 src/lays/nocsim/             NoC simulator            python -m lays.nocsim
 src/lays/cachesim/           cache simulator          python -m lays.cachesim {grid,sweep,run}
-src/lays/parser/, src/lays/util.py                   YAML parsers, shared helpers
+src/lays/parser/, src/lays/util.py                   YAML parsers, path helpers
 scripts/                     pipeline.py (end to end)
 examples/                    arch/ node_mapspace/ cache/ schedules/ workloads/
 examples/cachesim/           WCTS fixtures + to_stream.py

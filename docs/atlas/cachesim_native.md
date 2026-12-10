@@ -1110,7 +1110,7 @@ Drivers:
 - `src/lays/cachesim/__main__.py`: `python -m lays.cachesim` runs `lays.cachesim.cli.main` (`src/lays/cachesim/__main__.py:1-4`).
 - `src/lays/cachesim/cli.py`: the `grid` / `sweep` / `run` dispatcher of 1.2. `sweep` and `run` are dispatched before
   argparse sees the arguments, so every native flag (and `--help`) reaches the binary unchanged.
-- `src/lays/cachesim/grid.py`: `ROOT` = repo root from `__file__` (`src/lays/cachesim/grid.py:7`), `BASE_JSON` /
+- `src/lays/cachesim/grid.py`: `ROOT` = repo root, `lays.util.repo_root()` (`src/lays/cachesim/grid.py:7`), `BASE_JSON` /
   `SWEEP_JSON` (`:8-9`); `load_base` `:12`, `load_sweep` `:16`; `grid_for(line_bytes, base, sweep)`
   `:20` (the points at one line size; keys stay in `base.json` order); `full_grid` `:44` (line size
   slowest); `write_grid(out_dir, grid, name="khkw")` `:51` (one file per `cin_block` in order of first

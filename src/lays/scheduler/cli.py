@@ -14,11 +14,11 @@ import traceback
 from typing import Any, Dict, List, Optional
 
 from lays.formats.shared_constants import ARCH_NAMES
-
+from lays.util import repo_root
 # gurobipy is imported only inside the handlers that solve, so --help and the
 # skip-cached path of solve-trace run without a Gurobi license.
 
-ROOT = pathlib.Path(__file__).resolve().parents[3]
+ROOT = repo_root()
 DEFAULT_LAYER = "examples/workloads/sample_snn_layer.yaml"
 DEFAULT_ARCH = "examples/arch/spinalflow.yaml"
 DEFAULT_DATAFLOW = "examples/node_mapspace/spinalflow.yaml"

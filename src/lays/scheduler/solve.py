@@ -36,7 +36,7 @@ from lays.parser.arch import MEM_NOC, parse_snn_arch
 from lays.parser.bitwidths import SNNBitwidths, parse_snn_bitwidths
 from lays.parser.node_mapspace import parse_snn_dataflow
 from lays.parser.layer import parse_snn_layer
-from lays.util import build_strategy
+from lays.scheduler.strategy import build_strategy
 
 
 _STATUS_NAMES = {

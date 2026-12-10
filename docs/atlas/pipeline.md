@@ -147,7 +147,7 @@ Formats crossing each boundary:
    configs:{arch, dataflow}}, dram_num_steps, mode, arch_yaml_sha256,
    mapspace_yaml_sha256}`. `configs` holds the two
    paths as given (`src/lays/scheduler/solve.py:169-172`); the strategy block
-   comes from `util.build_strategy` (`src/lays/util.py:27`, called at
+   comes from `strategy.build_strategy` (`src/lays/scheduler/strategy.py:13`, called at
    `src/lays/scheduler/solve.py:234`). `arch_yaml_sha256` and
    `mapspace_yaml_sha256` are the SHA-256 digests of the arch and mapspace
    YAML *bytes* as read at solve time (`sha256_file`, :38-44, called at
@@ -343,11 +343,11 @@ python -m lays.cachesim sweep --config-grid $OUT/grid/khkw_0.json \
 ```
 
 All four module CLIs and `scripts/pipeline.py` resolve their repo-relative
-defaults from `__file__` (`src/lays/scheduler/cli.py:21`,
-`src/lays/tracer/cli.py:46`, `src/lays/cachesim/grid.py:7`,
-`scripts/pipeline.py:39`), except the `solve`/`enumerate` defaults, which are
-cwd-relative (`src/lays/scheduler/cli.py:22-25`). The input paths in the
-commands above are repo-relative, so run them from the repo root.
+defaults from the repo folder: `lays.util.repo_root()` (`src/lays/util.py:10`, worked out
+from its own `__file__`) in `src/lays/scheduler/cli.py:21`, `src/lays/tracer/cli.py:46`
+and `src/lays/cachesim/grid.py:7`, and `__file__` in `scripts/pipeline.py:39`, except
+the `solve`/`enumerate` defaults, which are cwd-relative (`src/lays/scheduler/cli.py:22-25`).
+The input paths in the commands above are repo-relative, so run them from the repo root.
 
 ---------------------------------------------------------------------------
 
@@ -458,18 +458,23 @@ second; each line number below is in the file its name is in.
 - `examples/cachesim/to_stream.py` (57 lines): a checked-in fixture -> WCTS on stdout
   with `n_cores` 8 (:25); see `docs/atlas/cachesim_native.md`.
 
-### 2.5 `src/lays/util.py` (155 lines)
+### 2.5 `src/lays/util.py` (36 lines) and `src/lays/scheduler/strategy.py` (141 lines)
 
+- `repo_root()` `src/lays/util.py:10`: the repo folder, `parents[2]` of the resolved `util.py`
+  (:12). Read by `ROOT` in `src/lays/scheduler/cli.py:21`, `src/lays/tracer/cli.py:46` and
+  `src/lays/cachesim/grid.py:7`, and by `data_root` (:24).
 - `data_root()` :15: `Path($NEURO_CACHE_DATA)` when set and non-empty, else
   `<repo>/data` (:23-24), with no log of the fallback. Layout in the
   docstring (:18-21): `demo/<bench>/`, the default output directory of
   `scripts/pipeline.py`. Caller: `scripts/pipeline.py:313`.
-- `build_strategy(levels)` `src/lays/util.py:27`: fuses solver factor placements into the
-  `NodeLevel / NoCLevel / DRAM` strategy dict. Helpers `_region_levels` :66,
-  `_strategy_block` :70, `_tile_block` :82, `_loops` :89, `_fuse_kind` :96
-  (fuses adjacent same-dim), `_fuse_same_dim_kind` :106 (fuses all same-dim),
-  `_append_or_fuse` :126, `_new_segment` :137, `_format_order` :149.
-  `REGIONS`, `KINDS` :11-12 are unused.
+- `trace_root()` :27: `Path($NEURO_CACHE_TRACES)` when set and non-empty; otherwise it raises
+  `SystemExit` with a one-line message that names the variable (:34-35). No caller yet.
+- `build_strategy(levels)` `src/lays/scheduler/strategy.py:13`: fuses solver factor placements into the
+  `NodeLevel / NoCLevel / DRAM` strategy dict. Helpers `_region_levels` :52,
+  `_strategy_block` :56, `_tile_block` :68, `_loops` :75, `_fuse_kind` :82
+  (fuses adjacent same-dim), `_fuse_same_dim_kind` :92 (fuses all same-dim),
+  `_append_or_fuse` :112, `_new_segment` :123, `_format_order` :135.
+  `REGIONS`, `KINDS` :9-10 are unused. Caller: `src/lays/scheduler/solve.py:236`.
 
 ### 2.6 `src/lays/parser/`
 
@@ -800,7 +805,7 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
 
 ### 3.1 Dead or unused code
 
-- `util.REGIONS`, `util.KINDS` `src/lays/util.py:11-12`: no reader.
+- `strategy.REGIONS`, `strategy.KINDS` `src/lays/scheduler/strategy.py:9-10`: no reader.
 - `lays.scheduler.analysis` (`src/lays/scheduler/analysis/dram_permutation.py:31`,
   :43): no caller in `src/`, `scripts/` or `tests/`.
 - `StepCycles.check_against` `src/lays/formats/tracer_to_noc_step_cycles.py:94`: called only by
