@@ -39,7 +39,7 @@ from lays.parser.layer import (
     SNNProb,
 )
 from lays.nocsim.schedule.decode import schedule_from_strategy
-from lays.scheduler.artifact import sha256_file
+from lays.formats.sched_to_tracer_noc_schedule import sha256_file
 from lays.formats.input_to_sched_tracer_workload import (
     build_workload_from_trace,
     exclusion_reason,

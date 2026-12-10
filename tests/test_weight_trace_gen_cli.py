@@ -14,7 +14,7 @@ import numpy as np
 import pytest
 
 from lays.nocsim.step_cycles import load_step_cycles, save_step_cycles  # noqa: E402
-from lays.scheduler.artifact import check_schedule_matches_trace  # noqa: E402
+from lays.formats.sched_to_tracer_noc_schedule import check_schedule_matches_trace  # noqa: E402
 from lays.tracer import ComputeCycles  # noqa: E402
 from lays.tracer.weight_trace import (CoreEntry, LayerWeightTrace, TickEntry,  # noqa: E402
                                            TileWeightTrace)

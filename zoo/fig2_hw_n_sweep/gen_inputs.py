@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from lays.parser.layer import DIM_COUT, DIM_HO, DIM_WO
-from lays.scheduler.artifact import check_schedule_matches_trace
+from lays.formats.sched_to_tracer_noc_schedule import check_schedule_matches_trace
 from lays.formats.input_to_sched_tracer_workload import build_workload_from_trace, exclusion_reason, valid_layer_names
 from lays.tracer.weight_trace import load_schedule, sample_indices
 

@@ -458,9 +458,9 @@ rewritten honestly for a synthetic corpus (`dataset: "synthetic/bernoulli"`,
 seed derivation and the generator commit).
 
 **The second decisive reuse fact: no Gurobi solve is needed.**
-`check_schedule_matches_trace` (`src/lays/scheduler/artifact.py:130-152`)
+`check_schedule_matches_trace` (`src/lays/formats/sched_to_tracer_noc_schedule.py:50-72`)
 compares the cached schedule's `workload.problem` against the dims derived
-from `meta.json` and raises only if they differ (`:143-152`). The schedule is
+from `meta.json` and raises only if they differ (`:63-72`). The schedule is
 a pure function of the *shape*, not of the spike content. The campaign's
 `loas` schedules for all 13 VGG16 layers are committed in this checkout at
 `zoo/wt500_fig3cfg/outputs/schedules/loas/loas_vgg16_T4_n500/*.json`, and I

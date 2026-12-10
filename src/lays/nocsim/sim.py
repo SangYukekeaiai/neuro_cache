@@ -64,7 +64,7 @@ def _solver_result(data: Dict) -> Dict:
 
     A raw ``lays.scheduler solve`` document IS the result: top-level ``status``,
     ``has_solution``, ``objective``, ``strategy``, ``metrics``, ``configs``
-    and no ``result`` key. A ``lays.scheduler.artifact.ScheduleArtifact`` wraps that same
+    and no ``result`` key. A ``lays.formats.sched_to_tracer_noc_schedule.ScheduleArtifact`` wraps that same
     document under ``"result"`` and adds ``arch``/``trace_dir``/
     ``layer_name``/``workload``/``dram_num_steps``/``mode`` beside it.
 
@@ -157,7 +157,7 @@ def run_from_json(
     is reconstructed from the ``strategy`` block in the JSON.
 
     Two JSON shapes load: a raw ``lays.scheduler solve`` document, whose top
-    level *is* the solver result, and a ``lays.scheduler.artifact.ScheduleArtifact``, which
+    level *is* the solver result, and a ``lays.formats.sched_to_tracer_noc_schedule.ScheduleArtifact``, which
     nests that same result under ``"result"`` alongside its own identity
     fields (PROGRESS.md B179).
 

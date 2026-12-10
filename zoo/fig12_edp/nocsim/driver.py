@@ -20,7 +20,7 @@ from lays.nocsim.step_cycles import load_step_cycles
 from lays.parser.arch import SNNArch
 from lays.parser.bitwidths import SNNBitwidths
 from lays.parser.layer import SNNProb
-from lays.scheduler.artifact import read_artifact
+from lays.formats.sched_to_tracer_noc_schedule import read_artifact
 
 from .energycounts import DRAM_BURST_BYTES, GB_WORD_BYTES, parse_tc_csv
 from .wcts import load_wcts_cycles
@@ -45,6 +45,7 @@ def _source_hash():
     paths.extend((ROOT / "src/lays/nocsim/eventsim").glob("*.h"))
     paths.extend(ROOT / p for p in (
         "src/lays/scheduler/artifact.py", "src/lays/formats/shared_constants.py",
+        "src/lays/formats/sched_to_tracer_noc_schedule.py",
         "src/lays/tracer/__init__.py", "src/lays/cachesim/stream.py",
     ))
     return hashlib.sha256(json.dumps({str(p.relative_to(ROOT)): _sha256(p)

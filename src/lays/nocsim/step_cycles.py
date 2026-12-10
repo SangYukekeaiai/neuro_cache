@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING, Any, Dict, List, Tuple
 from lays.tracer import ComputeCycles
 
 if TYPE_CHECKING:
-    from lays.scheduler.artifact import ScheduleArtifact
+    from lays.formats.sched_to_tracer_noc_schedule import ScheduleArtifact
     from lays.tracer.weight_trace import LayerWeightTrace
 
 

@@ -23,7 +23,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from lays.scheduler.artifact import ScheduleArtifact
+from lays.formats.sched_to_tracer_noc_schedule import ScheduleArtifact
 from lays.formats.input_to_sched_tracer_workload import build_workload_from_trace
 from zoo.wt500_fig3cfg.gen_inputs import check_bridge_compatibility
 from check_schedule_contract import inspect

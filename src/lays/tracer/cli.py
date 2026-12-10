@@ -47,7 +47,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 
 from lays.cachesim.stream import stream_weight_trace
 from lays.nocsim.step_cycles import save_step_cycles
-from lays.scheduler.artifact import check_schedule_matches_trace
+from lays.formats.sched_to_tracer_noc_schedule import check_schedule_matches_trace
 from lays.tracer.weight_trace import (
     load_schedule,
     node_level_spatial_product,

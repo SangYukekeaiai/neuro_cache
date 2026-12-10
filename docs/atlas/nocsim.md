@@ -55,7 +55,7 @@ schedules and enumerate tiles (1.3).
 | Entry | Where | Notes |
 |---|---|---|
 | CLI `python -m lays.nocsim` | src/lays/nocsim/__main__.py:1-4 calls src/lays/nocsim/sim.py:313 `main(argv=None) -> int` | Works from any cwd once the repo is installed with `pip install -e .` (`package-dir` `src`, pyproject.toml:10-11). Imports `lays.parser` and `lays.tracer` (src/lays/nocsim/sim.py:43-49), and `lays.formats.shared_constants` through `schedule/decode.py` (src/lays/nocsim/schedule/decode.py:39). |
-| `--schedule JSON` (required) | src/lays/nocsim/sim.py:267 | Raw solver doc, or a `lays.scheduler.artifact.ScheduleArtifact` (src/lays/scheduler/artifact.py:28) that nests it under `"result"` (src/lays/nocsim/sim.py:62). |
+| `--schedule JSON` (required) | src/lays/nocsim/sim.py:267 | Raw solver doc, or a `lays.formats.sched_to_tracer_noc_schedule.ScheduleArtifact` (src/lays/formats/sched_to_tracer_noc_schedule.py:20) that nests it under `"result"` (src/lays/nocsim/sim.py:62). |
 | `--layer YAML` (required) | src/lays/nocsim/sim.py:273 | Read by `lays.parser.layer.SNNProb`. Must match the layer used when solving. |
 | `--arch YAML` (required) | src/lays/nocsim/sim.py:279 | Read twice: `SNNArch` (for `single_node`) and `SNNBitwidths` (bit widths, `DRAM_LATENCY`). |
 | `--out CSV` (default `outputs/tc.csv`, relative to cwd) | src/lays/nocsim/sim.py:255, :285 | Suffix `.csv` or `.json` (src/lays/nocsim/core/generator.py:187-195). |

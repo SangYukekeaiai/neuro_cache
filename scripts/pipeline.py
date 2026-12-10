@@ -31,7 +31,7 @@ import time
 import yaml
 
 from lays.cachesim.grid import full_grid, write_grid
-from lays.scheduler.artifact import check_schedule_matches_trace
+from lays.formats.sched_to_tracer_noc_schedule import check_schedule_matches_trace
 from lays.util import data_root
 from lays.tracer import ARCH_NATIVE_BRIDGES
 from lays.formats.input_to_sched_tracer_workload import exclusion_reason, layer_params, valid_layer_names

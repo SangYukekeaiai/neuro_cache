@@ -5,7 +5,7 @@ import sys
 from types import SimpleNamespace
 
 from lays.scheduler import cli
-from lays.scheduler.artifact import sha256_file
+from lays.formats.sched_to_tracer_noc_schedule import sha256_file
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 V8 = ROOT / "examples/schedules/loas/vgg16_T4_n5/layer_08_features_27.json"

@@ -17,7 +17,8 @@ from lays.tracer import ARCH_NATIVE_BRIDGES, NodeTileSpec
 from lays.nocsim.schedule.decode import schedule_from_strategy
 from lays.nocsim.schedule.tiles import iter_node_tiles
 from lays.parser.layer import SNNProb
-from lays.scheduler.artifact import ScheduleArtifact, _prob_from_workload, read_artifact
+from lays.formats.sched_to_tracer_noc_schedule import ScheduleArtifact, read_artifact
+from lays.scheduler.artifact import _prob_from_workload
 
 
 def load_schedule(path: pathlib.Path) -> Tuple[ScheduleArtifact, SNNProb, List[NodeTileSpec]]:

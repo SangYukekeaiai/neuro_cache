@@ -56,7 +56,7 @@ one `<layer>.npy` per layer (`scripts/pipeline.py:40-41`), e.g.
   schedule is solved for is KH=KW=3, CIN=Cin, COUT=`cout`, HO=Hin, WO=Win, T=T
   (`src/lays/formats/input_to_sched_tracer_workload.py:152-162`).
 - A tracked schedule must have been solved for that workload, or the pipeline stops and
-  names it (`src/lays/scheduler/artifact.py:129-151`, `scripts/pipeline.py:290-297`).
+  names it (`src/lays/formats/sched_to_tracer_noc_schedule.py:49-71`, `scripts/pipeline.py:290-297`).
 - Tags: layer `layer_NN_*` of `vgg16_T4_n5` is `V<NN>` and of `resnet19_T4_n5` is
   `R<NN>` (`scripts/pipeline.py:49`, `scripts/pipeline.py:105-114`).
 
@@ -89,13 +89,13 @@ python -m lays.scheduler solve-trace --arch loas --trace-root examples/input_tra
   Gurobi.
 - Outputs: `$OUT/schedules/loas/resnet19_T4_n5/layer_09_layer2_0_conv2.json` with keys
   `arch, trace_dir, layer_name, workload, result, dram_num_steps, mode,
-  arch_yaml_sha256, mapspace_yaml_sha256` (`src/lays/scheduler/artifact.py:27-39`,
-  `src/lays/scheduler/artifact.py:115-118`), and
+  arch_yaml_sha256, mapspace_yaml_sha256` (`src/lays/formats/sched_to_tracer_noc_schedule.py:19-31`,
+  `src/lays/scheduler/artifact.py:91-94`), and
   `$OUT/schedules/summary.csv` with `arch, trace_dir, layer, status, dram_num_steps, error`
   (`src/lays/scheduler/cli.py:251-257`). The last two JSON keys hold the SHA-256 of the
   arch and mapspace YAML bytes as read at solve time (`sha256_file`,
-  `src/lays/scheduler/artifact.py:42-48`, called at :112-113); they are `""` in
-  schedules written before those fields existed (the dataclass defaults, :38-39).
+  `src/lays/formats/sched_to_tracer_noc_schedule.py:34-40`, called at `src/lays/scheduler/artifact.py:88-89`); they are `""` in
+  schedules written before those fields existed (the dataclass defaults, `src/lays/formats/sched_to_tracer_noc_schedule.py:30-31`).
 - Without `--layers` it solves every replayable layer; each `--layers` name applies to the
   trace dirs whose `meta.json` has it, and a name in none of them exits 2
   (`src/lays/scheduler/cli.py:207-218`). Any infeasible or failed layer exits 1
@@ -264,4 +264,4 @@ python -m lays.scheduler solve-trace --arch loas --trace-root examples/input_tra
 ```
 
 A schedule whose workload no longer matches `meta.json` is reported with the command to
-re-solve it (`src/lays/scheduler/artifact.py:145-151`).
+re-solve it (`src/lays/formats/sched_to_tracer_noc_schedule.py:65-71`).
