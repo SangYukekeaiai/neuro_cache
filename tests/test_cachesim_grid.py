@@ -1,5 +1,6 @@
 """python -m lays.cachesim grid: the khkw grid built from examples/cache/*.json writes
 the files the demo writes."""
+import json
 import pathlib
 import subprocess
 import sys
@@ -14,6 +15,7 @@ DEMO_GRID = REPO / "data/demo/loas/grid"
 BASELINE_GRID = {"khkw_0.json": "khkw_16b.json", "khkw_1.json": "khkw_32b.json",
                  "khkw_2.json": "khkw_64b.json"}
 BASELINE_DIR = REPO / ".baseline/wcache/_khkw_grid"
+KHKW_GRID_JSON = REPO / "examples/cache/khkw_grid.json"
 
 
 def test_next_line_at_both_levels_in_sweep():
@@ -37,6 +39,16 @@ def test_grid_files_equal_demo_grid(tmp_path):
     assert sorted(p.name for p in paths.values()) == sorted(ref)
     for p in paths.values():
         assert p.read_bytes() == ref[p.name].read_bytes(), p.name
+
+
+def test_khkw_grid_file_equals_builder_output():
+    """examples/cache/khkw_grid.json is full_grid() written with indent 2 and a final newline:
+    the same 48 points in the same order, each with its keys in the builder's order."""
+    built = full_grid()
+    loaded = json.loads(KHKW_GRID_JSON.read_text())
+    assert len(loaded) == 48
+    assert [list(p.items()) for p in loaded] == [list(p.items()) for p in built]
+    assert KHKW_GRID_JSON.read_text() == json.dumps(built, indent=2) + "\n"
 
 
 def test_cli_grid_writes_three_files(tmp_path):
