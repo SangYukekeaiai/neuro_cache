@@ -8,7 +8,7 @@ Contains four categories of constants consumed by the MIP solver, and ARCH_NAMES
   3. B matrix – variable-to-memory-level relation
   4. SNN_GB_START_LEVEL – the loop-level index where NoCLevel begins
 
-SNN_GB_START_LEVEL lives here rather than in lays/scheduler/schedule.py (which
+SNN_GB_START_LEVEL lives here rather than in lays/scheduler/schedule_vars.py (which
 also defines the Gurobi-dependent create_schedule_vars) so that a
 decode-only consumer -- formats/sched_to_tracer_noc_decode.py's schedule_from_strategy,
 the function lays.tracer.weight_trace.load_schedule needs to rebuild an already-solved,

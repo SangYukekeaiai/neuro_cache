@@ -606,7 +606,7 @@ C++ (each `Makefile`: `g++ -O2 -std=c++17 -Wall -Wextra`,
 - `src/lays/formats/shared_constants.py` (106 lines): `SNN_GB_START_LEVEL=1` :51; `VAR_WEIGHT/PSUM/VMEM`
   0/1/2 :57-59; `TRAFFIC_MULT=[1,2,2]` :68; `_A` :76 (dim -> var size
   relation); `_B` all ones :92; `ARCH_NAMES` :106 (the five accelerator names).
-- `src/lays/scheduler/schedule.py`: `create_schedule_vars(m, prob, arch, gb_start_level=1)` :49:
+- `src/lays/scheduler/schedule_vars.py`: `create_schedule_vars(m, prob, arch, gb_start_level=1)` :49:
   binary `x[(i,j,n,k)]` (k 0=spatial 1=temporal) over `total_levels = 1+2P`
   (P = total prime-factor count, :73-76); integer `y[(v,i)]` over NoC+DRAM slots.
 - `src/lays/scheduler/modes.py`: `TrafficMode` :53 (13 values: base, psum_{dram,gb}_otok,

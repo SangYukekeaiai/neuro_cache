@@ -27,7 +27,7 @@ from lays.scheduler.objectives import (
     build_objective,
     build_utilization_terms,
 )
-from lays.scheduler.schedule import SNN_GB_START_LEVEL, create_schedule_vars
+from lays.scheduler.schedule_vars import SNN_GB_START_LEVEL, create_schedule_vars
 from lays.scheduler.objectives.traffic import (
     compute_spatial_traffic,
     compute_temporal_traffic,

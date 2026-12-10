@@ -17,8 +17,8 @@ Three things are extracted from the binary solution:
                             levels strictly inside the DRAM boundary (i < dram_start)
                             for every dimension that affects var (A[j][v] = 1).
 
-Level layout (from schedule.py)
---------------------------------
+Level layout (from schedule_vars.py)
+-------------------------------------
   level 0                         NodeLevel  (no permutation)
   levels [gb_start, dram_start)   NoCLevel   permutation slots
   levels [dram_start, dram_end)   OffChip    permutation slots
