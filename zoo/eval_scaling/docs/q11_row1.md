@@ -20,7 +20,7 @@ about thirty lines of instrumentation. The alternative is the fallback, whose
 cost is stated at the end.
 
 **Path convention.** Repo-relative from the `neuro_cache` root. Short forms:
-`sim.py`, `combine.py` are `src/lays/nocsim/`; `tracer_to_noc_step_cycles.py` is `src/lays/formats/`;
+`sim.py`, `__main__.py`, `combine.py` are `src/lays/nocsim/`; `tracer_to_noc_step_cycles.py` is `src/lays/formats/`;
 `generator.py`, `transaction.py` are `src/lays/nocsim/core/`; `dram.py`,
 `weight.py` are `src/lays/nocsim/transactions/`; `EventSim.h`,
 `Transaction.h`, `main.cpp` are `src/lays/nocsim/eventsim/`; `run_case.py` is
@@ -55,7 +55,7 @@ matter here:
 **Four per-variable counters, and they are analytic traffic rather than
 simulated time** (`generator.py:68-71`): `unicast_hops`, `multicast_hops`,
 `dram_cost`, `dram_bytes`, each a dict keyed by `weight`/`psum`/`vmem`,
-printed one line per variable at `sim.py:370-376`. The chain already parses
+printed one line per variable at `__main__.py:131-137`. The chain already parses
 all of `dram_cost_*` and `dram_bytes_*` (`run_case.py:264-281`).
 
 `dram_cost` is the closest thing in the tree to a weight-only time, and it is

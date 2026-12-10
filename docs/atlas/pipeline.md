@@ -75,7 +75,7 @@ from any cwd.
 | `python -m lays.scheduler enumerate` | Solve all 13 TrafficModes, report the best, write JSON plus a `.txt` summary | as `solve`, `--out` (`outputs/enumeration.json`, :78), `--w-u 0.1 --w-tr 1.0 --w-dl 10.0` (:86-97) |
 | `python -m lays.scheduler solve-trace` (`_run_solve_trace` `src/lays/scheduler/cli.py:192`) | Solve and cache the schedule of every valid layer (or of `--layers`) of captured trace dirs; skip cached ones; write `summary.csv` | `--arch` (required, one of the 5 bridges, :103), `--arch-yaml` (`examples/arch/loas_inst16_node32kb.yaml` for loas, else `examples/arch/<arch>.yaml`; `src/lays/scheduler/cli.py:183-189`), `--node-mapspace` (`examples/node_mapspace/<arch>.yaml`, :198), `--trace-root` (`<repo>/examples/input_trace/loas`, :116), `--trace-dirs` (`vgg16_T4_n5 resnet19_T4_n5`, :117), `--layers` (each name applies only to the dirs whose meta.json has it, `src/lays/scheduler/cli.py:215-216`; a name in no dir exits 2, :207-211), `--cache-dir` (required), `--force` |
 | `python -m lays.tracer gen` (`src/lays/tracer/__main__.py:1-4` -> `cli.main` `src/lays/tracer/cli.py:421`) | Load a cached schedule, reconstruct samples through the native bridge; three modes: one combo (step-cycles files), `--all-layers`, `--stream` (one WCTS stream on stdout) | `--arch` (required), `--trace-dir`, `--layer`, `--trace-dirs` (`resnet19_T4_n5 vgg16_T4_n5`, `--all-layers` only), `--trace-root` (`<repo>/examples/input_trace/loas`), `--schedule-cache` (`<repo>/examples/schedules`), `--out-dir` (`<repo>/outputs/weight_traces`), `--combo-tag` (`""`), `--sample-start` (0), `--sample-count`, `--n-samples` (100), `--seed` (0), `--workers` (1), `--force`, `--all-layers`, `--stream`, `--dump-trace PATH`, `--dump-trace-tiles N` (`src/lays/tracer/cli.py:353-392`) |
-| `python -m lays.nocsim` (`src/lays/nocsim/__main__.py:1-4` -> `lays.nocsim.sim.main` `src/lays/nocsim/sim.py:313`) | NoC simulation of one schedule; with `--weight-trace` it charges each step the step-cycles file's MAC cycles, with `--simulate` it runs eventsim and prints `total_cycles` | see `docs/atlas/nocsim.md` |
+| `python -m lays.nocsim` (`main` `src/lays/nocsim/__main__.py:86`) | NoC simulation of one schedule; with `--weight-trace` it charges each step the step-cycles file's MAC cycles, with `--simulate` it runs eventsim and prints `total_cycles` | see `docs/atlas/nocsim.md` |
 | `python -m lays.cachesim grid` (`src/lays/cachesim/cli.py:28`) | Write the khkw grid (`examples/cache/base.json` x `examples/cache/khkw_sweep.json`) as one JSON file per `cin_block`, print the paths | `--out` (required), `--base`, `--sweep` (`src/lays/cachesim/cli.py:38-41`) |
 | `python -m lays.cachesim sweep` / `run` | Run the native `cachesim_sweep` / `cachesim_run` with every later argument passed through, building them first if missing (`src/lays/cachesim/cli.py:20-25`, dispatch :32-33) | native flags; see `docs/atlas/cachesim_native.md` |
 | `scripts/pipeline.py` `main` :451 | End to end for one benchmark (1.5); or `--verify-baseline [DIR]`; or `--check-bench BENCH` | `--bench` (`loas`), `--layers` (`V8 V9 R9 R16`; also `trace_dir/layer` or `all`), `--sample-start` (0), `--sample-count` (5), `--out` (`$NEURO_CACHE_DATA/demo/<bench>`), `--grid` (the khkw grid), `--jobs` (`min(8, cpu_count)`), `--verify-baseline` (`<repo>/.baseline/after`), `--check-bench` (`scripts/pipeline.py:452-466`) |
@@ -209,7 +209,7 @@ Formats crossing each boundary:
    l2_size_bytes, l2_banks, prefetch_policy, prefetch_distance` (:51-52,
    :390-392). `nocsim` writes a transaction CSV (`--out`) and, with
    `--simulate`, prints `total_cycles`, `unicast_cycles`, `multicast_cycles`,
-   `count_cycles`, `dram_cycles` lines (`src/lays/nocsim/sim.py:393-397`); the
+   `count_cycles`, `dram_cycles` lines (`src/lays/nocsim/__main__.py:168-172`); the
    pipeline parses the `total_cycles` line (`scripts/pipeline.py:378-383`).
 
 ### 1.4 Key abstractions
@@ -243,13 +243,13 @@ in both directions; only the native binaries are one-way):
   `lays.formats.shared_tiles`, `lays.formats.sched_to_tracer_noc_schedule` and
   `lays.formats.tracer_to_noc_cache_weight_trace` (`src/lays/tracer/weight_trace.py:16-22`); `lays.tracer.cli` also
   imports `lays.formats.tracer_to_cache_weight_stream` and `lays.formats.tracer_to_noc_step_cycles`
-  (`src/lays/tracer/cli.py:48-54`); `lays.tracer.dense` imports
-  `lays.formats.shared_constants` and `lays.formats.sched_to_tracer_noc_decode`
-  (`src/lays/tracer/dense.py:17-18`).
-- `nocsim` imports `tracer` (`src/lays/nocsim/combine.py:75`), `lays.formats.shared_tiles` (`src/lays/nocsim/combine.py:74`, :76-77,
-  `src/lays/nocsim/sim.py:49`), `lays.formats.shared_constants`
-  (`src/lays/nocsim/schedule/buf_spatial.py:47`) and, inside `main`,
-  `lays.formats.tracer_to_noc_step_cycles` (`src/lays/nocsim/sim.py:347`).
+  (`src/lays/tracer/cli.py:48-54`).
+- `nocsim` imports `lays.formats.shared_tiles` (`src/lays/nocsim/combine.py:74`, :76-77,
+  `src/lays/nocsim/sim.py:43`), `lays.formats.shared_constants`
+  (`src/lays/nocsim/buf_spatial.py:47`, `src/lays/nocsim/dense_model.py:17`), `lays.formats.sched_to_tracer_noc_decode`
+  (`src/lays/nocsim/dense_model.py:18`) and, inside `main`,
+  `lays.formats.tracer_to_noc_step_cycles` (`src/lays/nocsim/__main__.py:108`); its default compute model is its own
+  `lays.nocsim.dense_model` (`src/lays/nocsim/combine.py:75`).
 - `lays.formats.tracer_to_cache_weight_stream` needs only `struct` at run time
   (`src/lays/formats/tracer_to_cache_weight_stream.py:10-14`); the C++ under `src/lays/cachesim/native` has no
   Python dependency.
@@ -415,7 +415,7 @@ second; each line number below is in the file its name is in.
 - `load_step_cycles(path)` :142: `.json` or `.json.gz` (:159); rejects an
   unknown `format` (:162), a duplicate tile (:170-171) or a tile count other
   than `dram_num_steps*noc_num_steps` (:176-182). Read by
-  `python -m lays.nocsim --weight-trace` (`src/lays/nocsim/sim.py:335-337`).
+  `python -m lays.nocsim --weight-trace` (`src/lays/nocsim/__main__.py:108-110`).
 
 ### 2.4 The WCTS writer `src/lays/formats/tracer_to_cache_weight_stream.py` and `src/lays/cachesim/` Python: `grid.py`, `cli.py`
 
@@ -510,7 +510,7 @@ Python:
   `ArchComputeModel` Protocol :205 (`format_input` :208, `format_input_batch`
   :212, `compute_cycles` :219, `weight_addresses` :223, `weight_ticks` :233).
   Only `DenseStaticComputeModel` implements it.
-- `src/lays/tracer/dense.py`: imports `dim_totals` (:18); `DenseStaticComputeModel(schedule, prob)` :24:
+- `src/lays/nocsim/dense_model.py` (nocsim's default compute model, listed here beside the Protocol it implements): imports `dim_totals` (:18); `DenseStaticComputeModel(schedule, prob)` :24:
   the same MAC/LIF count for every tile from the loop factors (`_pe_cycles`
   :52, `_lif_cycles` :67 counts only dims with `_A[j][VAR_VMEM]`, :72). Used
   by nocsim when no weight trace is given (`src/lays/nocsim/combine.py:225`).
@@ -810,9 +810,9 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
   :43): no caller in `src/`, `scripts/` or `tests/`.
 - `StepCycles.check_against` `src/lays/formats/tracer_to_noc_step_cycles.py:94`: called only by
   `tests/test_step_cycles.py:44`; `python -m lays.nocsim` reads only `.by_step`
-  (`src/lays/nocsim/sim.py:337`).
+  (`src/lays/nocsim/__main__.py:110`).
 - `ArchComputeModel` Protocol `src/lays/formats/shared_tiles.py:205`: its sole
-  implementer `DenseStaticComputeModel` (`src/lays/tracer/dense.py:32`)
+  implementer `DenseStaticComputeModel` (`src/lays/nocsim/dense_model.py:32`)
   has no `format_input_batch`; nocsim still types against it
   (`src/lays/nocsim/combine.py:74`).
 - `lif_cycles` is always `None` in generated traces

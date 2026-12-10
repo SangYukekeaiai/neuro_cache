@@ -2,7 +2,7 @@
 import argparse,csv,hashlib,importlib,json,math,shutil,tempfile
 from pathlib import Path
 import numpy as np
-from lays.nocsim.sim import run_eventsim
+from lays.nocsim.eventsim import run_eventsim
 from lays.formats.tracer_to_noc_step_cycles import load_step_cycles
 from lays.parser.bitwidths import SNNBitwidths
 from lays.tracer.weight_trace import load_schedule,reconstruct_samples,node_level_spatial_product

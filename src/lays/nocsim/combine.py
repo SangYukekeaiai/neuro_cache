@@ -72,14 +72,14 @@ from lays.parser.layer import (
 from lays.parser.arch import SNNArch
 from lays.parser.bitwidths import SNNBitwidths
 from lays.formats.shared_tiles import ArchComputeModel, ComputeCycles
-from lays.tracer.dense import DenseStaticComputeModel
+from lays.nocsim.dense_model import DenseStaticComputeModel
 from lays.formats.shared_tiles import NodeTileSpec
 from lays.formats.shared_tiles import iter_node_tiles
 
 from .core.noc import NoC
 from .core.generator import TC_Generator
 from lays.formats.sched_to_tracer_noc_decode import Schedule, dim_totals
-from .schedule.buf_spatial import BufSpatial
+from .buf_spatial import BufSpatial
 from lays.formats.sched_to_tracer_noc_steps import StepInfo
 from .transactions.weight import load_weight
 from .transactions.psum import load_psum, k_chain, store_psum

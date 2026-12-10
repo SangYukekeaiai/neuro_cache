@@ -510,7 +510,7 @@ copies that discipline.
 
 **No synthetic spike-tensor generator exists anywhere in the tree.** A
 search across `src/`, `zoo/` and `tests/` for Bernoulli/binomial/random
-spike construction returns nothing. `src/lays/tracer/dense.py` is
+spike construction returns nothing. `src/lays/nocsim/dense_model.py` is
 not it, despite the name: it is the analytic `ArchComputeModel` that assigns
 every tile the same cycle count and "ignores the real trace and the
 NodeTileSpec entirely" (`dense.py:1-9`), returning `[]` for weight addresses

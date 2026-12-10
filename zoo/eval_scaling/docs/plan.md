@@ -37,6 +37,7 @@ basename in the text is unambiguous:
 |---|---|
 | `cli.py` | `src/lays/tracer/cli.py` - the cachesim one is always written in full as `src/lays/cachesim/cli.py` |
 | `sim.py` | `src/lays/nocsim/sim.py` |
+| `__main__.py` | `src/lays/nocsim/__main__.py` (the nocsim command line) |
 | `sched_to_tracer_noc_decode.py` | `src/lays/formats/sched_to_tracer_noc_decode.py` |
 | `stats.cpp` | `src/lays/cachesim/native/src/instrument/stats.cpp` |
 | `config.cpp` | `src/lays/cachesim/native/src/config.cpp` |
@@ -258,9 +259,9 @@ trace only through the schedule the generator reads.
 bitwidths, NoC dimensions) and nothing else.** `run_case.py:435-452` passes
 `--schedule`, `--layer`, `--arch <arch yaml>`, `--weight-trace`. Of the arch
 yaml, nocsim consumes only `arch.single_node` and the bitwidth block
-(`SNNArch` / `SNNBitwidths`, `src/lays/nocsim/sim.py:334-335`); the NoC
+(`SNNArch` / `SNNBitwidths`, `src/lays/nocsim/__main__.py:95-96`); the NoC
 dimensions are derived from the **schedule's** spatial factors, not from the
-arch (`sim.py:393-395`). **`local_buffer.entries.weight` is read nowhere in
+arch (`__main__.py:154-156`). **`local_buffer.entries.weight` is read nowhere in
 `src/lays/nocsim/`.** Capacity is a *scheduler* constraint; once a schedule
 exists, the simulator never sees the capacity again.
 

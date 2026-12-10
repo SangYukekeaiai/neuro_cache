@@ -8,6 +8,7 @@ import yaml
 from lays.nocsim.core.generator import TC_Generator
 from lays.nocsim.core.noc import NoC
 from lays.nocsim import sim
+from lays.nocsim.__main__ import main
 from lays.parser.layer import SNNProb
 from lays.parser.bitwidths import SNNBitwidths
 from lays.parser.arch import SNNArch
@@ -48,7 +49,7 @@ def test_cli_bytes_and_unchanged_tuple_api(tmp_path, capsys, single_node):
     current = sim.run_from_json(*args, arch=SNNArch(arch), dram_bytes=byte_counts)
     assert len(current) == 3 and current == legacy
     assert byte_counts == {"weight": 16, "psum": 0, "vmem": 0}
-    assert sim.main(["--schedule", str(schedule), "--layer", str(layer),
+    assert main(["--schedule", str(schedule), "--layer", str(layer),
                      "--arch", str(arch), "--out", str(tmp_path / "cli.csv")]) == 0
     lines = capsys.readouterr().out.splitlines()
     for var, value in byte_counts.items():

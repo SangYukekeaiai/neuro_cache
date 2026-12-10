@@ -11,7 +11,7 @@ of it was pushed to DRAM-temporal:
 
     node_bound[dim] = total[dim] // dram_temporal_total[dim]
 
-This differs from lays.tracer.dense.DenseStaticComputeModel's node_j,
+This differs from lays.nocsim.dense_model.DenseStaticComputeModel's node_j,
 which ADDITIONALLY divides out spatial_factors[dim] and any NoC-temporal
 factor -- appropriate there because spatial fanout across PEs doesn't
 cost extra MAC cycles, but wrong here: NodeTileSpec.node_bound must
@@ -167,7 +167,7 @@ def iter_node_tiles(schedule: Schedule, prob: SNNProb) -> Iterator[NodeTileSpec]
 #   node_bound[dim]  -- how many values of `dim` this tile spans
 #   tile_offset[dim] -- the starting index into the real trace for `dim`
 #
-# The default model (lays.tracer.dense.DenseStaticComputeModel) ignores the
+# The default model (lays.nocsim.dense_model.DenseStaticComputeModel) ignores the
 # real trace and both NodeTileSpec fields entirely, returning the same
 # static value for every tile -- see its docstring. A real model (e.g.
 # lays.tracer.include.archmodels.spinalflow) uses them to slice the trace and reconstruct that

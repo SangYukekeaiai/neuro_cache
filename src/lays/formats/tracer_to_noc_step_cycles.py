@@ -1,7 +1,7 @@
 """The step-cycles file: one sample's per-(dram_i, noc_i) cycle counts.
 
 Written by the weight-trace generator (save_step_cycles); read only by
-nocsim (load_step_cycles, nocsim/sim.py).
+nocsim (load_step_cycles, nocsim/__main__.py).
 """
 
 from __future__ import annotations

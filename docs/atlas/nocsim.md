@@ -26,7 +26,7 @@ markdown, text or log file was read. Line numbers come from `grep -n` and
 WCTS: nocsim does not read WCTS streams. Its only trace input is one
 per-step cycles `sample_NNNNN.json.gz` (per tile: dram_i, noc_i, mac_cycles,
 lif_cycles; no weight addresses), read by `lays.formats.tracer_to_noc_step_cycles.load_step_cycles`
-with `json.load` (src/lays/nocsim/sim.py:335-337, src/lays/formats/tracer_to_noc_step_cycles.py:142, :161);
+with `json.load` (src/lays/nocsim/__main__.py:108-110, src/lays/formats/tracer_to_noc_step_cycles.py:142, :161);
 `grep -i wcts src/lays/nocsim` finds nothing.
 
 ---
@@ -46,29 +46,29 @@ dependency, actor and link contention and reports a makespan
 (`total_cycles`). In this repo that makespan is the **baseline the cache
 simulator is compared against**: `join_results` in `scripts/pipeline.py`
 writes `speedup_vs_nocsim = nocsim total_cycles / wcache total_cycles`.
-nocsim's `schedule/` subpackage is also a library: `lays.scheduler`,
-`tracer` and `tracer/dense.py` import it to decode
-schedules and enumerate tiles (1.3).
+Decoding schedules and enumerating tiles (1.3) live in `src/lays/formats/`, shared by
+`lays.scheduler`, `tracer` and nocsim (including its default compute model,
+`src/lays/nocsim/dense_model.py`).
 
 ### 1.2 Entry points
 
 | Entry | Where | Notes |
 |---|---|---|
-| CLI `python -m lays.nocsim` | src/lays/nocsim/__main__.py:1-4 calls src/lays/nocsim/sim.py:313 `main(argv=None) -> int` | Works from any cwd once the repo is installed with `pip install -e .` (`package-dir` `src`, pyproject.toml:10-11). Imports `lays.parser` and `lays.formats.shared_tiles` (src/lays/nocsim/sim.py:43-49), and `lays.formats.shared_constants` through `formats/sched_to_tracer_noc_decode.py` (src/lays/formats/sched_to_tracer_noc_decode.py:39). |
-| `--schedule JSON` (required) | src/lays/nocsim/sim.py:267 | Raw solver doc, or a `lays.formats.sched_to_tracer_noc_schedule.ScheduleArtifact` (src/lays/formats/sched_to_tracer_noc_schedule.py:24) that nests it under `"result"` (src/lays/nocsim/sim.py:62). |
-| `--layer YAML` (required) | src/lays/nocsim/sim.py:273 | Read by `lays.parser.layer.SNNProb`. Must match the layer used when solving. |
-| `--arch YAML` (required) | src/lays/nocsim/sim.py:279 | Read twice: `SNNArch` (for `single_node`) and `SNNBitwidths` (bit widths, `DRAM_LATENCY`). |
-| `--out CSV` (default `outputs/tc.csv`, relative to cwd) | src/lays/nocsim/sim.py:255, :285 | Suffix `.csv` or `.json` (src/lays/nocsim/core/generator.py:187-195). |
-| `--weight-trace JSON_GZ` (optional) | src/lays/nocsim/sim.py:291 | One per-step cycles `sample_NNNNN.json.gz` (written by `lays.formats.tracer_to_noc_step_cycles.save_step_cycles`, src/lays/formats/tracer_to_noc_step_cycles.py:27, which `python -m lays.tracer gen` calls at src/lays/tracer/cli.py:117, :224); loaded by `lays.formats.tracer_to_noc_step_cycles.load_step_cycles` (src/lays/formats/tracer_to_noc_step_cycles.py:142), giving per-step MAC cycles. |
-| `--simulate` (flag) | src/lays/nocsim/sim.py:302 | After writing the CSV, runs `src/lays/nocsim/eventsim/eventsim` and prints its 5 counters. |
-| `run(x, prob, bitwidths, out_file, ...)` | src/lays/nocsim/sim.py:79 | Gurobi-variable path (`decode()`); no caller in src/, scripts/ or tests/. |
-| `run_from_json(schedule_path, ...)` | src/lays/nocsim/sim.py:137 | JSON path used by the CLI. |
-| `run_eventsim(csv_path, X, Y, dram_port, dram_latency, binary=None)` | src/lays/nocsim/sim.py:198 | subprocess to the C++ binary, parses one JSON line. |
+| CLI `python -m lays.nocsim` | src/lays/nocsim/__main__.py:86 `main(argv=None) -> int`, run by :177-178 | Works from any cwd once the repo is installed with `pip install -e .` (`package-dir` `src`, pyproject.toml:10-11). Imports `lays.parser` (src/lays/nocsim/__main__.py:16-21) and, through `lays.nocsim.sim`, `lays.formats.shared_tiles` (src/lays/nocsim/sim.py:43), and `lays.formats.shared_constants` through `formats/sched_to_tracer_noc_decode.py` (src/lays/formats/sched_to_tracer_noc_decode.py:39). |
+| `--schedule JSON` (required) | src/lays/nocsim/__main__.py:40 | Raw solver doc, or a `lays.formats.sched_to_tracer_noc_schedule.ScheduleArtifact` (src/lays/formats/sched_to_tracer_noc_schedule.py:24) that nests it under `"result"` (src/lays/nocsim/sim.py:55). |
+| `--layer YAML` (required) | src/lays/nocsim/__main__.py:46 | Read by `lays.parser.layer.SNNProb`. Must match the layer used when solving. |
+| `--arch YAML` (required) | src/lays/nocsim/__main__.py:52 | Read twice: `SNNArch` (for `single_node`) and `SNNBitwidths` (bit widths, `DRAM_LATENCY`). |
+| `--out CSV` (default `outputs/tc.csv`, relative to cwd) | src/lays/nocsim/__main__.py:28, :58 | Suffix `.csv` or `.json` (src/lays/nocsim/core/generator.py:187-195). |
+| `--weight-trace JSON_GZ` (optional) | src/lays/nocsim/__main__.py:64 | One per-step cycles `sample_NNNNN.json.gz` (written by `lays.formats.tracer_to_noc_step_cycles.save_step_cycles`, src/lays/formats/tracer_to_noc_step_cycles.py:27, which `python -m lays.tracer gen` calls at src/lays/tracer/cli.py:117, :224); loaded by `lays.formats.tracer_to_noc_step_cycles.load_step_cycles` (src/lays/formats/tracer_to_noc_step_cycles.py:142), giving per-step MAC cycles. |
+| `--simulate` (flag) | src/lays/nocsim/__main__.py:75 | After writing the CSV, runs `src/lays/nocsim/eventsim/eventsim` and prints its 5 counters. |
+| `run(x, prob, bitwidths, out_file, ...)` | src/lays/nocsim/sim.py:72 | Gurobi-variable path (`decode()`); no caller in src/, scripts/ or tests/. |
+| `run_from_json(schedule_path, ...)` | src/lays/nocsim/sim.py:136 | JSON path used by the CLI. |
+| `run_eventsim(csv_path, X, Y, dram_port, dram_latency, binary=None)` | src/lays/nocsim/eventsim.py:19 | subprocess to the C++ binary, parses one JSON line. |
 | `eventsim <tc.csv> --X --Y --dram-port --dram-latency` | src/lays/nocsim/eventsim/main.cpp:24, :60 | All four flags required (src/lays/nocsim/eventsim/main.cpp:53). Build: `make` in src/lays/nocsim/eventsim (g++ -O2 -std=c++17, src/lays/nocsim/eventsim/Makefile:1-2; the target also depends on constants.h, src/lays/nocsim/eventsim/Makefile:11). |
 
 Exit codes of the CLI: 0 ok; 2 on bad inputs, bad weight trace, failed
-simulation, missing or failing eventsim (src/lays/nocsim/sim.py:326, :340, :350,
-:387, :390).
+simulation, missing or failing eventsim (src/lays/nocsim/__main__.py:99, :113, :124,
+:162, :165).
 
 ### 1.3 Who calls nocsim
 
@@ -78,9 +78,9 @@ simulation, missing or failing eventsim (src/lays/nocsim/sim.py:326, :340, :350,
 - `src/lays/scheduler/artifact.py:17` imports `schedule_from_strategy`.
 - `src/lays/tracer/cli.py:49` imports `save_step_cycles` and
   `src/lays/tracer/cli.py:54` imports `schedule_from_strategy`.
-- `src/lays/tracer/dense.py:18` imports `Schedule`, and
-  `src/lays/nocsim/combine.py:75` imports `DenseStaticComputeModel` back: a
-  two-way package dependency.
+- `src/lays/nocsim/dense_model.py:18` imports `Schedule`, and
+  `src/lays/nocsim/combine.py:75` imports `DenseStaticComputeModel` from it
+  (both inside nocsim).
 - `scripts/pipeline.py` runs `python -m lays.nocsim ... --weight-trace ...
   --simulate` once per (layer, sample), on the arch YAML its `NOCSIM_ARCH`
   table names for the benchmark (only `loas`:
@@ -93,14 +93,14 @@ simulation, missing or failing eventsim (src/lays/nocsim/sim.py:326, :340, :350,
 
 ### 1.4 Data flow (CLI path)
 
-1. **Inputs -> parsed objects** (src/lays/nocsim/sim.py:321-323, weight trace :335-337):
+1. **Inputs -> parsed objects** (src/lays/nocsim/__main__.py:94-96, weight trace :108-110):
    layer YAML -> `SNNProb`; arch YAML -> `SNNArch`, `SNNBitwidths`;
    optional weight trace -> `StepCycles.by_step: {(dram_i, noc_i): ComputeCycles}`.
 2. **Schedule JSON -> `Schedule`** (src/lays/formats/sched_to_tracer_noc_decode.py:238):
    `strategy` dict -> spatial factors per dim, NoC and DRAM temporal
    `LoopItem` lists (one per prime factor, inner->outer), `data_size` per
    tensor (elements in one GB tile).
-3. **`Schedule` -> `BufSpatial`** (src/lays/nocsim/schedule/buf_spatial.py:63):
+3. **`Schedule` -> `BufSpatial`** (src/lays/nocsim/buf_spatial.py:63):
    PE index tuples under the "Way-2" layout, per-tensor address tuples,
    K-chain and T-chain groups.
 4. **`Schedule` -> `StepInfo`** (src/lays/formats/sched_to_tracer_noc_steps.py:55):
@@ -142,7 +142,7 @@ Conventions that hold everywhere:
   (vmem size does not depend on T).
 - Way-2 PE layout: X axis = T, WO, HO (inner->outer); Y axis = CIN, KW, KH,
   COUT; `pe_id = y*X + x` (src/lays/nocsim/combine.py:179-180,
-  src/lays/nocsim/schedule/buf_spatial.py:54).
+  src/lays/nocsim/buf_spatial.py:54).
 - Loop lists are always inner->outer; the strategy JSON stores temporal
   loops outer->inner and decode reverses them (src/lays/formats/sched_to_tracer_noc_decode.py:278, :282).
 - A packet is 256 bits = 4 payload flits of 64 bits
@@ -157,7 +157,7 @@ Conventions that hold everywhere:
 2. Cycle source (:225-236), in priority order: `cycles_by_step` table (per
    step, from the weight trace) > single-node per-core model calls reduced by
    `max` per step (`tiles_by_step`) > one call of the model for the whole run.
-   Default model is `DenseStaticComputeModel` (src/lays/tracer/dense.py:32).
+   Default model is `DenseStaticComputeModel` (src/lays/nocsim/dense_model.py:32).
 3. For each `dram_i` (src/lays/nocsim/combine.py:261):
    a. DRAM->GB loads (:273-298): weight always; psum unless first-K-at-DRAM
       or psum DRAM-free; vmem only if last-K-at-DRAM and not first-T-at-DRAM
@@ -187,21 +187,22 @@ Conventions that hold everywhere:
 
 ## 2. Bottom-up
 
-### 2.1 src/lays/nocsim/sim.py, __main__.py; src/lays/formats/tracer_to_noc_step_cycles.py
+### 2.1 src/lays/nocsim/sim.py, eventsim.py, __main__.py; src/lays/formats/tracer_to_noc_step_cycles.py
 
 **sim.py**
 
-- `_solver_result(data: Dict) -> Dict` (src/lays/nocsim/sim.py:62): `data.get("result", data)`; accepts both schedule JSON shapes.
-- `run(x, prob, bitwidths, out_file, y=None, arch=None, compute_model=None, trace=None, cycles_by_step=None) -> (unicast_hops, multicast_hops, dram_cost)` (src/lays/nocsim/sim.py:79): decode Gurobi vars -> combine -> write. `y` is unused (:84, :99).
-- `run_from_json(schedule_path, prob, bitwidths, out_file, arch=None, compute_model=None, trace=None, cycles_by_step=None)` (src/lays/nocsim/sim.py:137): same via `schedule_from_strategy`; `ValueError` if `has_solution` is false (:178).
-- `_DEFAULT_EVENTSIM_BINARY` (src/lays/nocsim/sim.py:195): `<this dir>/eventsim/eventsim`.
-- `run_eventsim(csv_path, X, Y, dram_port, dram_latency, binary=None) -> Dict[str,int]` (src/lays/nocsim/sim.py:198): `subprocess.run(check=True)`; `FileNotFoundError` if not built (:232-236).
-- `_DEFAULT_OUT = "outputs/tc.csv"` (src/lays/nocsim/sim.py:255).
-- `_build_parser()` (src/lays/nocsim/sim.py:258): flags in 1.2.
-- `main(argv=None) -> int` (src/lays/nocsim/sim.py:313): `lays.formats.tracer_to_noc_step_cycles` is imported inside `main` (:335); the comment above it (:332-334) says only the CLI reads the step-cycles file. TC count is re-read from the written file (:353-354). With `--simulate` it re-opens the JSON, rebuilds the Schedule and recomputes X, Y and `NoC(X,Y).dram_port` (:375-381) instead of getting them from combine.
+- `_solver_result(data: Dict) -> Dict` (src/lays/nocsim/sim.py:55): `data.get("result", data)`; accepts both schedule JSON shapes.
+- `run(x, prob, bitwidths, out_file, y=None, arch=None, compute_model=None, trace=None, cycles_by_step=None) -> (unicast_hops, multicast_hops, dram_cost)` (src/lays/nocsim/sim.py:72): decode Gurobi vars -> combine -> write. `y` is unused (:77, :93).
+- `run_from_json(schedule_path, prob, bitwidths, out_file, arch=None, compute_model=None, trace=None, cycles_by_step=None)` (src/lays/nocsim/sim.py:136): same via `schedule_from_strategy`; `ValueError` if `has_solution` is false (:182).
+**eventsim.py**
+- `_DEFAULT_EVENTSIM_BINARY` (src/lays/nocsim/eventsim.py:16): `<this dir>/eventsim/eventsim`.
+- `run_eventsim(csv_path, X, Y, dram_port, dram_latency, binary=None) -> Dict[str,int]` (src/lays/nocsim/eventsim.py:19): `subprocess.run(check=True)`; `FileNotFoundError` if not built (:53-57).
 
 **__main__.py**
-- `python -m lays.nocsim` runs `lays.nocsim.sim.main` and exits with its return code (src/lays/nocsim/__main__.py:1-4).
+- `_DEFAULT_OUT = "outputs/tc.csv"` (src/lays/nocsim/__main__.py:28).
+- `_build_parser()` (src/lays/nocsim/__main__.py:31): flags in 1.2.
+- `main(argv=None) -> int` (src/lays/nocsim/__main__.py:86): `lays.formats.tracer_to_noc_step_cycles` is imported inside `main` (:108); the comment above it (:105-107) says only the CLI reads the step-cycles file. TC count is re-read from the written file (:127-128). With `--simulate` it re-opens the JSON, rebuilds the Schedule and recomputes X, Y and `NoC(X,Y).dram_port` (:150-156) instead of getting them from combine.
+- `python -m lays.nocsim` runs this `main` and exits with its return code (src/lays/nocsim/__main__.py:177-178).
 
 **tracer_to_noc_step_cycles.py** (in src/lays/formats/; the per-step cycles file; module docstring :1-5: written by the weight-trace generator, read only by nocsim)
 - `STEP_CYCLES_FORMAT = "step_cycles_v1"` (src/lays/formats/tracer_to_noc_step_cycles.py:24).
@@ -230,7 +231,7 @@ Conventions that hold everywhere:
 **transaction.py**
 - `UNICAST=0, MULTICAST=1, COUNT=2` (src/lays/nocsim/core/transaction.py:17-19).
 - `_EVENTSIM_CONSTANTS_H` (src/lays/nocsim/core/transaction.py:24): path to `src/lays/nocsim/eventsim/constants.h`, found from `__file__`.
-- `_read_flits_per_packet() -> int` (src/lays/nocsim/core/transaction.py:27): regex `^constexpr int FLITS_PER_PACKET = (\d+);` over the header; `RuntimeError` if the line is missing (:31-32). It runs at import time (:37), so importing `lays.nocsim.core.transaction` (and therefore `combine`, `sim`) needs the header on disk. `lays.nocsim.schedule` does not import `core`, so `tracer` and `lays.scheduler.artifact` do not trigger this read.
+- `_read_flits_per_packet() -> int` (src/lays/nocsim/core/transaction.py:27): regex `^constexpr int FLITS_PER_PACKET = (\d+);` over the header; `RuntimeError` if the line is missing (:31-32). It runs at import time (:37), so importing `lays.nocsim.core.transaction` (and therefore `combine`, `sim`) needs the header on disk. `lays.nocsim.buf_spatial` does not import `core`, and `tracer` and `lays.scheduler` import nothing from nocsim, so they do not trigger this read.
 - `FLIT_SIZE=64`, `FLITS_PER_PACKET` (read from the header, currently 4), `PACKET_SIZE = FLIT_SIZE*FLITS_PER_PACKET` = 256 bits (src/lays/nocsim/core/transaction.py:36-38).
 - `class TC(tc_id, actor_id, op, deps, var_name, entries, datawidth, annotation="")` (src/lays/nocsim/core/transaction.py:44): `srcs` is always `[actor_id]`; `size` is packets (send) or cycles (COUNT). `create_unicast` :88, `create_multicast` :93, `create_count` :98, `_fmt` :107, `format_csv` :111 (columns `tc_id,actor_id,op,size,src,dest,dep`). `var_name/entries/datawidth` reach only the JSON output.
 - `class TCEncoder(JSONEncoder)` (src/lays/nocsim/core/transaction.py:133): dumps `TC.__dict__`; used only by `to_file(.json)`.
@@ -245,15 +246,15 @@ Conventions that hold everywhere:
 - `count(cycles, node_id, deps, label)` (src/lays/nocsim/core/generator.py:156).
 - `to_file(out_file)` (src/lays/nocsim/core/generator.py:179): `.csv` or `.json`, else `ValueError`.
 
-### 2.4 src/lays/nocsim/schedule/
+### 2.4 Schedule code: src/lays/formats/ (decode, steps, tiles) and src/lays/nocsim/buf_spatial.py
 
 **sched_to_tracer_noc_decode.py** (in `src/lays/formats/`)
 - `class LoopItem(dim, dim_name, factor, level)` (src/lays/formats/sched_to_tracer_noc_decode.py:48): one prime factor; lower `level` = more inner.
 - `class Schedule(spatial_factors, noc_temporal_loops, dram_temporal_loops, data_size, gb_start, dram_start, perm_levels)` (src/lays/formats/sched_to_tracer_noc_decode.py:65); `noc_num_steps` :92 and `dram_num_steps` :100 are products of factors.
-- `decode(x, prob) -> Schedule` (src/lays/formats/sched_to_tracer_noc_decode.py:112): reads Gurobi `.X > 0.5` (:138). Levels: NoC slots `[1, 1+P)`, DRAM slots `[1+P, 1+2P)` with `P` = total prime-factor count and `SNN_GB_START_LEVEL = 1` (src/lays/formats/shared_constants.py:51). `data_size` multiplies every factor at levels below `dram_start` for dims relevant to the tensor (src/lays/formats/sched_to_tracer_noc_decode.py:181-191). Only reached from `sim.run` (src/lays/nocsim/sim.py:127).
+- `decode(x, prob) -> Schedule` (src/lays/formats/sched_to_tracer_noc_decode.py:112): reads Gurobi `.X > 0.5` (:138). Levels: NoC slots `[1, 1+P)`, DRAM slots `[1+P, 1+2P)` with `P` = total prime-factor count and `SNN_GB_START_LEVEL = 1` (src/lays/formats/shared_constants.py:51). `data_size` multiplies every factor at levels below `dram_start` for dims relevant to the tensor (src/lays/formats/sched_to_tracer_noc_decode.py:181-191). Only reached from `sim.run` (src/lays/nocsim/sim.py:124).
 - `_expand_loops(entries, name_to_idx, start_level)` (src/lays/formats/sched_to_tracer_noc_decode.py:208): splits each fused size into ascending primes (smallest = innermost, :231); synthetic level numbers.
 - `schedule_from_strategy(strategy, prob) -> Schedule` (src/lays/formats/sched_to_tracer_noc_decode.py:238): reads `NoCLevel.spatial_splitting.loops` (sizes kept fused), and reverses `NoCLevel/DRAM.temporal_permutation.loops`. `data_size[v] = prod_{relevant j} total_j // dram_total_j` (:292-301), so NodeLevel factors are implied, not read.
-- `dim_totals(loops) -> Dict[int,int]` (src/lays/formats/sched_to_tracer_noc_decode.py:314): product of factors per dim; the one definition, imported by combine.py, formats/sched_to_tracer_noc_steps.py, formats/shared_tiles.py and tracer/dense.py.
+- `dim_totals(loops) -> Dict[int,int]` (src/lays/formats/sched_to_tracer_noc_decode.py:314): product of factors per dim; the one definition, imported by combine.py, formats/sched_to_tracer_noc_steps.py, formats/shared_tiles.py and nocsim/dense_model.py.
 
 **sched_to_tracer_noc_steps.py** (in `src/lays/formats/`)
 - `_K_DIMS`, `_T_DIM`, `_WEIGHT_DIMS = {KH,KW,CIN,COUT}` (src/lays/formats/sched_to_tracer_noc_steps.py:50-52).
@@ -275,8 +276,8 @@ Conventions that hold everywhere:
 - `iter_node_tiles(schedule, prob) -> Iterator[NodeTileSpec]` (src/lays/formats/shared_tiles.py:98): one spec per `(dram_i, noc_i, core_id)`, nested in that order. `node_bound[j] = max(total_j // (dram_t*noc_t*spatial), 1)` (:131-132). `tile_offset[j]` = spatial slice + NoC offset + DRAM offset (:154-159), only for dims that vary. Builds its own `StepInfo` (:123) for `is_last_K`. Imports the private `steps._decode_dim` (:47).
 
 **buf_spatial.py**
-- `_WAY2_ORDER` (src/lays/nocsim/schedule/buf_spatial.py:54), `_K_DIMS` tuple (:57), `AddrGroups` (:60). This `_K_DIMS` duplicates src/lays/formats/sched_to_tracer_noc_steps.py:50.
-- `class BufSpatial(schedule, prob)` (src/lays/nocsim/schedule/buf_spatial.py:63, `__init__` :76): only dims with `sf > 1` get a stride (:80); `num_pes` = their product, equal to X*Y. `weight/psum/vmem` are per-PE 7-tuples with irrelevant dims zeroed (`_make` :116).
+- `_WAY2_ORDER` (src/lays/nocsim/buf_spatial.py:54), `_K_DIMS` tuple (:57), `AddrGroups` (:60). This `_K_DIMS` duplicates src/lays/formats/sched_to_tracer_noc_steps.py:50.
+- `class BufSpatial(schedule, prob)` (src/lays/nocsim/buf_spatial.py:63, `__init__` :76): only dims with `sf > 1` get a stride (:80); `num_pes` = their product, equal to X*Y. `weight/psum/vmem` are per-PE 7-tuples with irrelevant dims zeroed (`_make` :116).
 - `addr_groups(buf)` (static, :134): address -> sorted pe_ids.
 - `k_chain_groups()` :157: groups by psum address; ascending pe_id = ascending K (K dims are on Y). Cached.
 - `k_max_pes()` :172: tail of each K-chain (receives psum loads, sends stores).
@@ -330,24 +331,24 @@ packages on the import path.
 
 **Dead or unreachable code**
 1. `NoC.count_hops` and `NoC.all_pe_ids` (src/lays/nocsim/core/noc.py:134, :158) have no callers; `NoC._hops_single` (:111) is called only by `count_hops` (:145).
-2. `sim.run` and `decode()` (src/lays/nocsim/sim.py:79, src/lays/formats/sched_to_tracer_noc_decode.py:112): the Gurobi path has no caller in the tree; `y` arg is unused (src/lays/nocsim/sim.py:84).
+2. `sim.run` and `decode()` (src/lays/nocsim/sim.py:72, src/lays/formats/sched_to_tracer_noc_decode.py:112): the Gurobi path has no caller in the tree; `y` arg is unused (src/lays/nocsim/sim.py:77).
 3. `encode_core_id` (src/lays/formats/shared_tiles.py:61): no caller in src/, scripts/ or tests/.
 4. `combine`'s `compute_model`/`trace` parameters (src/lays/nocsim/combine.py:127-128): no caller passes them (the CLI never does).
-5. `StepCycles.check_against` (src/lays/formats/tracer_to_noc_step_cycles.py:94) has no caller outside tests/test_step_cycles.py:44. The CLI keeps only `.by_step` (src/lays/nocsim/sim.py:337), so a step-cycles file from another layer or schedule is accepted whenever its `(dram_i, noc_i)` keys cover every step of this schedule; otherwise combine raises the `KeyError` of src/lays/nocsim/combine.py:333-338.
+5. `StepCycles.check_against` (src/lays/formats/tracer_to_noc_step_cycles.py:94) has no caller outside tests/test_step_cycles.py:44. The CLI keeps only `.by_step` (src/lays/nocsim/__main__.py:110), so a step-cycles file from another layer or schedule is accepted whenever its `(dram_i, noc_i)` keys cover every step of this schedule; otherwise combine raises the `KeyError` of src/lays/nocsim/combine.py:333-338.
 
 **Duplicated logic**
-6. Dim-totals helper: one definition, `dim_totals` (src/lays/formats/sched_to_tracer_noc_decode.py:314), imported by src/lays/nocsim/combine.py, src/lays/formats/sched_to_tracer_noc_steps.py, src/lays/formats/shared_tiles.py and src/lays/tracer/dense.py; an inline loop computes the same at src/lays/formats/sched_to_tracer_noc_decode.py:288-290.
-7. Mesh X/Y formula in src/lays/nocsim/combine.py:179-180 and src/lays/nocsim/sim.py:379-380; `--simulate` also re-reads and re-decodes the JSON (src/lays/nocsim/sim.py:375-377).
-8. `_K_DIMS` in src/lays/formats/sched_to_tracer_noc_steps.py:50 (frozenset) and src/lays/nocsim/schedule/buf_spatial.py:57 (tuple); Way-2 order in src/lays/nocsim/schedule/buf_spatial.py:54 and src/lays/formats/shared_tiles.py:58.
+6. Dim-totals helper: one definition, `dim_totals` (src/lays/formats/sched_to_tracer_noc_decode.py:314), imported by src/lays/nocsim/combine.py, src/lays/formats/sched_to_tracer_noc_steps.py, src/lays/formats/shared_tiles.py and src/lays/nocsim/dense_model.py; an inline loop computes the same at src/lays/formats/sched_to_tracer_noc_decode.py:288-290.
+7. Mesh X/Y formula in src/lays/nocsim/combine.py:179-180 and src/lays/nocsim/__main__.py:154-155; `--simulate` also re-reads and re-decodes the JSON (src/lays/nocsim/__main__.py:150-152).
+8. `_K_DIMS` in src/lays/formats/sched_to_tracer_noc_steps.py:50 (frozenset) and src/lays/nocsim/buf_spatial.py:57 (tuple); Way-2 order in src/lays/nocsim/buf_spatial.py:54 and src/lays/formats/shared_tiles.py:58.
 9. psum.py and vmem.py builders are the same three shapes (load/chain/store); `mac_count` and `lif_count` have identical bodies (src/lays/nocsim/transactions/compute.py:26, :61); `load_from_dram`/`store_to_dram` differ only in direction (src/lays/nocsim/transactions/dram.py:44, :82).
 10. Values still kept equal by hand across languages or modules: XY routing (src/lays/nocsim/core/noc.py:111 vs src/lays/nocsim/eventsim/NoC.h:34); default `dram_latency=0.25` (src/lays/nocsim/core/generator.py:53 vs src/lays/parser/bitwidths.py:35).
 
 **Config values written as literals**
-12. `outputs/tc.csv` default relative to cwd (src/lays/nocsim/sim.py:255). Flit width 64 bits (src/lays/nocsim/core/transaction.py:36). Port placement formulas (src/lays/nocsim/core/noc.py:74-82).
+12. `outputs/tc.csv` default relative to cwd (src/lays/nocsim/__main__.py:28). Flit width 64 bits (src/lays/nocsim/core/transaction.py:36). Port placement formulas (src/lays/nocsim/core/noc.py:74-82).
 
 **Comments and docstrings that point outside the code**
 16. The comment at src/lays/nocsim/combine.py:212 cites src/lays/tracer/weight_trace.py:151 by line number; it matches today, but line-number citations in code break silently.
-18. Code comments point at design and progress notes that are not in the repo (src/lays/nocsim/sim.py:73, :117, :155, :209; src/lays/formats/tracer_to_noc_step_cycles.py:75, :102; src/lays/nocsim/combine.py:143, :193, :215; src/lays/nocsim/core/generator.py:12; src/lays/nocsim/eventsim/EventSim.h:3) and at an external CoSA backend not in the repo (src/lays/nocsim/core/noc.py:19-30).
+18. Code comments point at design and progress notes that are not in the repo (src/lays/nocsim/sim.py:66, :111, :155; src/lays/nocsim/eventsim.py:30; src/lays/formats/tracer_to_noc_step_cycles.py:75, :102; src/lays/nocsim/combine.py:143, :193, :215; src/lays/nocsim/core/generator.py:12; src/lays/nocsim/eventsim/EventSim.h:3) and at an external CoSA backend not in the repo (src/lays/nocsim/core/noc.py:19-30).
 
 **Inconsistent conventions**
 19. Metric asymmetry: `multicast` never adds `dram_cost` (src/lays/nocsim/core/generator.py:123-154), but eventsim treats any send touching `dram_port` as DRAM (src/lays/nocsim/eventsim/EventSim.h:127). In single-node mode a weight send with `src_port=dram_port` to a multi-PE group would be uncounted in Python and counted in eventsim (only matters if a single-node schedule has more than one PE).
@@ -362,13 +363,13 @@ packages on the import path.
 ## 4. Reproducibility gaps (fresh machine, e.g. NCSA Delta)
 
 - **Python.** `requires-python = ">=3.10"` (pyproject.toml:8); the tests need pytest.
-- **Packages imported.** nocsim: `numpy` (src/lays/nocsim/sim.py:41), PyYAML through `parser` (src/lays/parser/layer.py:30), and `formats` for `ComputeCycles` (src/lays/nocsim/sim.py:49) and for the step-cycles file (src/lays/nocsim/sim.py:347). No gurobipy is needed for the JSON path (src/lays/formats/shared_constants.py:16 says so); producing schedules upstream needs Gurobi.
+- **Packages imported.** nocsim: `numpy` (src/lays/nocsim/sim.py:38), PyYAML through `parser` (src/lays/parser/layer.py:30), and `formats` for `ComputeCycles` (src/lays/nocsim/sim.py:43) and for the step-cycles file (src/lays/nocsim/__main__.py:108). No gurobipy is needed for the JSON path (src/lays/formats/shared_constants.py:16 says so); producing schedules upstream needs Gurobi.
 - **Import path.** `pip install -e .` installs the `lays` package under `src/` (pyproject.toml:10-14), so `python -m lays.nocsim` runs from any cwd; `conftest.py:5` adds `scripts/` to `sys.path` for the tests.
 - **Source files read at run time.** `import lays.nocsim.core.transaction` reads src/lays/nocsim/eventsim/constants.h (src/lays/nocsim/core/transaction.py:24, :37), so a copy of the Python package without the eventsim directory fails at import.
-- **External binaries.** `src/lays/nocsim/eventsim/eventsim` (g++ with C++17, make) for `--simulate`. `scripts/pipeline.py` builds it with `make -C src/lays/nocsim/eventsim`; a direct `python -m lays.nocsim --simulate` fails with exit 2 until `make` is run (src/lays/nocsim/sim.py:232-236, :385-387).
+- **External binaries.** `src/lays/nocsim/eventsim/eventsim` (g++ with C++17, make) for `--simulate`. `scripts/pipeline.py` builds it with `make -C src/lays/nocsim/eventsim`; a direct `python -m lays.nocsim --simulate` fails with exit 2 until `make` is run (src/lays/nocsim/eventsim.py:53-57, src/lays/nocsim/__main__.py:158-162).
 - **Inputs.** Tracked: 4 schedules under `examples/schedules/loas/{resnet19_T4_n5,vgg16_T4_n5}/`, the arch YAMLs under `examples/arch/`, and 33 files under `examples/input_trace/loas/` (31 `.npy` spike traces and their two `meta.json`). Not tracked: the layer YAML (`scripts/pipeline.py` writes one per layer from `meta.json`) and the per-step cycles file (written by `python -m lays.tracer gen`).
 - **Data root.** `src/lays/util.py` `data_root()` ($NEURO_CACHE_DATA, default `<repo>/data`) is not used by nocsim.
-- **Hardcoded paths.** None absolute inside nocsim. Relative-to-cwd default output (src/lays/nocsim/sim.py:255). `scripts/pipeline.py` fixes one arch YAML per benchmark in `NOCSIM_ARCH`.
+- **Hardcoded paths.** None absolute inside nocsim. Relative-to-cwd default output (src/lays/nocsim/__main__.py:28). `scripts/pipeline.py` fixes one arch YAML per benchmark in `NOCSIM_ARCH`.
 - **Determinism.** nocsim and eventsim are deterministic (sorted groups; tc_id tie-break). Sample selection upstream uses seeded `random.Random` (src/lays/tracer/weight_trace.py:219, :225).
 
 ---

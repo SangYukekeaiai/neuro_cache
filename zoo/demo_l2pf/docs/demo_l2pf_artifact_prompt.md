@@ -200,7 +200,7 @@ expect, not as values to reproduce.
 ### 7. Honest limits — state these, do not work around them
 
 - **nocsim has no hit rate.** It prints cycle counts only
-  (`src/lays/nocsim/sim.py:393-397`). The hit-rate comparison is therefore
+  (`src/lays/nocsim/__main__.py:168-172`). The hit-rate comparison is therefore
   cache-baseline vs cache-enhanced, two bars, with nocsim absent by
   construction. Leave it out of that figure; do not impute a value.
 - **"Latency" is `total_cycles`.** There is no per-level latency column in

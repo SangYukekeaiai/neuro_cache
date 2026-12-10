@@ -132,11 +132,11 @@ python -m lays.nocsim --schedule examples/schedules/loas/resnet19_T4_n5/layer_09
 ```
 
 - Inputs: schedule JSON, layer YAML, arch YAML, one sample's step cycles
-  (`src/lays/nocsim/sim.py:266-310`), and with `--simulate` the binary
-  `src/lays/nocsim/eventsim/eventsim` (`src/lays/nocsim/sim.py:195`).
-- Outputs: the transaction CSV at `--out` (`src/lays/nocsim/sim.py:342-346`) and, on stdout,
+  (`src/lays/nocsim/__main__.py:28-82`), and with `--simulate` the binary
+  `src/lays/nocsim/eventsim/eventsim` (`src/lays/nocsim/eventsim.py:16`).
+- Outputs: the transaction CSV at `--out` (`src/lays/nocsim/__main__.py:115-121`) and, on stdout,
   `total_cycles`, `unicast_cycles`, `multicast_cycles`, `count_cycles`
-  (`src/lays/nocsim/sim.py:392-396`). The pipeline reads `total_cycles`
+  (`src/lays/nocsim/__main__.py:167-172`). The pipeline reads `total_cycles`
   (`scripts/pipeline.py:378-383`).
 
 ### 4. Cache simulator: `python -m lays.cachesim grid | sweep | run`

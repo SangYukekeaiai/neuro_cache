@@ -35,7 +35,7 @@ from __future__ import annotations
 from typing import Dict, List
 
 from ..core.generator import TC_Generator
-from ..schedule.buf_spatial import BufSpatial
+from ..buf_spatial import BufSpatial
 
 
 def load_vmem(

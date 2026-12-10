@@ -9,7 +9,7 @@ import pathlib
 
 import pytest
 
-from lays.nocsim.sim import main
+from lays.nocsim.__main__ import main
 from lays.formats.tracer_to_noc_step_cycles import load_step_cycles
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
