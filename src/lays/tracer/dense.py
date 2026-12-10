@@ -18,7 +18,7 @@ from lays.formats.shared_constants import _A, VAR_VMEM
 from lays.formats.sched_to_tracer_noc_decode import Schedule, dim_totals
 from lays.parser.layer import SNNProb
 
-from . import ArchComputeModel, ComputeCycles, NodeTileSpec
+from lays.formats.shared_tiles import ArchComputeModel, ComputeCycles, NodeTileSpec
 
 
 class DenseStaticComputeModel(ArchComputeModel):

@@ -17,7 +17,7 @@ import numpy as np
 
 from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
 
-from lays.tracer import NodeTileSpec
+from lays.formats.shared_tiles import NodeTileSpec
 
 _HERE = pathlib.Path(__file__).resolve().parent
 _BINARY = _HERE / "ptbgen"

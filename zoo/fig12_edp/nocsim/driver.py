@@ -48,6 +48,7 @@ def _source_hash():
         "src/lays/formats/sched_to_tracer_noc_schedule.py",
         "src/lays/formats/sched_to_tracer_noc_decode.py",
         "src/lays/formats/sched_to_tracer_noc_steps.py",
+        "src/lays/formats/shared_tiles.py",
         "src/lays/tracer/__init__.py", "src/lays/cachesim/stream.py",
     ))
     return hashlib.sha256(json.dumps({str(p.relative_to(ROOT)): _sha256(p)

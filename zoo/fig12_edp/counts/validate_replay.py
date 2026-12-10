@@ -12,7 +12,7 @@ def main():
     counts.cap_threads(1)
     sys.path.insert(0, str(counts.SRC))
     import numpy as np
-    from lays.tracer import NodeTileSpec
+    from lays.formats.shared_tiles import NodeTileSpec
     from lays.tracer.include.archmodels.spinalflow.native_bridge import _pack_task, _unpack_output, _BINARY
     from lays.cachesim.stream import write_stream_header, write_tile_frame, write_stream_trailer
 

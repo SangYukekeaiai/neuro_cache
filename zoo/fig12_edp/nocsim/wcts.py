@@ -6,7 +6,7 @@ from pathlib import Path
 
 from lays.cachesim.stream import WCTS_ADDR_FIELDS, WCTS_DIM_CODES, WCTS_MAGIC
 from lays.nocsim.step_cycles import StepCycles
-from lays.tracer import ComputeCycles
+from lays.formats.shared_tiles import ComputeCycles
 
 
 def load_wcts_cycles(path, artifact, schedule):

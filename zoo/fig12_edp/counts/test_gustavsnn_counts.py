@@ -12,7 +12,7 @@ import numpy as np
 @pytest.mark.parametrize("cout,ratio", [(8, 2), (10, 1), (11, 1)])
 def test_fetch_width_and_native_ho_refetch(tmp_path, cout, ratio):
     sys.path.insert(0, str(spinal.SRC))
-    from lays.tracer import NodeTileSpec
+    from lays.formats.shared_tiles import NodeTileSpec
     from lays.tracer.include.archmodels.gustavsnn import native_bridge as native
     # Every spike appears in overlapping windows of both HO lanes.
     trace = np.ones((2, 1, 1, 2, 2), dtype=np.uint8)

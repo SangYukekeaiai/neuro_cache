@@ -5,7 +5,7 @@ from schedule_spec import resident, strategy
 from lays.parser.layer import SNNProb, DIM_COUT, DIM_HO, DIM_WO, DIM_T
 from lays.formats.sched_to_tracer_noc_decode import schedule_from_strategy
 from lays.formats.sched_to_tracer_noc_steps import StepInfo
-from lays.nocsim.schedule.tiles import iter_node_tiles
+from lays.formats.shared_tiles import iter_node_tiles
 
 
 def test_gustav_t_advances_before_pixels_and_weight_reuse(tmp_path):

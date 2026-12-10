@@ -71,10 +71,10 @@ from lays.parser.layer import (
 )
 from lays.parser.arch import SNNArch
 from lays.parser.bitwidths import SNNBitwidths
-from lays.tracer import ArchComputeModel, ComputeCycles
+from lays.formats.shared_tiles import ArchComputeModel, ComputeCycles
 from lays.tracer.dense import DenseStaticComputeModel
-from lays.tracer import NodeTileSpec
-from lays.nocsim.schedule.tiles import iter_node_tiles
+from lays.formats.shared_tiles import NodeTileSpec
+from lays.formats.shared_tiles import iter_node_tiles
 
 from .core.noc import NoC
 from .core.generator import TC_Generator

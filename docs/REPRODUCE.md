@@ -113,7 +113,7 @@ python -m lays.tracer gen --arch loas --trace-root examples/input_trace/loas --t
 - Inputs: the schedule `<schedule-cache>/<arch>/<trace_dir>/<layer>.json`
   (`src/lays/tracer/cli.py:130`), `meta.json` and `<layer>.npy`, and the native replay
   binary built from `src/lays/tracer/include/archmodels/loas/` through the bridge named in
-  `src/lays/tracer/__init__.py:30-36`.
+  `src/lays/tracer/__init__.py:14-20`.
 - Outputs: the per-step cycle counts
   `$OUT/weight_traces/loas/resnet19_T4_n5/layer_09_layer2_0_conv2/sample_00000.json.gz`
   (`src/lays/tracer/cli.py:140-142`), and with `--stream` one WCTS stream (magic
@@ -208,7 +208,7 @@ speedup_vs_nocsim`, where `speedup_vs_nocsim` is nocsim cycles / cache-simulator
 1. Native replay model: `src/lays/tracer/include/archmodels/<bench>/` with `main.cpp`, the generator
    header, `native_bridge.py` and a `Makefile`, as for the five existing ones (loas, ptb,
    spinalflow, prosperity, gustavsnn), and an entry in `ARCH_NATIVE_BRIDGES`
-   (`src/lays/tracer/__init__.py:30-36`), which also sets the `--arch` choices
+   (`src/lays/tracer/__init__.py:14-20`), which also sets the `--arch` choices
    (`src/lays/scheduler/cli.py:103`).
 2. `examples/arch/<bench>.yaml` and `examples/node_mapspace/<bench>.yaml`
    (`scripts/pipeline.py:179-183`, `src/lays/scheduler/cli.py:188-198`).

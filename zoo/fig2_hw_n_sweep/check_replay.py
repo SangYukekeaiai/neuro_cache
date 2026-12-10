@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
-from lays.tracer import NodeTileSpec
+from lays.formats.shared_tiles import NodeTileSpec
 from lays.tracer.include.archmodels.spinalflow.native_bridge import reconstruct_samples_native
 from lays.formats.input_to_sched_tracer_workload import exclusion_reason, valid_layer_names
 from gen_inputs import NETWORKS

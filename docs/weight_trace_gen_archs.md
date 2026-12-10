@@ -38,7 +38,7 @@ internal PEs. See [section 6](#6-gustavsnn-streaming).
 ```
 python -m lays.tracer gen --arch ...  cli.py:128 (files) or :301 (--stream)
   check_schedule_matches_trace                  layer shape must match meta.json
-  load_schedule -> tiles                        weight_trace.py:23, src/lays/nocsim/schedule/tiles.py:98
+  load_schedule -> tiles                        weight_trace.py:23, src/lays/formats/shared_tiles.py:98
   load_layer_trace -> [T, B, Cin, Hin, Win]     input_to_sched_tracer_workload.py:39
   reconstruct_samples                           weight_trace.py:163, picks the arch's bridge
     native_bridge.py                            writes trace.bin + task.bin, runs the binary
@@ -67,7 +67,7 @@ hin = ho + kh - 1        win = wo + kw - 1        (3x3 kernel, pad = 1)
 
 ## 2. From schedule to tiles
 
-`iter_node_tiles` (`src/lays/nocsim/schedule/tiles.py:98`) turns the schedule into one
+`iter_node_tiles` (`src/lays/formats/shared_tiles.py:98`) turns the schedule into one
 `NodeTileSpec` per `(dram_i, noc_i, core_id)`:
 
 - `node_bound[dim]` is how many values of `dim` the tile spans: the dim's total
@@ -336,7 +336,7 @@ print addresses for a small hand-made case, as in sections 3 and 4:
 
 ```python
 import numpy as np
-from lays.tracer import NodeTileSpec
+from lays.formats.shared_tiles import NodeTileSpec
 from lays.tracer.weight_trace import reconstruct_samples
 from lays.parser.layer import DIM_CIN as C, DIM_COUT as O, DIM_HO as H, DIM_KH as KH, DIM_KW as KW, DIM_T as T, DIM_WO as W
 

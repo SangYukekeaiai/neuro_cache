@@ -3,7 +3,7 @@ from types import SimpleNamespace
 import pytest
 
 from lays.nocsim.step_cycles import load_step_cycles, save_step_cycles
-from lays.tracer import ComputeCycles
+from lays.formats.shared_tiles import ComputeCycles
 from lays.tracer.weight_trace import (CoreEntry, LayerWeightTrace, TickEntry,
                                            TileWeightTrace)
 

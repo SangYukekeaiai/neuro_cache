@@ -7,7 +7,7 @@ import yaml
 
 from lays.formats.sched_to_tracer_noc_decode import schedule_from_strategy
 from lays.formats.sched_to_tracer_noc_steps import StepInfo
-from lays.nocsim.schedule.tiles import iter_node_tiles
+from lays.formats.shared_tiles import iter_node_tiles
 from lays.parser.arch import SNNArch
 from lays.parser.bitwidths import SNNBitwidths
 from lays.parser.layer import SNNProb

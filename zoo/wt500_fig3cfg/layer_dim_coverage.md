@@ -88,7 +88,7 @@ Resolved against the solve-stage export now staged at
 `/work/nvme/bebv/yyu9/wt500_fig3cfg_step1c/` (`schedule_tiles.csv`, 738 rows,
 `sha256sum -c` clean). `tile_count` there is defined as
 `dram_num_steps * noc_num_steps * prod(spatial_factors)`
-(`src/lays/nocsim/schedule/tiles.py:iter_node_tiles`), **per ONE sample**.
+(`src/lays/formats/shared_tiles.py:iter_node_tiles`), **per ONE sample**.
 
 The pilot blocker (`HANDOFF.md:75`) is `layer_01_core_block2_0_0`, the C01
 64x64 layer, at **131,072 tiles/sample** for SpinalFlow. Measured values for
@@ -107,7 +107,7 @@ Two corrections to what shape data alone suggested:
    `2 x (ho*wo*T)` and `T` does not enter the tile count at all. The reason is
    that the timestep range lives *inside* one tile: Python-side
    `NodeTileSpec.node_bound[DIM_T]` / `tile_offset[DIM_T]`
-   (`src/lays/tracer/__init__.py:40`), packed per tile by
+   (`src/lays/formats/shared_tiles.py:178`), packed per tile by
    `spinalflow/native_bridge.py:37` and consumed on the native side as
    `struct TileSpec`'s `t_off, t_n`
    (`src/lays/tracer/include/archmodels/spinalflow/SpinalFlowGen.h:31`, looped at `:64`).

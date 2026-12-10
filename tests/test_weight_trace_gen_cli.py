@@ -15,7 +15,7 @@ import pytest
 
 from lays.nocsim.step_cycles import load_step_cycles, save_step_cycles  # noqa: E402
 from lays.formats.sched_to_tracer_noc_schedule import check_schedule_matches_trace  # noqa: E402
-from lays.tracer import ComputeCycles  # noqa: E402
+from lays.formats.shared_tiles import ComputeCycles  # noqa: E402
 from lays.tracer.weight_trace import (CoreEntry, LayerWeightTrace, TickEntry,  # noqa: E402
                                            TileWeightTrace)
 import lays.tracer.cli as gwt  # noqa: E402
@@ -193,7 +193,7 @@ def test_prosperity_sorts_and_reuses_rows_across_t():
         pytest.skip("prosperitygen not built")
     np = pytest.importorskip("numpy")
     from lays.parser.layer import DIM_COUT, DIM_CIN, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
-    from lays.tracer import NodeTileSpec
+    from lays.formats.shared_tiles import NodeTileSpec
     from lays.tracer.weight_trace import reconstruct_samples
 
     trace = np.zeros((2, 1, 1, 4, 4), np.uint8)  # [T, B, Cin, Hin, Win]
@@ -216,7 +216,7 @@ def test_prosperity_replays_all_resident_cin_channels():
         pytest.skip("prosperitygen not built")
     np = pytest.importorskip("numpy")
     from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
-    from lays.tracer import NodeTileSpec
+    from lays.formats.shared_tiles import NodeTileSpec
     from lays.tracer.weight_trace import reconstruct_samples
 
     trace = np.zeros((1, 1, 2, 3, 3), np.uint8)
@@ -243,7 +243,7 @@ def test_prosperity_section3_hand_example_keeps_popcount_order():
         pytest.skip("prosperitygen not built")
     np = pytest.importorskip("numpy")
     from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
-    from lays.tracer import NodeTileSpec
+    from lays.formats.shared_tiles import NodeTileSpec
     from lays.tracer.weight_trace import reconstruct_samples
 
     trace = np.zeros((1, 1, 1, 4, 4), np.uint8)
@@ -276,7 +276,7 @@ def test_gustavsnn_section4_example1_streams_same_tick_bursts_in_one_core():
     np = pytest.importorskip("numpy")
     from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
     from lays.cachesim.stream import stream_weight_trace
-    from lays.tracer import NodeTileSpec
+    from lays.formats.shared_tiles import NodeTileSpec
     from lays.tracer.weight_trace import reconstruct_samples
 
     trace = np.zeros((1, 1, 2, 4, 4), np.uint8)
@@ -328,7 +328,7 @@ def test_gustavsnn_section4_example2_streams_wave2_in_one_core():
     np = pytest.importorskip("numpy")
     from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
     from lays.cachesim.stream import stream_weight_trace
-    from lays.tracer import NodeTileSpec
+    from lays.formats.shared_tiles import NodeTileSpec
     from lays.tracer.weight_trace import reconstruct_samples
 
     trace = np.zeros((1, 1, 1, 9, 3), np.uint8)
@@ -370,7 +370,7 @@ def test_gustavsnn_campaign_width_four_regroups_waves_from_schedule_shape():
     np = pytest.importorskip("numpy")
     from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
     from lays.cachesim.stream import stream_weight_trace
-    from lays.tracer import NodeTileSpec
+    from lays.formats.shared_tiles import NodeTileSpec
     from lays.tracer.weight_trace import node_level_spatial_product, reconstruct_samples
 
     strategy = {
@@ -462,7 +462,7 @@ def test_native_1x1_uses_zero_padding_and_the_selected_token(arch, exe, bursts, 
         pytest.skip(f"{exe} not built")
     np = pytest.importorskip("numpy")
     from lays.parser.layer import DIM_COUT, DIM_CIN, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
-    from lays.tracer import NodeTileSpec
+    from lays.formats.shared_tiles import NodeTileSpec
     from lays.formats.input_to_sched_tracer_workload import build_workload_from_trace
     from lays.tracer.weight_trace import reconstruct_samples
 

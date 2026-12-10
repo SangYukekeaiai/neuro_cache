@@ -13,9 +13,10 @@ import random
 from dataclasses import dataclass
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
-from lays.tracer import ARCH_NATIVE_BRIDGES, NodeTileSpec
+from lays.tracer import ARCH_NATIVE_BRIDGES
+from lays.formats.shared_tiles import NodeTileSpec
 from lays.formats.sched_to_tracer_noc_decode import schedule_from_strategy
-from lays.nocsim.schedule.tiles import iter_node_tiles
+from lays.formats.shared_tiles import iter_node_tiles
 from lays.parser.layer import SNNProb
 from lays.formats.sched_to_tracer_noc_schedule import ScheduleArtifact, read_artifact
 from lays.scheduler.artifact import _prob_from_workload
@@ -66,7 +67,7 @@ class CoreEntry:
     tile. weight_addresses is that core's own raw bursted-event list for
     this tick only -- same [kh, kw, cin, cout_start, cout_end] shape as
     TileWeightTrace.weight_addresses, just scoped to one core/one tick.
-    core_id decodes via lays.nocsim.schedule.tiles.decode_core_id."""
+    core_id decodes via lays.formats.shared_tiles.decode_core_id."""
     core_id: int
     weight_addresses: List[Any]
 

@@ -100,7 +100,7 @@ examples/input_trace/<bench>/<trace_dir>/meta.json + <layer>.npy   (uint8 [T,B,C
    v
 ScheduleArtifact JSON  <cache>/<arch>/<trace_dir>/<layer>.json    (tracked copies: examples/schedules/)
    | lays.formats.sched_to_tracer_noc_schedule.check_schedule_matches_trace, then lays.tracer.weight_trace.load_schedule
-   |   -> lays.formats.sched_to_tracer_noc_decode.schedule_from_strategy -> lays.nocsim.schedule.tiles.iter_node_tiles
+   |   -> lays.formats.sched_to_tracer_noc_decode.schedule_from_strategy -> lays.formats.shared_tiles.iter_node_tiles
    v
 list[NodeTileSpec]  (dram_i, noc_i, core_id, node_bound{dim}, tile_offset{dim})
    | tracer/include/archmodels/<arch>/native_bridge: task.bin + trace.bin -> <arch>gen -> out.bin
@@ -224,7 +224,7 @@ parser.SNNBitwidths (BW_*, DRAM_LATENCY) ------+        v
 lays.formats.sched_to_tracer_noc_schedule.ScheduleArtifact (persisted) <-------------------+
    | lays.tracer.weight_trace.load_schedule
    v
-nocsim Schedule + [tracer.NodeTileSpec] --> ARCH_NATIVE_BRIDGES[arch].reconstruct_samples_native
+nocsim Schedule + [shared_tiles.NodeTileSpec] --> ARCH_NATIVE_BRIDGES[arch].reconstruct_samples_native
                                                           | (subprocess <arch>gen)
                                                           v
                 lays.tracer.weight_trace.LayerWeightTrace{TileWeightTrace{TickEntry{CoreEntry}}}
@@ -240,15 +240,15 @@ in both directions; only the native binaries are one-way):
   `lays.scheduler.cli` imports `tracer` for the arch list
   (`src/lays/scheduler/cli.py:16`).
 - `lays.tracer.weight_trace` imports `lays.formats.sched_to_tracer_noc_decode`,
-  `lays.nocsim.schedule.tiles`, `lays.formats.sched_to_tracer_noc_schedule` and
-  `lays.scheduler.artifact` (`src/lays/tracer/weight_trace.py:17-21`); `lays.tracer.cli` also
+  `lays.formats.shared_tiles`, `lays.formats.sched_to_tracer_noc_schedule` and
+  `lays.scheduler.artifact` (`src/lays/tracer/weight_trace.py:17-22`); `lays.tracer.cli` also
   imports `lays.cachesim.stream` and `lays.nocsim.step_cycles`
   (`src/lays/tracer/cli.py:48-54`); `lays.tracer.dense` imports
   `lays.formats.shared_constants` and `lays.formats.sched_to_tracer_noc_decode`
   (`src/lays/tracer/dense.py:17-18`).
-- `nocsim` imports `tracer` (`src/lays/nocsim/combine.py:74-76`,
-  `src/lays/nocsim/sim.py:49`, `src/lays/nocsim/schedule/tiles.py:40`,
-  `src/lays/nocsim/step_cycles.py:17`) and `lays.formats.shared_constants`
+- `nocsim` imports `tracer` (`src/lays/nocsim/combine.py:75`,
+  `src/lays/nocsim/step_cycles.py:21`), `lays.formats.shared_tiles` (`src/lays/nocsim/combine.py:74`, :76-77,
+  `src/lays/nocsim/sim.py:49`, `src/lays/nocsim/step_cycles.py:17`) and `lays.formats.shared_constants`
   (`src/lays/nocsim/schedule/buf_spatial.py:47`).
 - `lays.cachesim.stream` needs only `struct` at run time
   (`src/lays/cachesim/stream.py:10-14`); the C++ under `src/lays/cachesim/native` has no
@@ -494,11 +494,12 @@ first file, the rest in the second; each line number below is in the file its na
 
 Python:
 
-- `src/lays/tracer/__init__.py`: `ARCH_NATIVE_BRIDGES` :30 (arch -> bridge module path);
-  `NodeTileSpec` :40 (`dram_i, node_bound, tile_offset, is_last_K, noc_i=0,
-  core_id=0`); `ComputeCycles` :55 (`lif_cycles=None` = no MAC/LIF split);
-  `ArchComputeModel` Protocol :67 (`format_input` :70, `format_input_batch`
-  :74, `compute_cycles` :81, `weight_addresses` :85, `weight_ticks` :95).
+- `src/lays/tracer/__init__.py`: `ARCH_NATIVE_BRIDGES` :14 (arch -> bridge module path).
+- `src/lays/formats/shared_tiles.py`:
+  `NodeTileSpec` :178 (`dram_i, node_bound, tile_offset, is_last_K, noc_i=0,
+  core_id=0`); `ComputeCycles` :193 (`lif_cycles=None` = no MAC/LIF split);
+  `ArchComputeModel` Protocol :205 (`format_input` :208, `format_input_batch`
+  :212, `compute_cycles` :219, `weight_addresses` :223, `weight_ticks` :233).
   Only `DenseStaticComputeModel` implements it.
 - `src/lays/tracer/dense.py`: imports `dim_totals` (:18); `DenseStaticComputeModel(schedule, prob)` :24:
   the same MAC/LIF count for every tile from the loop factors (`_pe_cycles`
@@ -801,7 +802,7 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
 - `StepCycles.check_against` `src/lays/nocsim/step_cycles.py:94`: called only by
   `tests/test_step_cycles.py:44`; `python -m lays.nocsim` reads only `.by_step`
   (`src/lays/nocsim/sim.py:337`).
-- `ArchComputeModel` Protocol `src/lays/tracer/__init__.py:67`: its sole
+- `ArchComputeModel` Protocol `src/lays/formats/shared_tiles.py:205`: its sole
   implementer `DenseStaticComputeModel` (`src/lays/tracer/dense.py:32`)
   has no `format_input_batch`; nocsim still types against it
   (`src/lays/nocsim/combine.py:74`).
@@ -906,7 +907,7 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
   `src/lays/tracer/cli.py:285`, :404, `src/lays/cachesim/stream.py:22` and
   each `main.cpp` (e.g. `src/lays/tracer/include/archmodels/loas/main.cpp:116`, :133); no
   such document is in the repo.
-- `src/lays/tracer/__init__.py:85-110` describes per-arch `address.py`
+- `src/lays/formats/shared_tiles.py:223-248` describes per-arch `address.py`
   modules, and `src/lays/formats/input_to_sched_tracer_workload.py:40` an example trace dir `vgg16_T4_B1`;
   neither exists.
 - `src/lays/tracer/cli.py:24-25` advises running `--all-layers` "via

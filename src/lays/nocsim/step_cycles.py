@@ -14,7 +14,7 @@ import tempfile
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Dict, List, Tuple
 
-from lays.tracer import ComputeCycles
+from lays.formats.shared_tiles import ComputeCycles
 
 if TYPE_CHECKING:
     from lays.formats.sched_to_tracer_noc_schedule import ScheduleArtifact
