@@ -33,7 +33,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Callable, Dict, FrozenSet, Optional
 
-from lays.scheduler.constants import VAR_PSUM, VAR_VMEM
+from lays.formats.shared_constants import VAR_PSUM, VAR_VMEM
 from lays.scheduler.constraints import (
     add_ootk_gb,
     add_ootk_dram,

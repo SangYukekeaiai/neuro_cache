@@ -131,7 +131,7 @@ than its own simulated machine is.
 log2 space*, not an access count, and three of its properties make it
 unusable as one. It carries a hard-coded read/write doubling,
 `TRAFFIC_MULT = [1, 2, 2]` for (weight, psum, vmem)
-(`src/lays/scheduler/constants.py:68`). For weight and psum it is the
+(`src/lays/formats/shared_constants.py:68`). For weight and psum it is the
 product of the temporal factors at the slots where a per-variable
 indicator `y[(v,i)]` is set, i.e. one term per *boundary crossing the
 expression charges for*, which includes the first, unavoidable pass over

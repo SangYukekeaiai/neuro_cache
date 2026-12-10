@@ -24,7 +24,7 @@ zero_vars / gb_only_vars
 import logging
 from typing import Dict, FrozenSet
 
-from lays.scheduler.constants import NUM_VARS
+from lays.formats.shared_constants import NUM_VARS
 
 logger = logging.getLogger(__name__)
 

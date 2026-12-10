@@ -21,7 +21,7 @@ enforces, so no Gurobi solve is needed:
     add_utilization_capacity_constraints:
       LB (MEM_NODE, levels i < gb_start = level 0 only): node factors.
       GLB (MEM_NOC, levels i < dram_start): node x NoC-fanout factors.
-    Footprints use the A matrix of scheduler/constants.py:
+    Footprints use the A matrix of formats/shared_constants.py:
       weight = KH.KW.CIN.COUT x 1 B, psum = COUT.HO.WO.T x 2 B,
       vmem = COUT.HO.WO x 4 B.
   * latency = total work / (PE_spatial x T_spatial x NoC_fanout), i.e. the
@@ -47,7 +47,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 DIMS = ["KH", "KW", "CIN", "COUT", "HO", "WO", "T"]
 T_IDX = DIMS.index("T")
 
-# A matrix (scheduler/constants.py): which dims scale which tensor footprint.
+# A matrix (formats/shared_constants.py): which dims scale which tensor footprint.
 WEIGHT_DIMS = [DIMS.index(d) for d in ("KH", "KW", "CIN", "COUT")]
 PSUM_DIMS = [DIMS.index(d) for d in ("COUT", "HO", "WO", "T")]
 VMEM_DIMS = [DIMS.index(d) for d in ("COUT", "HO", "WO")]

@@ -78,7 +78,7 @@ bytes_per_elem[v] * (product of node-resident factors of every dim with A[d][v]=
     <= NodeLevel capacity[v]
 ```
 
-For `psum`, `constants.py`'s A matrix gives `A[d][psum] = 1` for exactly
+For `psum`, `shared_constants.py`'s A matrix gives `A[d][psum] = 1` for exactly
 `COUT, HO, WO, T` (documented there as `psum = HO x WO x COUT x T`), and
 `bytes_per_elem = BW_PSUM / 8 = 16 / 8 = 2`. So the binding inequality is:
 

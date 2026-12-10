@@ -36,7 +36,7 @@ from functools import reduce
 import operator
 from typing import Any, Dict, List
 
-from lays.scheduler.constants import _A, NUM_VARS, SNN_GB_START_LEVEL, VAR_NAMES
+from lays.formats.shared_constants import _A, NUM_VARS, SNN_GB_START_LEVEL, VAR_NAMES
 from lays.parser.layer import SNNProb, _get_prime_factors
 
 

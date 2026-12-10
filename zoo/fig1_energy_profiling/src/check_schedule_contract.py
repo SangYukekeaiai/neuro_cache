@@ -87,7 +87,7 @@ def main():
                REPO / 'src/lays/nocsim/schedule/decode.py',
                REPO / 'src/lays/nocsim/schedule/steps.py',
                REPO / 'src/lays/scheduler/objectives/utilization.py',
-               REPO / 'src/lays/scheduler/constants.py',
+               REPO / 'src/lays/formats/shared_constants.py',
                REPO / 'zoo/wt500_fig3cfg/gen_inputs.py']
     report = {'status': 'PASS' if not any(r['capacity_violations'] for r in rows) else 'POP_OUT_LOCAL_BUFFER_CONFLICT',
               'scope': 'Analytic candidates and shared decoder/bridge checks; no production schedules or native runs',

@@ -54,7 +54,7 @@ schedules and enumerate tiles (1.3).
 
 | Entry | Where | Notes |
 |---|---|---|
-| CLI `python -m lays.nocsim` | src/lays/nocsim/__main__.py:1-4 calls src/lays/nocsim/sim.py:313 `main(argv=None) -> int` | Works from any cwd once the repo is installed with `pip install -e .` (`package-dir` `src`, pyproject.toml:10-11). Imports `lays.parser` and `lays.tracer` (src/lays/nocsim/sim.py:43-49), and `lays.scheduler.constants` through `schedule/decode.py` (src/lays/nocsim/schedule/decode.py:39). |
+| CLI `python -m lays.nocsim` | src/lays/nocsim/__main__.py:1-4 calls src/lays/nocsim/sim.py:313 `main(argv=None) -> int` | Works from any cwd once the repo is installed with `pip install -e .` (`package-dir` `src`, pyproject.toml:10-11). Imports `lays.parser` and `lays.tracer` (src/lays/nocsim/sim.py:43-49), and `lays.formats.shared_constants` through `schedule/decode.py` (src/lays/nocsim/schedule/decode.py:39). |
 | `--schedule JSON` (required) | src/lays/nocsim/sim.py:267 | Raw solver doc, or a `lays.scheduler.artifact.ScheduleArtifact` (src/lays/scheduler/artifact.py:28) that nests it under `"result"` (src/lays/nocsim/sim.py:62). |
 | `--layer YAML` (required) | src/lays/nocsim/sim.py:273 | Read by `lays.parser.layer.SNNProb`. Must match the layer used when solving. |
 | `--arch YAML` (required) | src/lays/nocsim/sim.py:279 | Read twice: `SNNArch` (for `single_node`) and `SNNBitwidths` (bit widths, `DRAM_LATENCY`). |
@@ -137,7 +137,7 @@ simulation, missing or failing eventsim (src/lays/nocsim/sim.py:326, :340, :350,
 Conventions that hold everywhere:
 - Dims are `lays.parser.layer.DIM_*`: KH=0, KW=1, CIN=2, COUT=3, HO=4, WO=5, T=6
   (src/lays/parser/layer.py:35-41). K (reduction) dims = {KH, KW, CIN}.
-- Tensor-dim relevance is `lays.scheduler.constants._A` (src/lays/scheduler/constants.py:76):
+- Tensor-dim relevance is `lays.formats.shared_constants._A` (src/lays/formats/shared_constants.py:76):
   weight uses KH,KW,CIN,COUT; psum uses COUT,HO,WO,T; vmem uses COUT,HO,WO
   (vmem size does not depend on T).
 - Way-2 PE layout: X axis = T, WO, HO (inner->outer); Y axis = CIN, KW, KH,
@@ -250,7 +250,7 @@ Conventions that hold everywhere:
 **decode.py**
 - `class LoopItem(dim, dim_name, factor, level)` (src/lays/nocsim/schedule/decode.py:48): one prime factor; lower `level` = more inner.
 - `class Schedule(spatial_factors, noc_temporal_loops, dram_temporal_loops, data_size, gb_start, dram_start, perm_levels)` (src/lays/nocsim/schedule/decode.py:65); `noc_num_steps` :92 and `dram_num_steps` :100 are products of factors.
-- `decode(x, prob) -> Schedule` (src/lays/nocsim/schedule/decode.py:112): reads Gurobi `.X > 0.5` (:138). Levels: NoC slots `[1, 1+P)`, DRAM slots `[1+P, 1+2P)` with `P` = total prime-factor count and `SNN_GB_START_LEVEL = 1` (src/lays/scheduler/constants.py:51). `data_size` multiplies every factor at levels below `dram_start` for dims relevant to the tensor (src/lays/nocsim/schedule/decode.py:181-191). Only reached from `sim.run` (src/lays/nocsim/sim.py:127).
+- `decode(x, prob) -> Schedule` (src/lays/nocsim/schedule/decode.py:112): reads Gurobi `.X > 0.5` (:138). Levels: NoC slots `[1, 1+P)`, DRAM slots `[1+P, 1+2P)` with `P` = total prime-factor count and `SNN_GB_START_LEVEL = 1` (src/lays/formats/shared_constants.py:51). `data_size` multiplies every factor at levels below `dram_start` for dims relevant to the tensor (src/lays/nocsim/schedule/decode.py:181-191). Only reached from `sim.run` (src/lays/nocsim/sim.py:127).
 - `_expand_loops(entries, name_to_idx, start_level)` (src/lays/nocsim/schedule/decode.py:208): splits each fused size into ascending primes (smallest = innermost, :231); synthetic level numbers.
 - `schedule_from_strategy(strategy, prob) -> Schedule` (src/lays/nocsim/schedule/decode.py:238): reads `NoCLevel.spatial_splitting.loops` (sizes kept fused), and reverses `NoCLevel/DRAM.temporal_permutation.loops`. `data_size[v] = prod_{relevant j} total_j // dram_total_j` (:292-301), so NodeLevel factors are implied, not read.
 
@@ -361,7 +361,7 @@ packages on the import path.
 ## 4. Reproducibility gaps (fresh machine, e.g. NCSA Delta)
 
 - **Python.** `requires-python = ">=3.10"` (pyproject.toml:8); the tests need pytest.
-- **Packages imported.** nocsim: `numpy` (src/lays/nocsim/sim.py:41), PyYAML through `parser` (src/lays/parser/layer.py:30), and `tracer` for `ComputeCycles` (src/lays/nocsim/sim.py:49, src/lays/nocsim/step_cycles.py:17). No gurobipy is needed for the JSON path (src/lays/scheduler/constants.py:16 says so); producing schedules upstream needs Gurobi.
+- **Packages imported.** nocsim: `numpy` (src/lays/nocsim/sim.py:41), PyYAML through `parser` (src/lays/parser/layer.py:30), and `tracer` for `ComputeCycles` (src/lays/nocsim/sim.py:49, src/lays/nocsim/step_cycles.py:17). No gurobipy is needed for the JSON path (src/lays/formats/shared_constants.py:16 says so); producing schedules upstream needs Gurobi.
 - **Import path.** `pip install -e .` installs the `lays` package under `src/` (pyproject.toml:10-14), so `python -m lays.nocsim` runs from any cwd; `conftest.py:5` adds `scripts/` to `sys.path` for the tests.
 - **Source files read at run time.** `import lays.nocsim.core.transaction` reads src/lays/nocsim/eventsim/constants.h (src/lays/nocsim/core/transaction.py:24, :37), so a copy of the Python package without the eventsim directory fails at import.
 - **External binaries.** `src/lays/nocsim/eventsim/eventsim` (g++ with C++17, make) for `--simulate`. `scripts/pipeline.py` builds it with `make -C src/lays/nocsim/eventsim`; a direct `python -m lays.nocsim --simulate` fails with exit 2 until `make` is run (src/lays/nocsim/sim.py:232-236, :385-387).

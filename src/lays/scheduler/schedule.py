@@ -41,7 +41,7 @@ from gurobipy import GRB, Model
 
 from lays.parser.layer import SNNProb
 from lays.parser.arch import SNNArch
-from lays.scheduler.constants import NUM_VARS, SNN_GB_START_LEVEL
+from lays.formats.shared_constants import NUM_VARS, SNN_GB_START_LEVEL
 
 logger = logging.getLogger(__name__)
 

@@ -26,7 +26,7 @@ from typing import Dict, Tuple
 
 from gurobipy import LinExpr, Model
 
-from lays.scheduler.constants import NUM_VARS, VAR_NAMES, _A, _B
+from lays.formats.shared_constants import NUM_VARS, VAR_NAMES, _A, _B
 from lays.parser.arch import MEM_NODE, MEM_NOC, SNNArch
 from lays.parser.bitwidths import SNNBitwidths
 from lays.parser.layer import SNNProb

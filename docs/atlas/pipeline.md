@@ -243,11 +243,11 @@ in both directions; only the native binaries are one-way):
   (`src/lays/tracer/weight_trace.py:17-20`); `lays.tracer.cli` also
   imports `lays.cachesim.stream` and `lays.nocsim.step_cycles`
   (`src/lays/tracer/cli.py:48-54`); `lays.tracer.dense` imports
-  `lays.scheduler.constants` and `lays.nocsim.schedule.decode`
+  `lays.formats.shared_constants` and `lays.nocsim.schedule.decode`
   (`src/lays/tracer/dense.py:17-18`).
 - `nocsim` imports `tracer` (`src/lays/nocsim/combine.py:74-76`,
   `src/lays/nocsim/sim.py:49`, `src/lays/nocsim/schedule/tiles.py:40`,
-  `src/lays/nocsim/step_cycles.py:17`) and `lays.scheduler.constants`
+  `src/lays/nocsim/step_cycles.py:17`) and `lays.formats.shared_constants`
   (`src/lays/nocsim/schedule/decode.py:39`, `src/lays/nocsim/schedule/buf_spatial.py:47`).
 - `lays.cachesim.stream` needs only `struct` at run time
   (`src/lays/cachesim/stream.py:10-14`); the C++ under `src/lays/cachesim/native` has no
@@ -588,7 +588,7 @@ C++ (each `Makefile`: `g++ -O2 -std=c++17 -Wall -Wextra`,
 
 - `src/lays/scheduler/__init__.py:1-5`: re-exports constants only, no
   `gurobipy`. `src/lays/scheduler/__main__.py:1-2`: `cli.main()`.
-- `src/lays/scheduler/constants.py` (96 lines): `SNN_GB_START_LEVEL=1` :51; `VAR_WEIGHT/PSUM/VMEM`
+- `src/lays/formats/shared_constants.py` (96 lines): `SNN_GB_START_LEVEL=1` :51; `VAR_WEIGHT/PSUM/VMEM`
   0/1/2 :57-59; `TRAFFIC_MULT=[1,2,2]` :68; `_A` :76 (dim -> var size
   relation); `_B` all ones :92.
 - `src/lays/scheduler/schedule.py`: `create_schedule_vars(m, prob, arch, gb_start_level=1)` :49:

@@ -14,7 +14,7 @@ import operator
 from functools import reduce
 from typing import Any, Dict, List
 
-from lays.scheduler.constants import _A, VAR_VMEM
+from lays.formats.shared_constants import _A, VAR_VMEM
 from lays.nocsim.schedule.decode import Schedule
 from lays.parser.layer import SNNProb
 

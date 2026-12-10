@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, FrozenSet, List, Optional
 
-from lays.scheduler.constants import (
+from lays.formats.shared_constants import (
     NUM_VARS, VAR_NAMES, VAR_WEIGHT, VAR_PSUM, VAR_VMEM, TRAFFIC_MULT, _A,
 )
 from lays.parser.bitwidths import SNNBitwidths

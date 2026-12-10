@@ -47,7 +47,7 @@ import numpy as np
 from typing import Dict, FrozenSet, Tuple
 
 from lays.parser.layer import SNNProb, SNN_REDUCTION_DIMS, DIM_T
-from lays.scheduler.constants import VAR_WEIGHT, VAR_PSUM, VAR_VMEM, TRAFFIC_MULT
+from lays.formats.shared_constants import VAR_WEIGHT, VAR_PSUM, VAR_VMEM, TRAFFIC_MULT
 
 logger = logging.getLogger(__name__)
 
