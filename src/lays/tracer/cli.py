@@ -54,7 +54,7 @@ from lays.tracer.weight_trace import (
     reconstruct_samples,
     sample_indices,
 )
-from lays.tracer import ARCH_NATIVE_BRIDGES
+from lays.formats.shared_constants import ARCH_NAMES
 from lays.formats.input_to_sched_tracer_workload import load_layer_trace, valid_layer_names
 from lays.formats.sched_to_tracer_noc_decode import schedule_from_strategy
 
@@ -382,7 +382,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     subparsers = parser.add_subparsers(dest="command", required=True)
     p = subparsers.add_parser("gen", help="reconstruct weight traces from cached schedules",
                               description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--arch", required=True, choices=sorted(ARCH_NATIVE_BRIDGES))
+    p.add_argument("--arch", required=True, choices=sorted(ARCH_NAMES))
     p.add_argument("--all-layers", action="store_true",
                    help="Reconstruct every valid layer of --trace-dirs instead of one --trace-dir/--layer combo.")
     p.add_argument("--trace-dir", help="e.g. vgg16_T4_n5 (single-combo mode only)")

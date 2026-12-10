@@ -33,7 +33,7 @@ import yaml
 from lays.cachesim.grid import full_grid, write_grid
 from lays.formats.sched_to_tracer_noc_schedule import check_schedule_matches_trace
 from lays.util import data_root
-from lays.tracer import ARCH_NATIVE_BRIDGES
+from lays.formats.shared_constants import ARCH_NAMES
 from lays.formats.input_to_sched_tracer_workload import exclusion_reason, layer_params, valid_layer_names
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -181,9 +181,9 @@ def check_bench(spec):
                        ("native model", ROOT / "src/lays/tracer/include/archmodels" / bench / "Makefile")):
         if not path.is_file():
             problems.append(f"no {what} for bench {bench!r}: missing {path.relative_to(ROOT)}")
-    if bench not in ARCH_NATIVE_BRIDGES:
+    if bench not in ARCH_NAMES:
         problems.append(f"bench {bench!r} is not in lays.tracer.ARCH_NATIVE_BRIDGES "
-                        f"(known: {sorted(ARCH_NATIVE_BRIDGES)})")
+                        f"(known: {sorted(ARCH_NAMES)})")
     if bench not in NOCSIM_ARCH:
         problems.append(f"no nocsim arch for bench {bench!r} in pipeline.NOCSIM_ARCH (known: {sorted(NOCSIM_ARCH)})")
     if not root.is_dir():

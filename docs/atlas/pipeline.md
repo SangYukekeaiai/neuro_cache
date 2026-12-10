@@ -237,7 +237,7 @@ in both directions; only the native binaries are one-way):
 - `lays.scheduler.artifact` imports `lays.formats.input_to_sched_tracer_workload`,
   `lays.formats.sched_to_tracer_noc_schedule` and `lays.formats.sched_to_tracer_noc_decode`
   (`src/lays/scheduler/artifact.py:18-20`);
-  `lays.scheduler.cli` imports `tracer` for the arch list
+  `lays.scheduler.cli` imports `lays.formats.shared_constants` for the arch list
   (`src/lays/scheduler/cli.py:16`).
 - `lays.tracer.weight_trace` imports `lays.formats.sched_to_tracer_noc_decode`,
   `lays.formats.shared_tiles`, `lays.formats.sched_to_tracer_noc_schedule`,
@@ -255,7 +255,7 @@ in both directions; only the native binaries are one-way):
   (`src/lays/formats/tracer_to_cache_weight_stream.py:10-14`); the C++ under `src/lays/cachesim/native` has no
   Python dependency.
 - `scripts/pipeline.py` imports `lays.cachesim.grid`, `lays.formats.sched_to_tracer_noc_schedule`,
-  `util` and `tracer` (`scripts/pipeline.py:33-37`) and runs every
+  `util` and `lays.formats.shared_constants` (`scripts/pipeline.py:33-37`) and runs every
   module step as a `python -m` subprocess.
 
 ### 1.5 One run, step by step (`scripts/pipeline.py` `demo` :316)
@@ -495,7 +495,8 @@ first file, the rest in the second; each line number below is in the file its na
 
 Python:
 
-- `src/lays/tracer/__init__.py`: `ARCH_NATIVE_BRIDGES` :14 (arch -> bridge module path).
+- `src/lays/tracer/__init__.py`: `ARCH_NATIVE_BRIDGES` :19 (arch -> bridge module path), built from
+  `ARCH_NAMES` (`src/lays/formats/shared_constants.py:106`, the five names in table order).
 - `src/lays/formats/shared_tiles.py`:
   `NodeTileSpec` :178 (`dram_i, node_bound, tile_offset, is_last_K, noc_i=0,
   core_id=0`); `ComputeCycles` :193 (`lif_cycles=None` = no MAC/LIF split);
@@ -594,9 +595,9 @@ C++ (each `Makefile`: `g++ -O2 -std=c++17 -Wall -Wextra`,
 
 - `src/lays/scheduler/__init__.py:1-5`: re-exports constants only, no
   `gurobipy`. `src/lays/scheduler/__main__.py:1-2`: `cli.main()`.
-- `src/lays/formats/shared_constants.py` (96 lines): `SNN_GB_START_LEVEL=1` :51; `VAR_WEIGHT/PSUM/VMEM`
+- `src/lays/formats/shared_constants.py` (106 lines): `SNN_GB_START_LEVEL=1` :51; `VAR_WEIGHT/PSUM/VMEM`
   0/1/2 :57-59; `TRAFFIC_MULT=[1,2,2]` :68; `_A` :76 (dim -> var size
-  relation); `_B` all ones :92.
+  relation); `_B` all ones :92; `ARCH_NAMES` :106 (the five accelerator names).
 - `src/lays/scheduler/schedule.py`: `create_schedule_vars(m, prob, arch, gb_start_level=1)` :49:
   binary `x[(i,j,n,k)]` (k 0=spatial 1=temporal) over `total_levels = 1+2P`
   (P = total prime-factor count, :73-76); integer `y[(v,i)]` over NoC+DRAM slots.

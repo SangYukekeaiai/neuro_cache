@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Step 5a – Structural constants for the SNN scheduling problem.
 
-Contains four categories of constants consumed by the MIP solver:
+Contains four categories of constants consumed by the MIP solver, and ARCH_NAMES (section 4):
 
   1. Variable indices and metadata  (VAR_*, NUM_VARS, VAR_NAMES, TRAFFIC_MULT)
   2. A matrix – dim-to-variable buffer-size relation
@@ -42,7 +42,7 @@ For SNN there is no bypass: all three variables exist at all three levels.
   vmem   (v=2)       1          1        1
 """
 
-from typing import List
+from typing import List, Tuple
 
 # ---------------------------------------------------------------------------
 # 0. Loop-level layout
@@ -94,3 +94,13 @@ _B: List[List[int]] = [
     [1, 1, 1],  # psum   – stored at all three levels
     [1, 1, 1],  # vmem   – stored at all three levels
 ]
+
+# ---------------------------------------------------------------------------
+# 4. Accelerator names
+# ---------------------------------------------------------------------------
+# The one list of the five accelerator names. lays.tracer builds its
+# name -> native-bridge table (ARCH_NATIVE_BRIDGES) from it, in this order;
+# the scheduler and tracer CLIs (--arch) and scripts/pipeline.py read the
+# names from here.
+
+ARCH_NAMES: Tuple[str, ...] = ("loas", "spinalflow", "ptb", "gustavsnn", "prosperity")

@@ -13,7 +13,7 @@ import sys
 import traceback
 from typing import Any, Dict, List, Optional
 
-from lays.tracer import ARCH_NATIVE_BRIDGES
+from lays.formats.shared_constants import ARCH_NAMES
 
 # gurobipy is imported only inside the handlers that solve, so --help and the
 # skip-cached path of solve-trace run without a Gurobi license.
@@ -100,7 +100,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "solve-trace",
         help="solve and cache the schedule of every layer of captured trace dirs",
     )
-    st.add_argument("--arch", required=True, choices=sorted(ARCH_NATIVE_BRIDGES))
+    st.add_argument("--arch", required=True, choices=sorted(ARCH_NAMES))
     st.add_argument(
         "--arch-yaml", default=None,
         help="hardware configuration (default: examples/arch/loas_inst16_node32kb.yaml "
