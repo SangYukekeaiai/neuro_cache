@@ -40,12 +40,12 @@ from typing import Dict, Optional, Tuple
 
 import numpy as np
 
-from lays.parsers.layer import (
+from lays.parser.layer import (
     SNNProb,
     DIM_T, DIM_WO, DIM_HO, DIM_CIN, DIM_KW, DIM_KH, DIM_COUT,
 )
-from lays.parsers.arch import SNNArch
-from lays.parsers.bitwidths import SNNBitwidths
+from lays.parser.arch import SNNArch
+from lays.parser.bitwidths import SNNBitwidths
 from lays.weight_trace_gen import ArchComputeModel, ComputeCycles
 
 from .schedule.decode import decode, schedule_from_strategy

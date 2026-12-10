@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 from lays.nocsim.sim import run_eventsim
 from lays.nocsim.step_cycles import load_step_cycles
-from lays.parsers.bitwidths import SNNBitwidths
+from lays.parser.bitwidths import SNNBitwidths
 from lays.weight_trace_gen.weight_trace import load_schedule,reconstruct_samples,node_level_spatial_product
 from zoo.fig12_edp.nocsim.energycounts import parse_tc_csv
 from count_case import digest,save,REPO

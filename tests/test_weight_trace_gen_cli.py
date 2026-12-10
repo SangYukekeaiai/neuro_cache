@@ -192,7 +192,7 @@ def test_prosperity_sorts_and_reuses_rows_across_t():
     if not bridge.exists():
         pytest.skip("prosperitygen not built")
     np = pytest.importorskip("numpy")
-    from lays.parsers.layer import DIM_COUT, DIM_CIN, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
+    from lays.parser.layer import DIM_COUT, DIM_CIN, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
     from lays.weight_trace_gen import NodeTileSpec
     from lays.weight_trace_gen.weight_trace import reconstruct_samples
 
@@ -215,7 +215,7 @@ def test_prosperity_replays_all_resident_cin_channels():
     if not bridge.exists():
         pytest.skip("prosperitygen not built")
     np = pytest.importorskip("numpy")
-    from lays.parsers.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
+    from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
     from lays.weight_trace_gen import NodeTileSpec
     from lays.weight_trace_gen.weight_trace import reconstruct_samples
 
@@ -242,7 +242,7 @@ def test_prosperity_section3_hand_example_keeps_popcount_order():
     if not bridge.exists():
         pytest.skip("prosperitygen not built")
     np = pytest.importorskip("numpy")
-    from lays.parsers.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
+    from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
     from lays.weight_trace_gen import NodeTileSpec
     from lays.weight_trace_gen.weight_trace import reconstruct_samples
 
@@ -274,7 +274,7 @@ def test_gustavsnn_section4_example1_streams_same_tick_bursts_in_one_core():
     if not binary.exists():
         pytest.skip("gustavgen not built")
     np = pytest.importorskip("numpy")
-    from lays.parsers.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
+    from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
     from lays.cachesim.stream import stream_weight_trace
     from lays.weight_trace_gen import NodeTileSpec
     from lays.weight_trace_gen.weight_trace import reconstruct_samples
@@ -326,7 +326,7 @@ def test_gustavsnn_section4_example2_streams_wave2_in_one_core():
     if not binary.exists():
         pytest.skip("gustavgen not built")
     np = pytest.importorskip("numpy")
-    from lays.parsers.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
+    from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
     from lays.cachesim.stream import stream_weight_trace
     from lays.weight_trace_gen import NodeTileSpec
     from lays.weight_trace_gen.weight_trace import reconstruct_samples
@@ -368,7 +368,7 @@ def test_gustavsnn_campaign_width_four_regroups_waves_from_schedule_shape():
     if not binary.exists():
         pytest.skip("gustavgen not built")
     np = pytest.importorskip("numpy")
-    from lays.parsers.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
+    from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
     from lays.cachesim.stream import stream_weight_trace
     from lays.weight_trace_gen import NodeTileSpec
     from lays.weight_trace_gen.weight_trace import node_level_spatial_product, reconstruct_samples
@@ -461,7 +461,7 @@ def test_native_1x1_uses_zero_padding_and_the_selected_token(arch, exe, bursts, 
     if not binary.exists():
         pytest.skip(f"{exe} not built")
     np = pytest.importorskip("numpy")
-    from lays.parsers.layer import DIM_COUT, DIM_CIN, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
+    from lays.parser.layer import DIM_COUT, DIM_CIN, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
     from lays.weight_trace_gen import NodeTileSpec
     from lays.weight_trace_gen.trace import build_workload_from_trace
     from lays.weight_trace_gen.weight_trace import reconstruct_samples

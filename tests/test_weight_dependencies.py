@@ -9,9 +9,9 @@ from lays.nocsim.combine import combine
 from lays.nocsim.schedule.buf_spatial import BufSpatial
 from lays.nocsim.schedule.decode import schedule_from_strategy
 from lays.nocsim.schedule.steps import StepInfo
-from lays.parsers.arch import SNNArch
-from lays.parsers.bitwidths import SNNBitwidths
-from lays.parsers.layer import SNNProb
+from lays.parser.arch import SNNArch
+from lays.parser.bitwidths import SNNBitwidths
+from lays.parser.layer import SNNProb
 
 
 def transactions(tmp_path, placement, streaming=False, single_node=True):

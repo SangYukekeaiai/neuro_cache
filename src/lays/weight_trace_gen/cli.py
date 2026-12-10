@@ -350,7 +350,7 @@ def run_stream(args: argparse.Namespace) -> int:
     # unrolling rather than from max(core_id) in the data, which undercounts
     # whenever some core drew no work. schedule_from_strategy is pure, so
     # rebuilding it here costs nothing beyond what load_schedule already did.
-    # nocsim's dim indices are lays.parsers.layer's DIM_* (0=KH .. 6=T), which are
+    # nocsim's dim indices are lays.parser.layer's DIM_* (0=KH .. 6=T), which are
     # the WCTS wire codes, so spatial_factors passes through untranslated.
     schedule = schedule_from_strategy(artifact.result["strategy"], prob)
     spatial_factors = dict(schedule.spatial_factors)

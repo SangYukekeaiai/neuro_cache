@@ -55,8 +55,8 @@ from typing import Dict, List
 
 from gurobipy import Model
 
-from lays.parsers.node_mapspace import FULL, SNNDataflow
-from lays.parsers.layer import SNNProb
+from lays.parser.node_mapspace import FULL, SNNDataflow
+from lays.parser.layer import SNNProb
 
 logger = logging.getLogger(__name__)
 

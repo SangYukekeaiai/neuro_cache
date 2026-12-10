@@ -15,7 +15,7 @@ from typing import Any, Dict, Sequence
 
 import numpy as np
 
-from lays.parsers.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
+from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
 
 from .. import NodeTileSpec
 

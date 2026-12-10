@@ -18,7 +18,7 @@ import yaml
 
 from lays.weight_trace_gen.trace import build_workload_from_trace
 from lays.nocsim.schedule.decode import schedule_from_strategy
-from lays.parsers.layer import SNNProb
+from lays.parser.layer import SNNProb
 
 # lays.scheduler.solve is imported lazily, inside solve_and_cache_schedule only:
 # it pulls in gurobipy at module load, and everything else in this module

@@ -38,7 +38,7 @@ from functools import reduce
 from typing import Dict, Iterator, List
 
 from lays.weight_trace_gen import NodeTileSpec
-from lays.parsers.layer import (
+from lays.parser.layer import (
     SNNProb,
     DIM_T, DIM_WO, DIM_HO, DIM_CIN, DIM_KW, DIM_KH, DIM_COUT,
 )

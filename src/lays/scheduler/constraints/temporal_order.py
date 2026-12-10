@@ -30,7 +30,7 @@ from typing import Dict
 
 from gurobipy import Model
 
-from lays.parsers.layer import (
+from lays.parser.layer import (
     SNNProb,
     DIM_KH, DIM_KW, DIM_CIN,
     DIM_COUT, DIM_HO, DIM_WO, DIM_T,

@@ -16,7 +16,7 @@ from typing import Any, Dict, List
 
 from lays.scheduler.constants import _A, VAR_VMEM
 from lays.nocsim.schedule.decode import Schedule
-from lays.parsers.layer import SNNProb
+from lays.parser.layer import SNNProb
 
 from . import ArchComputeModel, ComputeCycles, NodeTileSpec
 

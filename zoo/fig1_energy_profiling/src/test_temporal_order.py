@@ -2,7 +2,7 @@
 import itertools
 import yaml
 from schedule_spec import resident, strategy
-from lays.parsers.layer import SNNProb, DIM_COUT, DIM_HO, DIM_WO, DIM_T
+from lays.parser.layer import SNNProb, DIM_COUT, DIM_HO, DIM_WO, DIM_T
 from lays.nocsim.schedule.decode import schedule_from_strategy
 from lays.nocsim.schedule.steps import StepInfo
 from lays.nocsim.schedule.tiles import iter_node_tiles

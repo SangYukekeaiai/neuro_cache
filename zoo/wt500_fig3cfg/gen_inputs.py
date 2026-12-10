@@ -29,7 +29,7 @@ from typing import Any, Dict, List, Mapping, Sequence, Tuple
 
 import yaml
 
-from lays.parsers.layer import (
+from lays.parser.layer import (
     DIM_CIN,
     DIM_HO,
     DIM_KH,

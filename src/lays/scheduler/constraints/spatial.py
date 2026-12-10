@@ -26,8 +26,8 @@ from typing import Dict
 
 from gurobipy import Model
 
-from lays.parsers.layer import SNNProb
-from lays.parsers.arch import SNNArch
+from lays.parser.layer import SNNProb
+from lays.parser.arch import SNNArch
 
 logger = logging.getLogger(__name__)
 

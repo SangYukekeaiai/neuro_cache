@@ -113,8 +113,8 @@ def _eventsim_geometry(
 
     from lays.nocsim.core.noc import NoC
     from lays.nocsim.schedule.decode import schedule_from_strategy
-    from lays.parsers.bitwidths import SNNBitwidths
-    from lays.parsers.layer import (
+    from lays.parser.bitwidths import SNNBitwidths
+    from lays.parser.layer import (
         DIM_CIN,
         DIM_COUT,
         DIM_HO,

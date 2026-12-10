@@ -31,7 +31,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 from lays.nocsim.schedule.decode import LoopItem, Schedule, schedule_from_strategy
 from lays.nocsim.schedule.steps import StepInfo
-from lays.parsers.layer import SNNProb
+from lays.parser.layer import SNNProb
 from lays.weight_trace_gen.trace import build_workload_from_trace
 
 SCHED = ROOT / "examples/schedules/loas"
@@ -79,7 +79,7 @@ def test_campaign(tmp_path):
 # A DRAM loop of COUT x 2 outside HO x 2 outside WO x 2. Weights change only
 # when COUT ticks, so 2 sends are owed and the old code emitted 8.
 def test_synthetic():
-    from lays.parsers.layer import DIM_COUT, DIM_HO, DIM_WO
+    from lays.parser.layer import DIM_COUT, DIM_HO, DIM_WO
 
     class FakeProb:
         pass

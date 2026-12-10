@@ -39,8 +39,8 @@ from typing import Dict, Tuple
 
 from gurobipy import GRB, Model
 
-from lays.parsers.layer import SNNProb
-from lays.parsers.arch import SNNArch
+from lays.parser.layer import SNNProb
+from lays.parser.arch import SNNArch
 from lays.scheduler.constants import NUM_VARS, SNN_GB_START_LEVEL
 
 logger = logging.getLogger(__name__)

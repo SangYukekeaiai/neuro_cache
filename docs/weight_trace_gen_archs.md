@@ -338,7 +338,7 @@ print addresses for a small hand-made case, as in sections 3 and 4:
 import numpy as np
 from lays.weight_trace_gen import NodeTileSpec
 from lays.weight_trace_gen.weight_trace import reconstruct_samples
-from lays.parsers.layer import DIM_CIN as C, DIM_COUT as O, DIM_HO as H, DIM_KH as KH, DIM_KW as KW, DIM_T as T, DIM_WO as W
+from lays.parser.layer import DIM_CIN as C, DIM_COUT as O, DIM_HO as H, DIM_KH as KH, DIM_KW as KW, DIM_T as T, DIM_WO as W
 
 trace = np.zeros((1, 1, 2, 4, 4), np.uint8)     # [T, B, Cin, Hin, Win]
 trace[0, 0, 0] = [[0,0,1,0], [0,1,1,0], [1,1,0,0], [0,0,0,0]]

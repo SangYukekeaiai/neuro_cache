@@ -29,7 +29,7 @@ from typing import Dict, Tuple
 
 from gurobipy import Model
 
-from lays.parsers.layer import SNNProb
+from lays.parser.layer import SNNProb
 from lays.scheduler.constants import NUM_VARS, _A
 from lays.scheduler.schedule import SNN_GB_START_LEVEL
 

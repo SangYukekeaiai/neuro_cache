@@ -16,7 +16,7 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 from lays.weight_trace_gen import ARCH_NATIVE_BRIDGES, NodeTileSpec
 from lays.nocsim.schedule.decode import schedule_from_strategy
 from lays.nocsim.schedule.tiles import iter_node_tiles
-from lays.parsers.layer import SNNProb
+from lays.parser.layer import SNNProb
 from lays.scheduler.artifact import ScheduleArtifact, _prob_from_workload, read_artifact
 
 

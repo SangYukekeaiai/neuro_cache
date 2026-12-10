@@ -45,7 +45,7 @@ from __future__ import annotations
 from typing import Dict, List, Tuple
 
 from lays.scheduler.constants import _A, VAR_WEIGHT, VAR_PSUM, VAR_VMEM
-from lays.parsers.layer import (
+from lays.parser.layer import (
     SNNProb, DIM_KH, DIM_KW, DIM_CIN, DIM_COUT, DIM_HO, DIM_WO, DIM_T,
 )
 from .decode import Schedule

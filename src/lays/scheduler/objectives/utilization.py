@@ -27,9 +27,9 @@ from typing import Dict, Tuple
 from gurobipy import LinExpr, Model
 
 from lays.scheduler.constants import NUM_VARS, VAR_NAMES, _A, _B
-from lays.parsers.arch import MEM_NODE, MEM_NOC, SNNArch
-from lays.parsers.bitwidths import SNNBitwidths
-from lays.parsers.layer import SNNProb
+from lays.parser.arch import MEM_NODE, MEM_NOC, SNNArch
+from lays.parser.bitwidths import SNNBitwidths
+from lays.parser.layer import SNNProb
 
 logger = logging.getLogger(__name__)
 

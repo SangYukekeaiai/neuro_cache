@@ -32,7 +32,7 @@ Makefile .yaml .json .toml`) and directory listings; no notes, logs or result
 files were read, so anything a README states and the code does not is absent
 here. Paths are relative to the repo root.
 
-Scope: `src/lays/util.py`, `src/lays/parsers/`, `src/lays/scheduler/`,
+Scope: `src/lays/util.py`, `src/lays/parser/`, `src/lays/scheduler/`,
 `src/lays/weight_trace_gen/`, the two files the pipeline writes for the simulators
 (`src/lays/nocsim/step_cycles.py`, `src/lays/cachesim/stream.py`), the cache grid and
 CLI wrapper (`src/lays/cachesim/grid.py`, `src/lays/cachesim/cli.py`), `scripts/`,
@@ -94,7 +94,7 @@ runs every child with `PYTHONPATH=<repo>/src` prepended
 examples/input_trace/<bench>/<trace_dir>/meta.json + <layer>.npy   (uint8 [T,B,Cin,Hin,Win])
    | lays.weight_trace_gen.trace.build_workload_from_trace  (KH=KW=3, PAD=1, COUT from meta.json layer_params)
    v
-{"problem": {KH,KW,CIN,COUT,HO,WO,T,shape}}  -> temp YAML -> parsers.SNNProb
+{"problem": {KH,KW,CIN,COUT,HO,WO,T,shape}}  -> temp YAML -> parser.SNNProb
    | lays.scheduler.solve.solve_best_schedule  (13 TrafficModes, Gurobi, keep lowest score)
    |   [python -m lays.scheduler solve-trace; Gurobi needed]
    v
@@ -215,10 +215,10 @@ Formats crossing each boundary:
 ### 1.4 Key abstractions
 
 ```
-parsers.SNNProb ---- prime factors per dim -----+
-parsers.SNNArch (3 levels, S fanout) -----------+--> lays.scheduler.solve.solve_schedule (one TrafficMode)
-parsers.SNNDataflow (node mapspace) ------------+        |  x[(level,dim,factor,k)], y[(var,level)]
-parsers.SNNBitwidths (BW_*, DRAM_LATENCY) ------+        v
+parser.SNNProb ---- prime factors per dim -----+
+parser.SNNArch (3 levels, S fanout) -----------+--> lays.scheduler.solve.solve_schedule (one TrafficMode)
+parser.SNNDataflow (node mapspace) ------------+        |  x[(level,dim,factor,k)], y[(var,level)]
+parser.SNNBitwidths (BW_*, DRAM_LATENCY) ------+        v
                                                solve_best_schedule (13 modes, score) --> strategy dict
                                                                                           |
 lays.scheduler.artifact.ScheduleArtifact (persisted) <-------------------------------------+
@@ -464,23 +464,23 @@ commands above are repo-relative, so run them from the repo root.
   `_append_or_fuse` :126, `_new_segment` :137, `_format_order` :149.
   `REGIONS`, `KINDS` :11-12 are unused.
 
-### 2.6 `src/lays/parsers/`
+### 2.6 `src/lays/parser/`
 
-- `src/lays/parsers/__init__.py:1-4`: re-exports the four parsers.
-- `src/lays/parsers/layer.py`: `DIM_KH..DIM_T = 0..6` :35-41; `SNN_REDUCTION_DIMS` = {KH,KW,CIN} :47;
+- `src/lays/parser/__init__.py:1-4`: re-exports the four parsers.
+- `src/lays/parser/layer.py`: `DIM_KH..DIM_T = 0..6` :35-41; `SNN_REDUCTION_DIMS` = {KH,KW,CIN} :47;
   `_get_prime_factors` :50; `parse_snn_layer` :67; `SNNProb` :85
   (`prob_bound`, `prob_factors`, name/index maps); `config_str` :159,
   `is_reduction_dim` :163, `print` :167.
-- `src/lays/parsers/arch.py`: levels must be exactly `[NodeLevel, NoCLevel, OffChip]`
+- `src/lays/parser/arch.py`: levels must be exactly `[NodeLevel, NoCLevel, OffChip]`
   (`_REQUIRED_LEVELS` :58, check :125-129); `MEM_NODE/NOC/OFFCHIP` :63-65;
   `parse_snn_arch` :68; `SNNArch` :86; `node_dim_capacity` in an arch YAML is
   an error (:111-113); `S[i] = instances[i]//instances[i+1]`
   (`_gen_spatial_constraints` :199); `single_node` flag (:172); properties
   `has_local_buffer` :186, `has_noc_buffer` :191; private parsers :210-335;
   `config_str` :341.
-- `src/lays/parsers/bitwidths.py`: defaults :32-35 (BW_WEIGHT 8, BW_PSUM 32, BW_VMEM 32,
+- `src/lays/parser/bitwidths.py`: defaults :32-35 (BW_WEIGHT 8, BW_PSUM 32, BW_VMEM 32,
   DRAM_LATENCY 0.25); `parse_snn_bitwidths` :38; `SNNBitwidths` :55.
-- `src/lays/parsers/node_mapspace.py` (the "node mapspace": per-dim NodeLevel residency):
+- `src/lays/parser/node_mapspace.py` (the "node mapspace": per-dim NodeLevel residency):
   `FULL = "full"` :15; `parse_snn_dataflow` :18; `SNNDataflow` :22: a value is
   a positive int cap, `full`, or `{spatial: N}`; omitted dims are barred from
   NodeLevel (:23-28); `validate_for_arch` :109 checks the spatial product is

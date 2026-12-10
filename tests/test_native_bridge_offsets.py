@@ -5,7 +5,7 @@ import struct
 
 import pytest
 
-from lays.parsers.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
+from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
 from lays.weight_trace_gen import NodeTileSpec
 
 

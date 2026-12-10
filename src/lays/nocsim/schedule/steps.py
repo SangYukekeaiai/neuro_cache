@@ -42,7 +42,7 @@ from __future__ import annotations
 
 from typing import Dict, FrozenSet, List, Tuple
 
-from lays.parsers.layer import SNNProb, SNN_REDUCTION_DIMS, DIM_T, DIM_COUT
+from lays.parser.layer import SNNProb, SNN_REDUCTION_DIMS, DIM_T, DIM_COUT
 from .decode import LoopItem, Schedule
 
 

@@ -9,7 +9,7 @@ import yaml
 from lays.nocsim.schedule.decode import schedule_from_strategy
 from lays.nocsim.schedule.tiles import iter_node_tiles
 from lays.nocsim.step_cycles import save_step_cycles
-from lays.parsers.layer import SNNProb
+from lays.parser.layer import SNNProb
 from lays.scheduler.artifact import ScheduleArtifact
 from lays.weight_trace_gen.weight_trace import reconstruct_samples
 from zoo.fig12_edp.nocsim.driver import run_case

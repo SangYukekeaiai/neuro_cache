@@ -5,7 +5,7 @@ specific model that derives MAC/LIF cycle counts (and, for a real trace-
 driven model, the weight addresses touched) from an actual spike trace.
 
 NodeTileSpec identifies which slice of a real trace one node-level tile
-covers, using the same dimension indices as lays.parsers.layer
+covers, using the same dimension indices as lays.parser.layer
 (DIM_KH, DIM_KW, DIM_CIN, DIM_COUT, DIM_HO, DIM_WO, DIM_T):
 
   node_bound[dim]  -- how many values of `dim` this tile spans

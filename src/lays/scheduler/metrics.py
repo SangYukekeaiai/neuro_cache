@@ -22,8 +22,8 @@ from typing import Any, Dict, FrozenSet, List, Optional
 from lays.scheduler.constants import (
     NUM_VARS, VAR_NAMES, VAR_WEIGHT, VAR_PSUM, VAR_VMEM, TRAFFIC_MULT, _A,
 )
-from lays.parsers.bitwidths import SNNBitwidths
-from lays.parsers.layer import SNN_REDUCTION_DIMS
+from lays.parser.bitwidths import SNNBitwidths
+from lays.parser.layer import SNN_REDUCTION_DIMS
 
 
 # ---------------------------------------------------------------------------

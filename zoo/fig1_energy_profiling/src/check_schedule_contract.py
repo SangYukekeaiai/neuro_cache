@@ -8,9 +8,9 @@ import yaml
 from lays.nocsim.schedule.decode import schedule_from_strategy
 from lays.nocsim.schedule.steps import StepInfo
 from lays.nocsim.schedule.tiles import iter_node_tiles
-from lays.parsers.arch import SNNArch
-from lays.parsers.bitwidths import SNNBitwidths
-from lays.parsers.layer import SNNProb
+from lays.parser.arch import SNNArch
+from lays.parser.bitwidths import SNNBitwidths
+from lays.parser.layer import SNNProb
 from lays.weight_trace_gen.trace import build_workload_from_trace
 from zoo.fig12_edp.demo.all_bench.layer_scope import kept, SCOPE_PATH
 from zoo.wt500_fig3cfg.gen_inputs import _bridge_tile_violations

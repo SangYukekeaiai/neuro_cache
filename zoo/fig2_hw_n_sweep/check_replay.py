@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from lays.parsers.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
+from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
 from lays.weight_trace_gen import NodeTileSpec
 from lays.weight_trace_gen.spinalflow.native_bridge import reconstruct_samples_native
 from lays.weight_trace_gen.trace import exclusion_reason, valid_layer_names

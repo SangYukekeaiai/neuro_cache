@@ -37,8 +37,8 @@ from typing import Dict
 
 from gurobipy import Model
 
-from lays.parsers.node_mapspace import SNNDataflow
-from lays.parsers.layer import SNNProb
+from lays.parser.node_mapspace import SNNDataflow
+from lays.parser.layer import SNNProb
 
 logger = logging.getLogger(__name__)
 

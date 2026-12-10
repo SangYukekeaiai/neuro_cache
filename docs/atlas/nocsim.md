@@ -54,9 +54,9 @@ schedules and enumerate tiles (1.3).
 
 | Entry | Where | Notes |
 |---|---|---|
-| CLI `python -m lays.nocsim` | src/lays/nocsim/__main__.py:1-4 calls src/lays/nocsim/sim.py:313 `main(argv=None) -> int` | Works from any cwd once the repo is installed with `pip install -e .` (`package-dir` `src`, pyproject.toml:10-11). Imports `lays.parsers` and `lays.weight_trace_gen` (src/lays/nocsim/sim.py:43-49), and `lays.scheduler.constants` through `schedule/decode.py` (src/lays/nocsim/schedule/decode.py:39). |
+| CLI `python -m lays.nocsim` | src/lays/nocsim/__main__.py:1-4 calls src/lays/nocsim/sim.py:313 `main(argv=None) -> int` | Works from any cwd once the repo is installed with `pip install -e .` (`package-dir` `src`, pyproject.toml:10-11). Imports `lays.parser` and `lays.weight_trace_gen` (src/lays/nocsim/sim.py:43-49), and `lays.scheduler.constants` through `schedule/decode.py` (src/lays/nocsim/schedule/decode.py:39). |
 | `--schedule JSON` (required) | src/lays/nocsim/sim.py:267 | Raw solver doc, or a `lays.scheduler.artifact.ScheduleArtifact` (src/lays/scheduler/artifact.py:28) that nests it under `"result"` (src/lays/nocsim/sim.py:62). |
-| `--layer YAML` (required) | src/lays/nocsim/sim.py:273 | Read by `lays.parsers.layer.SNNProb`. Must match the layer used when solving. |
+| `--layer YAML` (required) | src/lays/nocsim/sim.py:273 | Read by `lays.parser.layer.SNNProb`. Must match the layer used when solving. |
 | `--arch YAML` (required) | src/lays/nocsim/sim.py:279 | Read twice: `SNNArch` (for `single_node`) and `SNNBitwidths` (bit widths, `DRAM_LATENCY`). |
 | `--out CSV` (default `outputs/tc.csv`, relative to cwd) | src/lays/nocsim/sim.py:255, :285 | Suffix `.csv` or `.json` (src/lays/nocsim/core/generator.py:187-195). |
 | `--weight-trace JSON_GZ` (optional) | src/lays/nocsim/sim.py:291 | One per-step cycles `sample_NNNNN.json.gz` (written by `lays.nocsim.step_cycles.save_step_cycles`, src/lays/nocsim/step_cycles.py:27, which `python -m lays.weight_trace_gen gen` calls at src/lays/weight_trace_gen/cli.py:117, :224); loaded by `lays.nocsim.step_cycles.load_step_cycles` (src/lays/nocsim/step_cycles.py:142), giving per-step MAC cycles. |
@@ -135,8 +135,8 @@ simulation, missing or failing eventsim (src/lays/nocsim/sim.py:326, :340, :350,
 ```
 
 Conventions that hold everywhere:
-- Dims are `lays.parsers.layer.DIM_*`: KH=0, KW=1, CIN=2, COUT=3, HO=4, WO=5, T=6
-  (src/lays/parsers/layer.py:35-41). K (reduction) dims = {KH, KW, CIN}.
+- Dims are `lays.parser.layer.DIM_*`: KH=0, KW=1, CIN=2, COUT=3, HO=4, WO=5, T=6
+  (src/lays/parser/layer.py:35-41). K (reduction) dims = {KH, KW, CIN}.
 - Tensor-dim relevance is `lays.scheduler.constants._A` (src/lays/scheduler/constants.py:76):
   weight uses KH,KW,CIN,COUT; psum uses COUT,HO,WO,T; vmem uses COUT,HO,WO
   (vmem size does not depend on T).
@@ -178,7 +178,7 @@ Conventions that hold everywhere:
 5. "GB-free" flags force skips: if K dims are innermost in the integrated
    NoC+DRAM loop, psum never goes to GB (passed as `is_first_K=True`,
    `is_last_K=True`, :412, :453); same for vmem with T (:487, :532).
-6. Single-node arch (`arch.single_node`, src/lays/parsers/arch.py:172): there is
+6. Single-node arch (`arch.single_node`, src/lays/parser/arch.py:172): there is
    no GB leg; loads/stores use `src_port/dest_port = dram_port` (src/lays/nocsim/combine.py:381, :415,
    :456, :490, :535), and RAW ordering across `dram_i` comes from the last
    NoC-step store (:558-560, :573-575).
@@ -339,7 +339,7 @@ packages on the import path.
 7. Mesh X/Y formula in src/lays/nocsim/combine.py:179-180 and src/lays/nocsim/sim.py:379-380; `--simulate` also re-reads and re-decodes the JSON (src/lays/nocsim/sim.py:375-377).
 8. `_K_DIMS` in src/lays/nocsim/schedule/steps.py:50 (frozenset) and src/lays/nocsim/schedule/buf_spatial.py:57 (tuple); Way-2 order in src/lays/nocsim/schedule/buf_spatial.py:54 and src/lays/nocsim/schedule/tiles.py:58.
 9. psum.py and vmem.py builders are the same three shapes (load/chain/store); `mac_count` and `lif_count` have identical bodies (src/lays/nocsim/transactions/compute.py:26, :61); `load_from_dram`/`store_to_dram` differ only in direction (src/lays/nocsim/transactions/dram.py:44, :82).
-10. Values still kept equal by hand across languages or modules: XY routing (src/lays/nocsim/core/noc.py:111 vs src/lays/nocsim/eventsim/NoC.h:34); default `dram_latency=0.25` (src/lays/nocsim/core/generator.py:53 vs src/lays/parsers/bitwidths.py:35).
+10. Values still kept equal by hand across languages or modules: XY routing (src/lays/nocsim/core/noc.py:111 vs src/lays/nocsim/eventsim/NoC.h:34); default `dram_latency=0.25` (src/lays/nocsim/core/generator.py:53 vs src/lays/parser/bitwidths.py:35).
 
 **Config values written as literals**
 12. `outputs/tc.csv` default relative to cwd (src/lays/nocsim/sim.py:255). Flit width 64 bits (src/lays/nocsim/core/transaction.py:36). Port placement formulas (src/lays/nocsim/core/noc.py:74-82).
@@ -361,7 +361,7 @@ packages on the import path.
 ## 4. Reproducibility gaps (fresh machine, e.g. NCSA Delta)
 
 - **Python.** `requires-python = ">=3.10"` (pyproject.toml:8); the tests need pytest.
-- **Packages imported.** nocsim: `numpy` (src/lays/nocsim/sim.py:41), PyYAML through `parsers` (src/lays/parsers/layer.py:30), and `weight_trace_gen` for `ComputeCycles` (src/lays/nocsim/sim.py:49, src/lays/nocsim/step_cycles.py:17). No gurobipy is needed for the JSON path (src/lays/scheduler/constants.py:16 says so); producing schedules upstream needs Gurobi.
+- **Packages imported.** nocsim: `numpy` (src/lays/nocsim/sim.py:41), PyYAML through `parser` (src/lays/parser/layer.py:30), and `weight_trace_gen` for `ComputeCycles` (src/lays/nocsim/sim.py:49, src/lays/nocsim/step_cycles.py:17). No gurobipy is needed for the JSON path (src/lays/scheduler/constants.py:16 says so); producing schedules upstream needs Gurobi.
 - **Import path.** `pip install -e .` installs the `lays` package under `src/` (pyproject.toml:10-14), so `python -m lays.nocsim` runs from any cwd; `conftest.py:5` adds `scripts/` to `sys.path` for the tests.
 - **Source files read at run time.** `import lays.nocsim.core.transaction` reads src/lays/nocsim/eventsim/constants.h (src/lays/nocsim/core/transaction.py:24, :37), so a copy of the Python package without the eventsim directory fails at import.
 - **External binaries.** `src/lays/nocsim/eventsim/eventsim` (g++ with C++17, make) for `--simulate`. `scripts/pipeline.py` builds it with `make -C src/lays/nocsim/eventsim`; a direct `python -m lays.nocsim --simulate` fails with exit 2 until `make` is run (src/lays/nocsim/sim.py:232-236, :385-387).

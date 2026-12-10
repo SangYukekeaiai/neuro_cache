@@ -8,9 +8,9 @@ import yaml
 from lays.nocsim.core.generator import TC_Generator
 from lays.nocsim.core.noc import NoC
 from lays.nocsim import sim
-from lays.parsers.layer import SNNProb
-from lays.parsers.bitwidths import SNNBitwidths
-from lays.parsers.arch import SNNArch
+from lays.parser.layer import SNNProb
+from lays.parser.bitwidths import SNNBitwidths
+from lays.parser.arch import SNNArch
 
 REPO = Path(__file__).resolve().parents[1]
 

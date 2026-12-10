@@ -17,9 +17,9 @@ from lays.nocsim.schedule.decode import schedule_from_strategy
 from lays.nocsim.schedule.steps import StepInfo
 from lays.nocsim.sim import run_eventsim
 from lays.nocsim.step_cycles import load_step_cycles
-from lays.parsers.arch import SNNArch
-from lays.parsers.bitwidths import SNNBitwidths
-from lays.parsers.layer import SNNProb
+from lays.parser.arch import SNNArch
+from lays.parser.bitwidths import SNNBitwidths
+from lays.parser.layer import SNNProb
 from lays.scheduler.artifact import read_artifact
 
 from .energycounts import DRAM_BURST_BYTES, GB_WORD_BYTES, parse_tc_csv
@@ -40,7 +40,7 @@ def _sha256(path):
 
 def _source_hash():
     paths = list(Path(__file__).parent.glob("*.py"))
-    for folder in ("nocsim", "parsers"):
+    for folder in ("nocsim", "parser"):
         paths.extend((ROOT / "src/lays" / folder).rglob("*.py"))
     paths.extend((ROOT / "src/lays/nocsim/eventsim").glob("*.h"))
     paths.extend(ROOT / p for p in (

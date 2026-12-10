@@ -13,9 +13,9 @@ from lays.nocsim.core.transaction import COUNT
 from lays.nocsim.schedule.buf_spatial import BufSpatial
 from lays.nocsim.schedule.decode import schedule_from_strategy
 from lays.nocsim.schedule.steps import StepInfo
-from lays.parsers.arch import SNNArch
-from lays.parsers.bitwidths import SNNBitwidths
-from lays.parsers.layer import SNNProb
+from lays.parser.arch import SNNArch
+from lays.parser.bitwidths import SNNBitwidths
+from lays.parser.layer import SNNProb
 from zoo.fig12_edp.nocsim.energycounts import parse_tc_csv
 
 ROOT = Path(__file__).resolve().parents[1]

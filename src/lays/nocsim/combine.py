@@ -65,12 +65,12 @@ from __future__ import annotations
 from collections import deque
 from typing import Any, Deque, Dict, List, Optional, Tuple
 
-from lays.parsers.layer import (
+from lays.parser.layer import (
     SNNProb,
     DIM_T, DIM_WO, DIM_HO, DIM_CIN, DIM_KW, DIM_KH, DIM_COUT,
 )
-from lays.parsers.arch import SNNArch
-from lays.parsers.bitwidths import SNNBitwidths
+from lays.parser.arch import SNNArch
+from lays.parser.bitwidths import SNNBitwidths
 from lays.weight_trace_gen import ArchComputeModel, ComputeCycles
 from lays.weight_trace_gen.dense import DenseStaticComputeModel
 from lays.weight_trace_gen import NodeTileSpec

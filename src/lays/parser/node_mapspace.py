@@ -8,7 +8,7 @@ from typing import Dict, Optional
 
 import yaml
 
-from lays.parsers.arch import SNNArch
+from lays.parser.arch import SNNArch
 
 
 _VALID_DIM_NAMES = ["KH", "KW", "CIN", "COUT", "HO", "WO", "T"]

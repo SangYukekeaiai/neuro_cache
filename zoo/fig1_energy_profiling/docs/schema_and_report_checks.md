@@ -12,7 +12,7 @@ The physical hierarchy is DRAM ↔ local buffers ↔ PEs. The shared parser requ
 
 ## Traversal order and local-buffer feasibility
 
-`src/lays/parsers/node_mapspace.py` consumes `dataflow.node_dim_capacity` and derives PE spatial splits. It does not consume `outer_order`. YAMLs specifying opposite orders produce identical parsed state for all three architectures; the evidence and source hashes are in [schema_check.json](../outputs/self_checks/schema/schema_check.json).
+`src/lays/parser/node_mapspace.py` consumes `dataflow.node_dim_capacity` and derives PE spatial splits. It does not consume `outer_order`. YAMLs specifying opposite orders produce identical parsed state for all three architectures; the evidence and source hashes are in [schema_check.json](../outputs/self_checks/schema/schema_check.json).
 
 The scheduler's traffic modes constrain reduction (`KH/KW/CIN`) and time (`T`) groups, but do not order `COUT` relative to `HO/WO`. Single-node mode removes NoC-level assignments and leaves the DRAM permutation for the optimizer. `gen_inputs.py` offers no separate order constraint. Its actual input flags include `--arch-yaml` and `--mapspace-dir`, not the illustrative `--mapspace`/`--benchmark` flags in the plan.
 

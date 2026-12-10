@@ -29,7 +29,7 @@ import logging
 import numpy as np
 from typing import Dict
 
-from lays.parsers.layer import SNNProb
+from lays.parser.layer import SNNProb
 from lays.scheduler.constants import NUM_VARS, _A
 
 logger = logging.getLogger(__name__)
