@@ -22,11 +22,11 @@ make build
 - Gurobi (`gurobipy` in `requirements.txt:1`) is needed only to solve a schedule. Set
   `GRB_LICENSE_FILE` to the path of your license file; never copy the file into the repo.
   `solve-trace` imports gurobipy only when it has a layer to solve
-  (`src/lays/scheduler/cli.py:18-19`) and skips a schedule already in `--cache-dir` only when
+  (`src/lays/scheduler/__main__.py:17-18`) and skips a schedule already in `--cache-dir` only when
   that schedule's stored config digests still match the live config files. Without `--force`
   it reads the cached JSON and compares its `arch_yaml_sha256` and `mapspace_yaml_sha256`
   against the SHA-256 of the arch and mapspace YAMLs it was handed
-  (`src/lays/scheduler/cli.py:222-234`, the comparison at :225-228); an unreadable or
+  (`src/lays/scheduler/__main__.py:222-234`, the comparison at :225-228); an unreadable or
   malformed artifact counts as a mismatch (:229-230), and on any mismatch it re-solves
   instead of skipping (:231-234). Editing an arch or mapspace file in place therefore
   invalidates the cached schedules solved from it, with no need to delete them or pass
@@ -82,26 +82,26 @@ OUT=data/demo/loas; mkdir -p $OUT/streams/resnet19_T4_n5 $OUT/layers/resnet19_T4
 python -m lays.scheduler solve-trace --arch loas --trace-root examples/input_trace/loas --trace-dirs resnet19_T4_n5 --layers layer_09_layer2_0_conv2 --cache-dir $OUT/schedules
 ```
 
-- Inputs: `examples/input_trace/loas/resnet19_T4_n5/meta.json` (`src/lays/scheduler/cli.py:203-206`);
+- Inputs: `examples/input_trace/loas/resnet19_T4_n5/meta.json` (`src/lays/scheduler/__main__.py:203-206`);
   the hardware config, default `examples/arch/loas_inst16_node32kb.yaml` for loas and
-  `examples/arch/<arch>.yaml` otherwise (`src/lays/scheduler/cli.py:183-189`); the node
-  mapspace, default `examples/node_mapspace/<arch>.yaml` (`src/lays/scheduler/cli.py:198`);
+  `examples/arch/<arch>.yaml` otherwise (`src/lays/scheduler/__main__.py:182-188`); the node
+  mapspace, default `examples/node_mapspace/<arch>.yaml` (`src/lays/scheduler/__main__.py:198`);
   Gurobi.
 - Outputs: `$OUT/schedules/loas/resnet19_T4_n5/layer_09_layer2_0_conv2.json` with keys
   `arch, trace_dir, layer_name, workload, result, dram_num_steps, mode,
   arch_yaml_sha256, mapspace_yaml_sha256` (`src/lays/formats/sched_to_tracer_noc_schedule.py:23-35`,
   `src/lays/scheduler/artifact.py:77-80`), and
   `$OUT/schedules/summary.csv` with `arch, trace_dir, layer, status, dram_num_steps, error`
-  (`src/lays/scheduler/cli.py:251-257`). The last two JSON keys hold the SHA-256 of the
+  (`src/lays/scheduler/__main__.py:251-257`). The last two JSON keys hold the SHA-256 of the
   arch and mapspace YAML bytes as read at solve time (`sha256_file`,
   `src/lays/formats/sched_to_tracer_noc_schedule.py:38-44`, called at `src/lays/scheduler/artifact.py:74-75`); they are `""` in
   schedules written before those fields existed (the dataclass defaults, `src/lays/formats/sched_to_tracer_noc_schedule.py:34-35`).
 - Without `--layers` it solves every replayable layer; each `--layers` name applies to the
   trace dirs whose `meta.json` has it, and a name in none of them exits 2
-  (`src/lays/scheduler/cli.py:207-218`). Any infeasible or failed layer exits 1
-  (`src/lays/scheduler/cli.py:264`).
+  (`src/lays/scheduler/__main__.py:207-218`). Any infeasible or failed layer exits 1
+  (`src/lays/scheduler/__main__.py:264`).
 - `solve` and `enumerate` solve one hand-written layer YAML instead, default
-  `examples/workloads/sample_snn_layer.yaml` (`src/lays/scheduler/cli.py:22-25`).
+  `examples/workloads/sample_snn_layer.yaml` (`src/lays/scheduler/__main__.py:21-24`).
 
 ### 2. Weight-trace generator: `python -m lays.tracer gen`
 
@@ -210,9 +210,9 @@ speedup_vs_nocsim`, where `speedup_vs_nocsim` is nocsim cycles / cache-simulator
    spinalflow, prosperity, gustavsnn), and its name in `ARCH_NAMES`
    (`src/lays/formats/shared_constants.py:106`), from which `ARCH_NATIVE_BRIDGES` is built
    (`src/lays/tracer/__init__.py:19-21`) and which also sets the `--arch` choices
-   (`src/lays/scheduler/cli.py:103`, `src/lays/tracer/__main__.py:59`).
+   (`src/lays/scheduler/__main__.py:102`, `src/lays/tracer/__main__.py:59`).
 2. `examples/arch/<bench>.yaml` and `examples/node_mapspace/<bench>.yaml`
-   (`scripts/pipeline.py:179-183`, `src/lays/scheduler/cli.py:188-198`).
+   (`scripts/pipeline.py:179-183`, `src/lays/scheduler/__main__.py:187-198`).
 3. The nocsim arch: an entry in `NOCSIM_ARCH`; only loas has one
    (`scripts/pipeline.py:45`).
 4. Traces under `examples/input_trace/<bench>/<trace_dir>/` as in the input contract, then

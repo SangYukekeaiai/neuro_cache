@@ -71,9 +71,9 @@ from any cwd.
 
 | Entry point | What it does | Flags (default) |
 |---|---|---|
-| `python -m lays.scheduler solve` (`src/lays/scheduler/__main__.py:1-2` -> `cli.main` `src/lays/scheduler/cli.py:28`) | Solve one layer YAML in one TrafficMode, write the result JSON | `--layer` (`examples/workloads/sample_snn_layer.yaml`), `--arch` (`examples/arch/spinalflow.yaml`), `--dataflow` (`examples/node_mapspace/spinalflow.yaml`), `--out` (`outputs/schedule.json`), `--time-limit`, `--mip-gap`, `--solver-log`; defaults are cwd-relative strings (`src/lays/scheduler/cli.py:22-25`) |
+| `python -m lays.scheduler solve` (`main` `src/lays/scheduler/__main__.py:27`) | Solve one layer YAML in one TrafficMode, write the result JSON | `--layer` (`examples/workloads/sample_snn_layer.yaml`), `--arch` (`examples/arch/spinalflow.yaml`), `--dataflow` (`examples/node_mapspace/spinalflow.yaml`), `--out` (`outputs/schedule.json`), `--time-limit`, `--mip-gap`, `--solver-log`; defaults are cwd-relative strings (`src/lays/scheduler/__main__.py:21-24`) |
 | `python -m lays.scheduler enumerate` | Solve all 13 TrafficModes, report the best, write JSON plus a `.txt` summary | as `solve`, `--out` (`outputs/enumeration.json`, :78), `--w-u 0.1 --w-tr 1.0 --w-dl 10.0` (:86-97) |
-| `python -m lays.scheduler solve-trace` (`_run_solve_trace` `src/lays/scheduler/cli.py:192`) | Solve and cache the schedule of every valid layer (or of `--layers`) of captured trace dirs; skip cached ones; write `summary.csv` | `--arch` (required, one of the 5 bridges, :103), `--arch-yaml` (`examples/arch/loas_inst16_node32kb.yaml` for loas, else `examples/arch/<arch>.yaml`; `src/lays/scheduler/cli.py:183-189`), `--node-mapspace` (`examples/node_mapspace/<arch>.yaml`, :198), `--trace-root` (`<repo>/examples/input_trace/loas`, :116), `--trace-dirs` (`vgg16_T4_n5 resnet19_T4_n5`, :117), `--layers` (each name applies only to the dirs whose meta.json has it, `src/lays/scheduler/cli.py:215-216`; a name in no dir exits 2, :207-211), `--cache-dir` (required), `--force` |
+| `python -m lays.scheduler solve-trace` (`_run_solve_trace` `src/lays/scheduler/__main__.py:191`) | Solve and cache the schedule of every valid layer (or of `--layers`) of captured trace dirs; skip cached ones; write `summary.csv` | `--arch` (required, one of the 5 bridges, :102), `--arch-yaml` (`examples/arch/loas_inst16_node32kb.yaml` for loas, else `examples/arch/<arch>.yaml`; `src/lays/scheduler/__main__.py:182-188`), `--node-mapspace` (`examples/node_mapspace/<arch>.yaml`, :198), `--trace-root` (`<repo>/examples/input_trace/loas`, :115), `--trace-dirs` (`vgg16_T4_n5 resnet19_T4_n5`, :116), `--layers` (each name applies only to the dirs whose meta.json has it, `src/lays/scheduler/__main__.py:215-216`; a name in no dir exits 2, :207-211), `--cache-dir` (required), `--force` |
 | `python -m lays.tracer gen` (`main` `src/lays/tracer/__main__.py:134`; file mode in `generate.py`, `--stream` in `stream.py`) | Load a cached schedule, reconstruct samples through the native bridge; three modes: one combo (step-cycles files), `--all-layers`, `--stream` (one WCTS stream on stdout) | `--arch` (required), `--trace-dir`, `--layer`, `--trace-dirs` (`resnet19_T4_n5 vgg16_T4_n5`, `--all-layers` only), `--trace-root` (`<repo>/examples/input_trace/loas`), `--schedule-cache` (`<repo>/examples/schedules`), `--out-dir` (`<repo>/outputs/weight_traces`), `--combo-tag` (`""`), `--sample-start` (0), `--sample-count`, `--n-samples` (100), `--seed` (0), `--workers` (1), `--force`, `--all-layers`, `--stream`, `--dump-trace PATH`, `--dump-trace-tiles N` (`src/lays/tracer/__main__.py:54-97`) |
 | `python -m lays.nocsim` (`main` `src/lays/nocsim/__main__.py:86`) | NoC simulation of one schedule; with `--weight-trace` it charges each step the step-cycles file's MAC cycles, with `--simulate` it runs eventsim and prints `total_cycles` | see `docs/atlas/nocsim.md` |
 | `python -m lays.cachesim grid` (`src/lays/cachesim/cli.py:28`) | Write the khkw grid (`examples/cache/base.json` x `examples/cache/khkw_sweep.json`) as one JSON file per `cin_block`, print the paths | `--out` (required), `--base`, `--sweep` (`src/lays/cachesim/cli.py:38-41`) |
@@ -237,8 +237,8 @@ in both directions; only the native binaries are one-way):
 - `lays.scheduler.artifact` imports `lays.formats.input_to_sched_tracer_workload`,
   `lays.formats.sched_to_tracer_noc_schedule` and `lays.formats.sched_to_tracer_noc_decode`
   (`src/lays/scheduler/artifact.py:15-17`);
-  `lays.scheduler.cli` imports `lays.formats.shared_constants` for the arch list
-  (`src/lays/scheduler/cli.py:16`).
+  `lays.scheduler.__main__` imports `lays.formats.shared_constants` for the arch list
+  (`src/lays/scheduler/__main__.py:14`).
 - `lays.tracer.weight_trace` imports `lays.formats.sched_to_tracer_noc_decode`,
   `lays.formats.shared_tiles`, `lays.formats.sched_to_tracer_noc_schedule` and
   `lays.formats.tracer_to_noc_cache_weight_trace` (`src/lays/tracer/weight_trace.py:16-22`); `lays.tracer.generate` also
@@ -344,9 +344,9 @@ python -m lays.cachesim sweep --config-grid $OUT/grid/khkw_0.json \
 
 All four module CLIs and `scripts/pipeline.py` resolve their repo-relative
 defaults from the repo folder: `lays.util.repo_root()` (`src/lays/util.py:10`, worked out
-from its own `__file__`) in `src/lays/scheduler/cli.py:21`, `src/lays/tracer/__main__.py:39`
+from its own `__file__`) in `src/lays/scheduler/__main__.py:20`, `src/lays/tracer/__main__.py:39`
 and `src/lays/cachesim/grid.py:7`, and `__file__` in `scripts/pipeline.py:39`, except
-the `solve`/`enumerate` defaults, which are cwd-relative (`src/lays/scheduler/cli.py:22-25`).
+the `solve`/`enumerate` defaults, which are cwd-relative (`src/lays/scheduler/__main__.py:21-24`).
 The input paths in the commands above are repo-relative, so run them from the repo root.
 
 ---------------------------------------------------------------------------
@@ -461,7 +461,7 @@ second; each line number below is in the file its name is in.
 ### 2.5 `src/lays/util.py` (36 lines) and `src/lays/scheduler/strategy.py` (141 lines)
 
 - `repo_root()` `src/lays/util.py:10`: the repo folder, `parents[2]` of the resolved `util.py`
-  (:12). Read by `ROOT` in `src/lays/scheduler/cli.py:21`, `src/lays/tracer/__main__.py:39` and
+  (:12). Read by `ROOT` in `src/lays/scheduler/__main__.py:20`, `src/lays/tracer/__main__.py:39` and
   `src/lays/cachesim/grid.py:7`, and by `data_root` (:24).
 - `data_root()` :15: `Path($NEURO_CACHE_DATA)` when set and non-empty, else
   `<repo>/data` (:23-24), with no log of the fallback. Layout in the
@@ -602,7 +602,7 @@ C++ (each `Makefile`: `g++ -O2 -std=c++17 -Wall -Wextra`,
 ### 2.8 `src/lays/scheduler/` (the rest)
 
 - `src/lays/scheduler/__init__.py:1-5`: re-exports constants only, no
-  `gurobipy`. `src/lays/scheduler/__main__.py:1-2`: `cli.main()`.
+  `gurobipy`. `src/lays/scheduler/__main__.py` and `report.py`: the command line, below.
 - `src/lays/formats/shared_constants.py` (106 lines): `SNN_GB_START_LEVEL=1` :51; `VAR_WEIGHT/PSUM/VMEM`
   0/1/2 :57-59; `TRAFFIC_MULT=[1,2,2]` :68; `_A` :76 (dim -> var size
   relation); `_B` all ones :92; `ARCH_NAMES` :106 (the five accelerator names).
@@ -625,15 +625,15 @@ C++ (each `Makefile`: `g++ -O2 -std=c++17 -Wall -Wextra`,
 - `src/lays/scheduler/enumerator.py`: `enumerate_modes(...)` :29 (same loop, returns all
   candidates; weight defaults :33-35); `_comparison_score` :101 (same
   formula as `_mode_score`).
-- `src/lays/scheduler/cli.py` (421 lines): `main` :28, `_build_parser` :44, `_run_solve` :132
-  (exit 2 on a load/solver error, 3 if no solution, :145-152),
-  `_run_enumerate` :155 (also writes the `.txt` summary, :179),
-  `_default_arch_yaml` :183, `_run_solve_trace` :192 (rows OK / SKIPPED /
-  INFEASIBLE / ERROR into `summary.csv`, :242-248; exit 1 if any row is
-  INFEASIBLE or ERROR, :255), `_write_json` :258, `_print_summary` :265,
-  `_print_enumeration_summary` :277, `format_enumeration_summary` :352,
-  `_fmt_perm` :364, `_fmt_unordered` :379, `_autoscale` :394,
-  `_print_wrapped` :402.
+- `src/lays/scheduler/__main__.py` (275 lines): the arguments and the three commands. `main` :27,
+  `_build_parser` :43, `_run_solve` :131 (exit 2 on a load/solver error, 3 if no solution, :144-151),
+  `_run_enumerate` :154 (also writes the `.txt` summary, :178),
+  `_default_arch_yaml` :182, `_run_solve_trace` :191 (rows OK / SKIPPED /
+  INFEASIBLE / ERROR, :233-248, into `summary.csv`, :251-257; exit 1 if any row is
+  INFEASIBLE or ERROR, :264), `_write_json` :267.
+- `src/lays/scheduler/report.py` (165 lines): the printing, standard library only (no `gurobipy`).
+  `_print_summary` :13, `_print_enumeration_summary` :25, `format_enumeration_summary` :100,
+  `_fmt_perm` :112, `_fmt_unordered` :127, `_autoscale` :142, `_print_wrapped` :150.
 - `src/lays/scheduler/metrics.py`: `extract_metrics(...)` :158 (util, spatial_cost,
   temporal_traffic, delay, capacity); helpers `_eval_util` :33,
   `_eval_spatial_cost` :59, `_eval_temporal_traffic` :85, `_eval_delay` :139.
@@ -832,7 +832,7 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
 
 - Mode score defined twice with the same weights:
   `src/lays/scheduler/solve.py:259-266` and `src/lays/scheduler/enumerator.py:101`
-  (defaults :33-35); the weights also in `src/lays/scheduler/cli.py:86-97` and
+  (defaults :33-35); the weights also in `src/lays/scheduler/__main__.py:85-96` and
   `src/lays/scheduler/objectives/combined.py:25-27`.
 - Five arch `main.cpp` and five `native_bridge.py` differ only in names and
   the tile record (2.7).
@@ -856,7 +856,7 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
 ### 3.4 Environment assumptions
 
 - cwd-relative defaults: `python -m lays.scheduler solve` / `enumerate`
-  (`src/lays/scheduler/cli.py:22-25`, :78).
+  (`src/lays/scheduler/__main__.py:21-24`, :77).
 - `data_root()` falls back to `<repo>/data` without logging it
   (`src/lays/util.py:23-24`).
 - Gurobi: required for every solve; only `OutputFlag`/`TimeLimit`/`MIPGap`
@@ -874,14 +874,14 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
 (Audit of "one canonical source": values defined in more than one place.)
 
 - The 16-node loas arch is named in two places: `scripts/pipeline.py:45`
-  (nocsim) and `src/lays/scheduler/cli.py:188` (solve). Minimal collapse: the
+  (nocsim) and `src/lays/scheduler/__main__.py:187` (solve). Minimal collapse: the
   pipeline reads the solve default, or both read one constant.
 - The default trace root `examples/input_trace/loas` and the two `_n5` trace dirs:
-  `src/lays/scheduler/cli.py:116-117`, `src/lays/tracer/__main__.py:48-49`,
+  `src/lays/scheduler/__main__.py:115-116`, `src/lays/tracer/__main__.py:48-49`,
   `scripts/pipeline.py:41`, :49; the two CLIs list the dirs in opposite order.
 - Scoring weights 0.1/1.0/10.0 in four places (3.2).
-- Output defaults under `<repo>/outputs/` (`src/lays/scheduler/cli.py:25`,
-  :78, `src/lays/tracer/__main__.py:68`) while the pipeline writes under
+- Output defaults under `<repo>/outputs/` (`src/lays/scheduler/__main__.py:24`,
+  :77, `src/lays/tracer/__main__.py:68`) while the pipeline writes under
   `data_root()` (`scripts/pipeline.py:313`).
 - The cache base config has one source, `examples/cache/base.json`, read only
   through `src/lays/cachesim/grid.py:8`, :12.
@@ -902,8 +902,8 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
   result columns and comments still say `wcache` (`wcache_total_cycles`,
   `scripts/pipeline.py:76`; `KEY_FIELDS` comment :50; `--grid` help :460),
   and `--verify-baseline` reads `DIR/wcache/khkw_sweep.csv` (:424).
-- `solve-trace` exits 2 for an unknown layer name (`src/lays/scheduler/cli.py:211`)
-  but 1 when a layer is infeasible (:255); `gen` uses 1 for a missing or
+- `solve-trace` exits 2 for an unknown layer name (`src/lays/scheduler/__main__.py:210`)
+  but 1 when a layer is infeasible (:264); `gen` uses 1 for a missing or
   stale schedule (`src/lays/tracer/generate.py:100`, :105) and 2 for a bad
   `--stream` sample count (`src/lays/tracer/stream.py:56`).
 
@@ -943,7 +943,7 @@ What a fresh machine needs:
 - A Gurobi license for any solve. Not needed while every requested layer has
   a tracked schedule: the pipeline asks for `gurobipy` only when a schedule
   is missing (`scripts/pipeline.py:322-325`), and `solve-trace` imports it
-  only when it solves (`src/lays/scheduler/cli.py:18-19`).
+  only when it solves (`src/lays/scheduler/__main__.py:17-18`).
 - g++ with C++17 and GNU make: `make build` (`Makefile:5-8`) builds the cache
   simulator apps, eventsim and `loasgen`; the other four arch generators
   build from their own `Makefile`.
@@ -973,7 +973,7 @@ Inputs missing from the repo:
 
 1. Is `examples/arch/loas_inst16_node32kb.yaml` identical to the arch file the
    tracked schedules record in `result.configs.arch`? The code asserts it
-   (`src/lays/scheduler/cli.py:186-187`); that file is not in the tree.
+   (`src/lays/scheduler/__main__.py:185-186`); that file is not in the tree.
 2. Are Gurobi solutions deterministic across machines and versions without
    `Seed`/`Threads` (`src/lays/scheduler/solve.py:75-79`)?
 3. Should saved traces carry the CIFAR-10 index from `meta["subset"]` instead

@@ -4,7 +4,7 @@
 
 lays simulates spiking neural network (SNN) accelerators on captured spike
 traces with four components. The **SNN scheduler** solves a mapping schedule per
-layer with Gurobi (`src/lays/scheduler/cli.py:99-127`). The **weight-trace generator**
+layer with Gurobi (`src/lays/scheduler/__main__.py:98-126`). The **weight-trace generator**
 replays the captured spikes against that schedule through each architecture's native
 model and writes per-step cycle counts and the weight-address stream
 (`src/lays/tracer/__main__.py:1-6`). The **NoC simulator** turns the schedule and

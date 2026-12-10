@@ -153,7 +153,7 @@ All five architectures are supported by the machinery:
 `ARCH_NATIVE_BRIDGES` resolves to exactly
 `['gustavsnn', 'loas', 'prosperity', 'ptb', 'spinalflow']`
 (`src/lays/tracer/__main__.py:59`, and the scheduler takes the same
-set at `src/lays/scheduler/cli.py:103`), and all five mapspaces exist under
+set at `src/lays/scheduler/__main__.py:102`), and all five mapspaces exist under
 `zoo/wt500_fig3cfg/mapspaces/`. Replaying one capture on all five archs is
 the wt500 campaign's own design - `zoo/wt500_fig3cfg/sweep_config.yaml:16-31`
 lists the five architectures against eight captures as a cross product - so

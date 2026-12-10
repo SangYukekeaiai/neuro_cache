@@ -141,7 +141,7 @@ tiles each written once, not 32 re-fetches of the same data
 of the objective, built for comparing modes against each other, with no
 consumer anywhere outside mode selection and reporting: a repo-wide grep
 for `temporal_traffic` finds it only in `scheduler/` plus
-`scheduler/cli.py:320`, `:346`.
+`scheduler/report.py:59`, `:85`.
 
 nocsim does not read it. It re-derives its own traffic question from the
 decoded loop order, which is the alternative this rejects: four structural
