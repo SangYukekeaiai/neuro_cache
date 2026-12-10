@@ -50,7 +50,7 @@ from lays.tracer import ArchComputeModel, ComputeCycles
 
 from lays.formats.sched_to_tracer_noc_decode import decode, schedule_from_strategy
 from .schedule.buf_spatial import BufSpatial
-from .schedule.steps import StepInfo
+from lays.formats.sched_to_tracer_noc_steps import StepInfo
 from .combine import combine
 from .core.noc import NoC
 

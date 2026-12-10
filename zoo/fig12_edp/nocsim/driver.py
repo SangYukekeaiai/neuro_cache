@@ -14,7 +14,7 @@ import yaml
 from lays.nocsim.combine import combine
 from lays.nocsim.schedule.buf_spatial import BufSpatial
 from lays.formats.sched_to_tracer_noc_decode import schedule_from_strategy
-from lays.nocsim.schedule.steps import StepInfo
+from lays.formats.sched_to_tracer_noc_steps import StepInfo
 from lays.nocsim.sim import run_eventsim
 from lays.nocsim.step_cycles import load_step_cycles
 from lays.parser.arch import SNNArch
@@ -47,6 +47,7 @@ def _source_hash():
         "src/lays/scheduler/artifact.py", "src/lays/formats/shared_constants.py",
         "src/lays/formats/sched_to_tracer_noc_schedule.py",
         "src/lays/formats/sched_to_tracer_noc_decode.py",
+        "src/lays/formats/sched_to_tracer_noc_steps.py",
         "src/lays/tracer/__init__.py", "src/lays/cachesim/stream.py",
     ))
     return hashlib.sha256(json.dumps({str(p.relative_to(ROOT)): _sha256(p)

@@ -8,7 +8,7 @@ import yaml
 from lays.nocsim.combine import combine
 from lays.nocsim.schedule.buf_spatial import BufSpatial
 from lays.formats.sched_to_tracer_noc_decode import schedule_from_strategy
-from lays.nocsim.schedule.steps import StepInfo
+from lays.formats.sched_to_tracer_noc_steps import StepInfo
 from lays.parser.arch import SNNArch
 from lays.parser.bitwidths import SNNBitwidths
 from lays.parser.layer import SNNProb

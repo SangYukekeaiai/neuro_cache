@@ -103,7 +103,7 @@ simulation, missing or failing eventsim (src/lays/nocsim/sim.py:326, :340, :350,
 3. **`Schedule` -> `BufSpatial`** (src/lays/nocsim/schedule/buf_spatial.py:63):
    PE index tuples under the "Way-2" layout, per-tensor address tuples,
    K-chain and T-chain groups.
-4. **`Schedule` -> `StepInfo`** (src/lays/nocsim/schedule/steps.py:55):
+4. **`Schedule` -> `StepInfo`** (src/lays/formats/sched_to_tracer_noc_steps.py:55):
    first/last-K and first/last-T flags per `(dram_i, noc_i)`, "GB-free"/
    "DRAM-free" structural flags, `weight_changes()`.
 5. **`combine()` -> `TC_Generator`** (src/lays/nocsim/combine.py:120): the nested
@@ -253,18 +253,18 @@ Conventions that hold everywhere:
 - `decode(x, prob) -> Schedule` (src/lays/formats/sched_to_tracer_noc_decode.py:112): reads Gurobi `.X > 0.5` (:138). Levels: NoC slots `[1, 1+P)`, DRAM slots `[1+P, 1+2P)` with `P` = total prime-factor count and `SNN_GB_START_LEVEL = 1` (src/lays/formats/shared_constants.py:51). `data_size` multiplies every factor at levels below `dram_start` for dims relevant to the tensor (src/lays/formats/sched_to_tracer_noc_decode.py:181-191). Only reached from `sim.run` (src/lays/nocsim/sim.py:127).
 - `_expand_loops(entries, name_to_idx, start_level)` (src/lays/formats/sched_to_tracer_noc_decode.py:208): splits each fused size into ascending primes (smallest = innermost, :231); synthetic level numbers.
 - `schedule_from_strategy(strategy, prob) -> Schedule` (src/lays/formats/sched_to_tracer_noc_decode.py:238): reads `NoCLevel.spatial_splitting.loops` (sizes kept fused), and reverses `NoCLevel/DRAM.temporal_permutation.loops`. `data_size[v] = prod_{relevant j} total_j // dram_total_j` (:292-301), so NodeLevel factors are implied, not read.
-- `dim_totals(loops) -> Dict[int,int]` (src/lays/formats/sched_to_tracer_noc_decode.py:314): product of factors per dim; the one definition, imported by combine.py, schedule/steps.py, schedule/tiles.py and tracer/dense.py.
+- `dim_totals(loops) -> Dict[int,int]` (src/lays/formats/sched_to_tracer_noc_decode.py:314): product of factors per dim; the one definition, imported by combine.py, formats/sched_to_tracer_noc_steps.py, schedule/tiles.py and tracer/dense.py.
 
-**steps.py**
-- `_K_DIMS`, `_T_DIM`, `_WEIGHT_DIMS = {KH,KW,CIN,COUT}` (src/lays/nocsim/schedule/steps.py:50-52).
-- `class StepInfo(schedule, _prob)` (src/lays/nocsim/schedule/steps.py:55, `__init__` :64): `prob` unused. Flags (:84-90): `is_psum_dram_free` / `is_vmem_dram_free` test the DRAM loop alone; `is_psum_gb_free` / `is_vmem_gb_free` test NoC+DRAM concatenated.
+**sched_to_tracer_noc_steps.py** (in `src/lays/formats/`)
+- `_K_DIMS`, `_T_DIM`, `_WEIGHT_DIMS = {KH,KW,CIN,COUT}` (src/lays/formats/sched_to_tracer_noc_steps.py:50-52).
+- `class StepInfo(schedule, _prob)` (src/lays/formats/sched_to_tracer_noc_steps.py:55, `__init__` :64): `prob` unused. Flags (:84-90): `is_psum_dram_free` / `is_vmem_dram_free` test the DRAM loop alone; `is_psum_gb_free` / `is_vmem_gb_free` test NoC+DRAM concatenated.
 - `k_position(dram_i, noc_i)` :96, `t_position` :104: combined index `noc_idx + noc_total*dram_idx`; a dim absent from both levels counts as first and last.
 - `dram_k_position(dram_i)` :117, `dram_t_position` :125: DRAM level only.
-- `weight_changes(dram_i, noc_i) -> bool` (src/lays/nocsim/schedule/steps.py:133): True at (0,0); otherwise compares weight-dim indices against the previous step of the integrated loop, which at `noc_i==0` is `(dram_i-1, last noc)` (:158-161).
+- `weight_changes(dram_i, noc_i) -> bool` (src/lays/formats/sched_to_tracer_noc_steps.py:133): True at (0,0); otherwise compares weight-dim indices against the previous step of the integrated loop, which at `noc_i==0` is `(dram_i-1, last noc)` (:158-161).
 - `_integrated_idx(dram_i, noc_i, dim)` :169; `_combined_position` :184.
-- `_is_dims_innermost(loops, target)` (src/lays/nocsim/schedule/steps.py:217): True if no non-target loop is inner to any target loop; absent target counts as True.
+- `_is_dims_innermost(loops, target)` (src/lays/formats/sched_to_tracer_noc_steps.py:217): True if no non-target loop is inner to any target loop; absent target counts as True.
 - `dim_totals` is imported from src/lays/formats/sched_to_tracer_noc_decode.py:314.
-- `_decode_dim(step, loops, dim)` (src/lays/nocsim/schedule/steps.py:258): mixed-radix decode of a flat step for one dim, handling a dim split over several LoopItems.
+- `_decode_dim(step, loops, dim)` (src/lays/formats/sched_to_tracer_noc_steps.py:258): mixed-radix decode of a flat step for one dim, handling a dim split over several LoopItems.
 - `_level_position(step, loops, totals, target)` :289.
 
 **tiles.py**
@@ -275,7 +275,7 @@ Conventions that hold everywhere:
 - `iter_node_tiles(schedule, prob) -> Iterator[NodeTileSpec]` (src/lays/nocsim/schedule/tiles.py:98): one spec per `(dram_i, noc_i, core_id)`, nested in that order. `node_bound[j] = max(total_j // (dram_t*noc_t*spatial), 1)` (:131-132). `tile_offset[j]` = spatial slice + NoC offset + DRAM offset (:154-159), only for dims that vary. Builds its own `StepInfo` (:123) for `is_last_K`. Imports the private `steps._decode_dim` (:47).
 
 **buf_spatial.py**
-- `_WAY2_ORDER` (src/lays/nocsim/schedule/buf_spatial.py:54), `_K_DIMS` tuple (:57), `AddrGroups` (:60). This `_K_DIMS` duplicates src/lays/nocsim/schedule/steps.py:50.
+- `_WAY2_ORDER` (src/lays/nocsim/schedule/buf_spatial.py:54), `_K_DIMS` tuple (:57), `AddrGroups` (:60). This `_K_DIMS` duplicates src/lays/formats/sched_to_tracer_noc_steps.py:50.
 - `class BufSpatial(schedule, prob)` (src/lays/nocsim/schedule/buf_spatial.py:63, `__init__` :76): only dims with `sf > 1` get a stride (:80); `num_pes` = their product, equal to X*Y. `weight/psum/vmem` are per-PE 7-tuples with irrelevant dims zeroed (`_make` :116).
 - `addr_groups(buf)` (static, :134): address -> sorted pe_ids.
 - `k_chain_groups()` :157: groups by psum address; ascending pe_id = ascending K (K dims are on Y). Cached.
@@ -336,9 +336,9 @@ packages on the import path.
 5. `StepCycles.check_against` (src/lays/nocsim/step_cycles.py:94) has no caller outside tests/test_step_cycles.py:44. The CLI keeps only `.by_step` (src/lays/nocsim/sim.py:337), so a step-cycles file from another layer or schedule is accepted whenever its `(dram_i, noc_i)` keys cover every step of this schedule; otherwise combine raises the `KeyError` of src/lays/nocsim/combine.py:333-338.
 
 **Duplicated logic**
-6. Dim-totals helper: one definition, `dim_totals` (src/lays/formats/sched_to_tracer_noc_decode.py:314), imported by src/lays/nocsim/combine.py, src/lays/nocsim/schedule/steps.py, src/lays/nocsim/schedule/tiles.py and src/lays/tracer/dense.py; an inline loop computes the same at src/lays/formats/sched_to_tracer_noc_decode.py:288-290.
+6. Dim-totals helper: one definition, `dim_totals` (src/lays/formats/sched_to_tracer_noc_decode.py:314), imported by src/lays/nocsim/combine.py, src/lays/formats/sched_to_tracer_noc_steps.py, src/lays/nocsim/schedule/tiles.py and src/lays/tracer/dense.py; an inline loop computes the same at src/lays/formats/sched_to_tracer_noc_decode.py:288-290.
 7. Mesh X/Y formula in src/lays/nocsim/combine.py:179-180 and src/lays/nocsim/sim.py:379-380; `--simulate` also re-reads and re-decodes the JSON (src/lays/nocsim/sim.py:375-377).
-8. `_K_DIMS` in src/lays/nocsim/schedule/steps.py:50 (frozenset) and src/lays/nocsim/schedule/buf_spatial.py:57 (tuple); Way-2 order in src/lays/nocsim/schedule/buf_spatial.py:54 and src/lays/nocsim/schedule/tiles.py:58.
+8. `_K_DIMS` in src/lays/formats/sched_to_tracer_noc_steps.py:50 (frozenset) and src/lays/nocsim/schedule/buf_spatial.py:57 (tuple); Way-2 order in src/lays/nocsim/schedule/buf_spatial.py:54 and src/lays/nocsim/schedule/tiles.py:58.
 9. psum.py and vmem.py builders are the same three shapes (load/chain/store); `mac_count` and `lif_count` have identical bodies (src/lays/nocsim/transactions/compute.py:26, :61); `load_from_dram`/`store_to_dram` differ only in direction (src/lays/nocsim/transactions/dram.py:44, :82).
 10. Values still kept equal by hand across languages or modules: XY routing (src/lays/nocsim/core/noc.py:111 vs src/lays/nocsim/eventsim/NoC.h:34); default `dram_latency=0.25` (src/lays/nocsim/core/generator.py:53 vs src/lays/parser/bitwidths.py:35).
 

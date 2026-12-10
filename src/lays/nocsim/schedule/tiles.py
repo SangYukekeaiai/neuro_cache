@@ -44,7 +44,7 @@ from lays.parser.layer import (
 )
 
 from lays.formats.sched_to_tracer_noc_decode import Schedule, dim_totals
-from .steps import StepInfo, _decode_dim  # _decode_dim is private to steps.py --
+from lays.formats.sched_to_tracer_noc_steps import StepInfo, _decode_dim  # _decode_dim is private to sched_to_tracer_noc_steps.py --
 # reused directly rather than re-deriving its mixed-radix decoding a second
 # time (matches this codebase's tolerance for a tiny private cross-module
 # import over duplicating nontrivial logic).

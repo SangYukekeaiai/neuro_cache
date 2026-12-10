@@ -80,7 +80,7 @@ from .core.noc import NoC
 from .core.generator import TC_Generator
 from lays.formats.sched_to_tracer_noc_decode import Schedule, dim_totals
 from .schedule.buf_spatial import BufSpatial
-from .schedule.steps import StepInfo
+from lays.formats.sched_to_tracer_noc_steps import StepInfo
 from .transactions.weight import load_weight
 from .transactions.psum import load_psum, k_chain, store_psum
 from .transactions.vmem import load_vmem, t_chain, store_vmem

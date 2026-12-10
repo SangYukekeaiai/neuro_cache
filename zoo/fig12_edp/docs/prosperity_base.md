@@ -147,13 +147,13 @@ nocsim does not read it. It re-derives its own traffic question from the
 decoded loop order, which is the alternative this rejects: four structural
 flags, each "are these dims never preceded by a non-target dim, scanning
 inner to outer" (`_is_dims_innermost`,
-`src/lays/nocsim/schedule/steps.py:217-247`):
+`src/lays/formats/sched_to_tracer_noc_steps.py:217-247`):
 
 ```
-is_psum_dram_free = K dims innermost in the DRAM loop            (steps.py:84)
-is_vmem_dram_free = T innermost in the DRAM loop                 (steps.py:85)
-is_psum_gb_free   = K dims innermost in NoC+DRAM integrated loop (steps.py:89)
-is_vmem_gb_free   = T   innermost in that integrated loop        (steps.py:90)
+is_psum_dram_free = K dims innermost in the DRAM loop            (sched_to_tracer_noc_steps.py:84)
+is_vmem_dram_free = T innermost in the DRAM loop                 (sched_to_tracer_noc_steps.py:85)
+is_psum_gb_free   = K dims innermost in NoC+DRAM integrated loop (sched_to_tracer_noc_steps.py:89)
+is_vmem_gb_free   = T   innermost in that integrated loop        (sched_to_tracer_noc_steps.py:90)
 ```
 
 **Implementation.** Decoding all 749 committed schedules

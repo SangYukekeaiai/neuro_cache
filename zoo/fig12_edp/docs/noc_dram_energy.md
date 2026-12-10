@@ -2,7 +2,7 @@
 
 Status: for user review; dispatching with the core-level set 2026-11-12.
 Parent plan: `docs/plans/2026-11-11-fig12-edp-plan.md`. Sources: nocsim
-(`src/lays/nocsim/{sim.py,combine.py,steps.py}`, tc.csv schema), cachesim
+(`src/lays/nocsim/{sim.py,combine.py}`, `src/lays/formats/sched_to_tracer_noc_steps.py`, tc.csv schema), cachesim
 counter schema, archx `noc_router.csv` (32 nm) + ASAP7 wire data,
 cacti7 ddr4; prosperity_base.md for the psum/vmem facts.
 Shared by ALL five archs; arch-specific terms live in the per-arch docs.
