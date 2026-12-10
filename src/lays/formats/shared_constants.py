@@ -100,7 +100,7 @@ _B: List[List[int]] = [
 # ---------------------------------------------------------------------------
 # The one list of the five accelerator names. lays.tracer builds its
 # name -> native-bridge table (ARCH_NATIVE_BRIDGES) from it, in this order;
-# the scheduler and tracer CLIs (--arch) and scripts/pipeline.py read the
+# the scheduler and tracer CLIs (--arch) and src/lays/pipeline.py read the
 # names from here.
 
 ARCH_NAMES: Tuple[str, ...] = ("loas", "spinalflow", "ptb", "gustavsnn", "prosperity")

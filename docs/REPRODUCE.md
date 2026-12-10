@@ -16,8 +16,8 @@ make build
   `python -m <module>` works from any directory (`pyproject.toml:10-14`).
 - `make build` compiles `cachesim_run` and `cachesim_sweep`, the NoC event simulator
   `src/lays/nocsim/eventsim/eventsim`, and the loas replay binary (`Makefile:5-8`).
-  `scripts/pipeline.py` runs the same makes itself, for the benchmark it runs
-  (`scripts/pipeline.py:333-337`), and `python -m lays.cachesim sweep|run` builds the cache
+  `src/lays/pipeline.py` runs the same makes itself, for the benchmark it runs
+  (`src/lays/pipeline.py:333-337`), and `python -m lays.cachesim sweep|run` builds the cache
   simulator when its binary is missing (`src/lays/cachesim/__main__.py:20-25`).
 - Gurobi (`gurobipy` in `requirements.txt:1`) is needed only to solve a schedule. Set
   `GRB_LICENSE_FILE` to the path of your license file; never copy the file into the repo.
@@ -31,39 +31,39 @@ make build
   instead of skipping (:231-234). Editing an arch or mapspace file in place therefore
   invalidates the cached schedules solved from it, with no need to delete them or pass
   `--force`. The pipeline needs it only when a requested layer
-  has no schedule in `examples/schedules/` (`scripts/pipeline.py:322-325`).
+  has no schedule in `examples/schedules/` (`src/lays/pipeline.py:322-325`).
 - `NEURO_CACHE_DATA` is the root for data kept outside git, default `data/`
   (`src/lays/util.py:15-24`): the pipeline writes to `$NEURO_CACHE_DATA/demo/<bench>` by default
-  (`scripts/pipeline.py:312-313`), a command given no output flag to `scheduler/`, `tracer/weight_traces/` or `nocsim/tc.csv` there.
+  (`src/lays/pipeline.py:312-313`), a command given no output flag to `scheduler/`, `tracer/weight_traces/` or `nocsim/tc.csv` there.
 
 ## Input contract
 
 One directory per benchmark and capture: `examples/input_trace/<bench>/<trace_dir>/meta.json` plus
-one `<layer>.npy` per layer (`scripts/pipeline.py:40-41`), e.g.
+one `<layer>.npy` per layer (`src/lays/pipeline.py:40-41`), e.g.
 `examples/input_trace/loas/resnet19_T4_n5/`.
 
 - `meta.json` `layers`: layer name to the input shape `[T, B, Cin, Hin, Win]`, five
-  positive ints (`scripts/pipeline.py:201-213`).
+  positive ints (`src/lays/pipeline.py:201-213`).
 - `meta.json` `layer_params`: the same layer names to `{"cout", "kernel", "stride"}`,
   positive ints, required for every layer (`src/lays/formats/input_to_sched_tracer_workload.py:84-105`).
 - `meta.json` `n_samples`, equal to B, and `dtype`, `"uint8"`
-  (`scripts/pipeline.py:205-206`, `scripts/pipeline.py:223-229`).
+  (`src/lays/pipeline.py:205-206`, `src/lays/pipeline.py:223-229`).
 - `<layer>.npy`: uint8 0/1 spikes whose shape is exactly the declared
   `[T, B, Cin, Hin, Win]` (`src/lays/formats/input_to_sched_tracer_workload.py:74-80`,
-  `scripts/pipeline.py:218-222`).
+  `src/lays/pipeline.py:218-222`).
 - Only 3x3 stride-1 layers whose output is at least 1x1 with padding 1 can be replayed;
   every other layer is left out (`src/lays/formats/input_to_sched_tracer_workload.py:108-129`). The workload a
   schedule is solved for is KH=KW=3, CIN=Cin, COUT=`cout`, HO=Hin, WO=Win, T=T
   (`src/lays/formats/input_to_sched_tracer_workload.py:152-162`).
 - A tracked schedule must have been solved for that workload, or the pipeline stops and
-  names it (`src/lays/formats/sched_to_tracer_noc_schedule.py:53-75`, `scripts/pipeline.py:290-297`).
+  names it (`src/lays/formats/sched_to_tracer_noc_schedule.py:53-75`, `src/lays/pipeline.py:290-297`).
 - Tags: layer `layer_NN_*` of `vgg16_T4_n5` is `V<NN>` and of `resnet19_T4_n5` is
-  `R<NN>` (`scripts/pipeline.py:49`, `scripts/pipeline.py:105-114`).
+  `R<NN>` (`src/lays/pipeline.py:49`, `src/lays/pipeline.py:105-114`).
 
-`python scripts/pipeline.py --check-bench loas` checks all of this for one benchmark (a
+`python -m lays.pipeline --check-bench loas` checks all of this for one benchmark (a
 name under `examples/input_trace/` or a directory path), lists the excluded layers with the reason,
-and exits 0 when it finds no problem (`scripts/pipeline.py:170-249`,
-`scripts/pipeline.py:468-471`).
+and exits 0 when it finds no problem (`src/lays/pipeline.py:170-249`,
+`src/lays/pipeline.py:468-471`).
 
 The 5-sample subset in `examples/input_trace/loas/` was cut from the full captures on Delta; see `examples/input_trace/README.md`.
 
@@ -119,12 +119,12 @@ python -m lays.tracer gen --arch loas --trace-root examples/input_trace/loas --t
   (`src/lays/tracer/generate.py:83-86`), and with `--stream` one WCTS stream (magic
   `WCTRACE1`, `src/lays/formats/tracer_to_cache_weight_stream.py:43`) on stdout for exactly one sample
   (`src/lays/tracer/stream.py:48-56`). `--dump-trace PATH` writes the same stream to a
-  file, which is how the pipeline calls it (`scripts/pipeline.py:349-350`).
+  file, which is how the pipeline calls it (`src/lays/pipeline.py:349-350`).
 
 ### 3. NoC simulator: `python -m lays.nocsim`
 
 nocsim reads the layer as YAML; the pipeline writes it from the schedule's `workload` block
-(`scripts/pipeline.py:356-358`). By hand:
+(`src/lays/pipeline.py:356-358`). By hand:
 
 ```
 python -c 'import json, sys, yaml; yaml.safe_dump(json.load(open(sys.argv[1]))["workload"], open(sys.argv[2], "w"), sort_keys=False)' examples/schedules/loas/resnet19_T4_n5/layer_09_layer2_0_conv2.json $OUT/layers/resnet19_T4_n5/layer_09_layer2_0_conv2.yaml
@@ -137,7 +137,7 @@ python -m lays.nocsim --schedule examples/schedules/loas/resnet19_T4_n5/layer_09
 - Outputs: the transaction CSV at `--out` (`src/lays/nocsim/__main__.py:115-121`) and, on stdout,
   `total_cycles`, `unicast_cycles`, `multicast_cycles`, `count_cycles`
   (`src/lays/nocsim/__main__.py:167-172`). The pipeline reads `total_cycles`
-  (`scripts/pipeline.py:378-383`).
+  (`src/lays/pipeline.py:378-383`).
 
 ### 4. Cache simulator: `python -m lays.cachesim grid | sweep | run`
 
@@ -159,49 +159,49 @@ python -m lays.cachesim sweep --config-grid $OUT/grid/khkw_0.json --trace $OUT/s
 - Output: a CSV with one row per config, including `total_cycles`, `l1_hits`, `l2_hits`,
   `dram_bytes` (`src/lays/cachesim/native/src/instrument/stats.cpp:187-189`).
 
-## End to end: `scripts/pipeline.py`
+## End to end: `src/lays/pipeline.py`
 
 For one benchmark it checks the inputs, takes the schedules from `examples/schedules/` and
 solves the missing ones into `<out>/schedules/` with one `solve-trace` call, builds the
 native tools, generates step cycles and streams, then runs nocsim and the cache sweep per
-(layer, sample) and joins them (`scripts/pipeline.py:316-401`). Steps run in parallel
-across commands under `--jobs` (`scripts/pipeline.py:99-102`).
+(layer, sample) and joins them (`src/lays/pipeline.py:316-401`). Steps run in parallel
+across commands under `--jobs` (`src/lays/pipeline.py:99-102`).
 
 | Flag | Default | Meaning |
 |---|---|---|
-| `--bench` | `loas` | benchmark under `examples/input_trace/` (`scripts/pipeline.py:453`) |
-| `--layers` | `V8 V9 R9 R16` | tags, `trace_dir/layer`, or `all` for every replayable layer of `vgg16_T4_n5` and `resnet19_T4_n5` (`scripts/pipeline.py:47`, `scripts/pipeline.py:117-135`) |
-| `--sample-start`, `--sample-count` | `0`, `5` | samples run per layer (`scripts/pipeline.py:457-458`) |
-| `--out` | `$NEURO_CACHE_DATA/demo/<bench>` | output directory (`scripts/pipeline.py:312-313`) |
-| `--grid` | the 48-config khkw grid | a JSON array of cache configs (`scripts/pipeline.py:301-309`) |
-| `--jobs` | `min(8, cpu count)` | parallel commands (`scripts/pipeline.py:57`) |
-| `--verify-baseline [DIR]` | `.baseline/after` | only compare `<out>/results.csv` with DIR (`scripts/pipeline.py:463-464`) |
-| `--check-bench BENCH` | | only check the input contract (`scripts/pipeline.py:465-471`) |
+| `--bench` | `loas` | benchmark under `examples/input_trace/` (`src/lays/pipeline.py:453`) |
+| `--layers` | `V8 V9 R9 R16` | tags, `trace_dir/layer`, or `all` for every replayable layer of `vgg16_T4_n5` and `resnet19_T4_n5` (`src/lays/pipeline.py:47`, `src/lays/pipeline.py:117-135`) |
+| `--sample-start`, `--sample-count` | `0`, `5` | samples run per layer (`src/lays/pipeline.py:457-458`) |
+| `--out` | `$NEURO_CACHE_DATA/demo/<bench>` | output directory (`src/lays/pipeline.py:312-313`) |
+| `--grid` | the 48-config khkw grid | a JSON array of cache configs (`src/lays/pipeline.py:301-309`) |
+| `--jobs` | `min(8, cpu count)` | parallel commands (`src/lays/pipeline.py:57`) |
+| `--verify-baseline [DIR]` | `.baseline/after` | only compare `<out>/results.csv` with DIR (`src/lays/pipeline.py:463-464`) |
+| `--check-bench BENCH` | | only check the input contract (`src/lays/pipeline.py:465-471`) |
 
 ```
 make demo
-python scripts/pipeline.py --layers R9 --sample-count 1 --out data/demo/R9
-python scripts/pipeline.py --layers all --sample-count 1 --out data/demo/all_s1
-python scripts/pipeline.py --verify-baseline --out data/demo/R9
+python -m lays.pipeline --layers R9 --sample-count 1 --out data/demo/R9
+python -m lays.pipeline --layers all --sample-count 1 --out data/demo/all_s1
+python -m lays.pipeline --verify-baseline --out data/demo/R9
 ```
 
-- `make demo` is `python scripts/pipeline.py` with the defaults above (`Makefile:10-11`).
+- `make demo` is `python -m lays.pipeline` with the defaults above (`Makefile:10-11`).
 - `--layers all` needs Gurobi for every layer without a tracked schedule.
 - `--verify-baseline` compares `wcache_total_cycles` with `DIR/wcache/khkw_sweep.csv` and
   `nocsim_total_cycles` with `DIR/nocsim/stage3_results.csv`, prints each mismatch, and
   exits 0 only when every row is in the reference and matches
-  (`scripts/pipeline.py:422-448`).
+  (`src/lays/pipeline.py:422-448`).
 
 Outputs under `<out>`: `results.csv`, `summary.md` (geomean speedup per config and every
-command run, `scripts/pipeline.py:404-419`), and the intermediate `schedules/` (only when
+command run, `src/lays/pipeline.py:404-419`), and the intermediate `schedules/` (only when
 it solved), `weight_traces/`, `streams/`, `layers/`, `nocsim/`, `grid/`
-(`scripts/pipeline.py:273`, `scripts/pipeline.py:342-371`).
+(`src/lays/pipeline.py:273`, `src/lays/pipeline.py:342-371`).
 
-`results.csv` has one row per (layer, sample, config) (`scripts/pipeline.py:385-398`):
+`results.csv` has one row per (layer, sample, config) (`src/lays/pipeline.py:385-398`):
 `trace_dir, layer, sample, config, layout, line_size_bytes, l2_size_bytes, l2_banks,
 prefetch_policy, prefetch_distance, nocsim_total_cycles, wcache_total_cycles,
 speedup_vs_nocsim`, where `speedup_vs_nocsim` is nocsim cycles / cache-simulator cycles
-(`scripts/pipeline.py:51-52`, `scripts/pipeline.py:60-79`).
+(`src/lays/pipeline.py:51-52`, `src/lays/pipeline.py:60-79`).
 
 ## Adding a benchmark
 
@@ -212,30 +212,30 @@ speedup_vs_nocsim`, where `speedup_vs_nocsim` is nocsim cycles / cache-simulator
    (`src/lays/tracer/__init__.py:19-21`) and which also sets the `--arch` choices
    (`src/lays/scheduler/__main__.py:102`, `src/lays/tracer/__main__.py:59`).
 2. `examples/arch/<bench>.yaml` and `examples/node_mapspace/<bench>.yaml`
-   (`scripts/pipeline.py:179-183`, `src/lays/scheduler/__main__.py:187-198`).
+   (`src/lays/pipeline.py:179-183`, `src/lays/scheduler/__main__.py:187-198`).
 3. The nocsim arch: an entry in `NOCSIM_ARCH`; only loas has one
-   (`scripts/pipeline.py:45`).
+   (`src/lays/pipeline.py:45`).
 4. Traces under `examples/input_trace/<bench>/<trace_dir>/` as in the input contract, then
-   `python scripts/pipeline.py --check-bench <bench>` until it reports 0 problems.
-5. Run it: `python scripts/pipeline.py --bench <bench> --layers <trace_dir>/<layer> --out <dir>`.
+   `python -m lays.pipeline --check-bench <bench>` until it reports 0 problems.
+5. Run it: `python -m lays.pipeline --bench <bench> --layers <trace_dir>/<layer> --out <dir>`.
    Tags (`V8`, `R9`) exist only for `vgg16_T4_n5` and `resnet19_T4_n5`
-   (`scripts/pipeline.py:49`). Missing schedules are solved into `<out>/schedules/`
-   (`scripts/pipeline.py:270-289`); copy them to `examples/schedules/<bench>/<trace_dir>/`
-   to track them (`scripts/pipeline.py:42-43`).
+   (`src/lays/pipeline.py:49`). Missing schedules are solved into `<out>/schedules/`
+   (`src/lays/pipeline.py:270-289`); copy them to `examples/schedules/<bench>/<trace_dir>/`
+   to track them (`src/lays/pipeline.py:42-43`).
 
 ## Writing a sweep script
 
 Another cache grid needs no new code: pass a JSON array of configs with `--grid`; configs
-with different `cin_block` run as separate sweeps (`scripts/pipeline.py:368-371`). For
+with different `cin_block` run as separate sweeps (`src/lays/pipeline.py:368-371`). For
 example, only the 64-byte lines of the khkw grid:
 
 ```
-python scripts/pipeline.py --layers R9 --sample-count 1 --grid data/demo/R9/grid/khkw_2.json --out data/demo/R9_64B
+python -m lays.pipeline --layers R9 --sample-count 1 --grid data/demo/R9/grid/khkw_2.json --out data/demo/R9_64B
 ```
 
-Anything else (other layers, archs, or axes) is a new file under `scripts/`. Run as
-`python scripts/<name>.py`, it can `import pipeline` and reuse `run_all`, `join_results`,
-`load_grid` and `resolve_layers` (`scripts/pipeline.py:68-135`, `scripts/pipeline.py:301-309`),
+Anything else (other layers, archs, or axes) is a new run file under `examples/runs/` (`--run FILE`)
+or a new script that does `from lays import pipeline` and reuses `run_all`, `join_results`,
+`load_grid` and `resolve_layers` (`src/lays/pipeline.py:68-135`, `src/lays/pipeline.py:301-309`),
 or call the four CLIs directly. A minimal one, sweeping the L2 size on one stream:
 
 ```python
@@ -252,7 +252,7 @@ run_all([[sys.executable, "-m", "lays.cachesim", "sweep", "--config-grid", str(o
 ```
 
 `run_all` runs each command from the repo root and exits on the first failure, so pass
-absolute paths (`scripts/pipeline.py:90-102`).
+absolute paths (`src/lays/pipeline.py:90-102`).
 
 ## Regenerating schedules
 

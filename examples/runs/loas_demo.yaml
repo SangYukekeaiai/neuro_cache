@@ -1,0 +1,14 @@
+# The run `make demo` makes: python -m lays.pipeline with no argument reads this file,
+# and --run FILE names another. A flag given on the command line wins over a value here.
+# Every key is required and no other key is allowed. The path values (arch, trace_root,
+# grid, out) may use $VARIABLES; a relative path is taken from the repo folder.
+bench: loas
+arch: examples/arch/loas_inst16_node32kb.yaml   # the nocsim hardware file of this bench
+trace_root: examples/input_trace                # <trace_root>/<bench>/<trace_dir>/{meta.json,<layer>.npy}
+# Tag prefix -> trace dir: V8 is layer 8 of vgg16_T4_n5. The order of workloads and of
+# layers is the run order.
+workloads: {V: vgg16_T4_n5, R: resnet19_T4_n5}
+layers: [V8, V9, R9, R16]
+samples: {start: 0, count: 5}
+grid: null   # null: the khkw grid built by lays.cachesim.grid
+out: null    # null: $NEURO_CACHE_DATA/demo/<bench>

@@ -14,15 +14,12 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
-SCRIPTS = ROOT / "scripts"
-if str(SCRIPTS) not in sys.path:
-    sys.path.insert(0, str(SCRIPTS))
 
 from lays.cachesim.grid import full_grid, load_sweep, write_grid  # noqa: E402
 from lays.util import data_root  # noqa: E402
 
-import pipeline  # noqa: E402
-from pipeline import join_results, resolve_layers, run_all  # noqa: E402
+from lays import pipeline  # noqa: E402
+from lays.pipeline import join_results, resolve_layers, run_all  # noqa: E402
 
 
 RESULT_FIELDS = (

@@ -44,7 +44,7 @@ hops, DRAM cost) for weight, psum and vmem. A separate C++ program,
 `eventsim`, replays the CSV as a discrete-event simulation with
 dependency, actor and link contention and reports a makespan
 (`total_cycles`). In this repo that makespan is the **baseline the cache
-simulator is compared against**: `join_results` in `scripts/pipeline.py`
+simulator is compared against**: `join_results` in `src/lays/pipeline.py`
 writes `speedup_vs_nocsim = nocsim total_cycles / wcache total_cycles`.
 Decoding schedules and enumerating tiles (1.3) live in `src/lays/formats/`, shared by
 `lays.scheduler`, `tracer` and nocsim (including its default compute model,
@@ -81,7 +81,7 @@ simulation, missing or failing eventsim (src/lays/nocsim/__main__.py:99, :113, :
 - `src/lays/nocsim/dense_model.py:18` imports `Schedule`, and
   `src/lays/nocsim/combine.py:75` imports `DenseStaticComputeModel` from it
   (both inside nocsim).
-- `scripts/pipeline.py` runs `python -m lays.nocsim ... --weight-trace ...
+- `src/lays/pipeline.py` runs `python -m lays.nocsim ... --weight-trace ...
   --simulate` once per (layer, sample), on the arch YAML its `NOCSIM_ARCH`
   table names for the benchmark (only `loas`:
   `examples/arch/loas_inst16_node32kb.yaml`), parses the `total_cycles` line
@@ -364,12 +364,12 @@ packages on the import path.
 
 - **Python.** `requires-python = ">=3.10"` (pyproject.toml:8); the tests need pytest.
 - **Packages imported.** nocsim: `numpy` (src/lays/nocsim/sim.py:38), PyYAML through `parser` (src/lays/parser/layer.py:30), and `formats` for `ComputeCycles` (src/lays/nocsim/sim.py:43) and for the step-cycles file (src/lays/nocsim/__main__.py:108). No gurobipy is needed for the JSON path (src/lays/formats/shared_constants.py:16 says so); producing schedules upstream needs Gurobi.
-- **Import path.** `pip install -e .` installs the `lays` package under `src/` (pyproject.toml:10-14), so `python -m lays.nocsim` runs from any cwd; `conftest.py:5` adds `scripts/` to `sys.path` for the tests.
+- **Import path.** `pip install -e .` installs the `lays` package under `src/` (pyproject.toml:10-14), so `python -m lays.nocsim` runs from any cwd.
 - **Source files read at run time.** `import lays.nocsim.core.transaction` reads src/lays/nocsim/eventsim/constants.h (src/lays/nocsim/core/transaction.py:24, :37), so a copy of the Python package without the eventsim directory fails at import.
-- **External binaries.** `src/lays/nocsim/eventsim/eventsim` (g++ with C++17, make) for `--simulate`. `scripts/pipeline.py` builds it with `make -C src/lays/nocsim/eventsim`; a direct `python -m lays.nocsim --simulate` fails with exit 2 until `make` is run (src/lays/nocsim/eventsim.py:53-57, src/lays/nocsim/__main__.py:158-162).
-- **Inputs.** Tracked: 4 schedules under `examples/schedules/loas/{resnet19_T4_n5,vgg16_T4_n5}/`, the arch YAMLs under `examples/arch/`, and 33 files under `examples/input_trace/loas/` (31 `.npy` spike traces and their two `meta.json`). Not tracked: the layer YAML (`scripts/pipeline.py` writes one per layer from `meta.json`) and the per-step cycles file (written by `python -m lays.tracer gen`).
+- **External binaries.** `src/lays/nocsim/eventsim/eventsim` (g++ with C++17, make) for `--simulate`. `src/lays/pipeline.py` builds it with `make -C src/lays/nocsim/eventsim`; a direct `python -m lays.nocsim --simulate` fails with exit 2 until `make` is run (src/lays/nocsim/eventsim.py:53-57, src/lays/nocsim/__main__.py:158-162).
+- **Inputs.** Tracked: 4 schedules under `examples/schedules/loas/{resnet19_T4_n5,vgg16_T4_n5}/`, the arch YAMLs under `examples/arch/`, and 33 files under `examples/input_trace/loas/` (31 `.npy` spike traces and their two `meta.json`). Not tracked: the layer YAML (`src/lays/pipeline.py` writes one per layer from `meta.json`) and the per-step cycles file (written by `python -m lays.tracer gen`).
 - **Data root.** `src/lays/util.py` `data_root()` ($NEURO_CACHE_DATA, default `<repo>/data`) is the base of the default `--out` (src/lays/nocsim/__main__.py:26, :59).
-- **Hardcoded paths.** None absolute inside nocsim. Default output under `data_root()` (src/lays/nocsim/__main__.py:28, :59). `scripts/pipeline.py` fixes one arch YAML per benchmark in `NOCSIM_ARCH`.
+- **Hardcoded paths.** None absolute inside nocsim. Default output under `data_root()` (src/lays/nocsim/__main__.py:28, :59). `src/lays/pipeline.py` fixes one arch YAML per benchmark in `NOCSIM_ARCH`.
 - **Determinism.** nocsim and eventsim are deterministic (sorted groups; tc_id tie-break). Sample selection upstream uses seeded `random.Random` (src/lays/tracer/weight_trace.py:219, :225).
 
 ---
@@ -380,5 +380,5 @@ packages on the import path.
 3. Is LIF time meant to be 0 under `--weight-trace` (traces store `lif_cycles=None`), given that the baseline runs all use that flag?
 4. Should `store_to_dram` (actor `gb_port`) block GB->PE sends in eventsim, as it does now?
 5. Is the GB/DRAM port placement, matched to an external CoSA `testbench.cpp`, still needed now that eventsim takes `dram_port` explicitly?
-8. Which Python environment produced the reference baselines that `scripts/pipeline.py --verify-baseline` compares against (no version is recorded in the code)?
-9. Is the `spad_nocsim` arm of the cache simulator meant to be filled from nocsim's `total_cycles`? `scripts/pipeline.py` passes `--arm cache` only.
+8. Which Python environment produced the reference baselines that `src/lays/pipeline.py --verify-baseline` compares against (no version is recorded in the code)?
+9. Is the `spad_nocsim` arm of the cache simulator meant to be filled from nocsim's `total_cycles`? `src/lays/pipeline.py` passes `--arm cache` only.

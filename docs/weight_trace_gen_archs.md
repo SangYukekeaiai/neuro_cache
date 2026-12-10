@@ -299,7 +299,7 @@ Generation works once these are handled:
 | No schedules in the repo | `examples/schedules/` has only `loas/` | Solve with Gurobi, or reuse `~/projects/neuro_cache/outputs/schedules/` |
 | Directory name mismatch | Those are under `vgg16_T4_all`, the traces under `vgg16_T4_n5` | Symlink, as below. The layer shapes matched in all checks run |
 | Default sample set fails | `--n-samples 100` draws indices up to 9999, and the in-repo traces have 5 samples: `IndexError: index 18 is out of bounds for axis 1 with size 5` | Pass `--sample-start 0 --sample-count 1` |
-| `scripts/pipeline.py` refuses them | Only LoAS has a nocsim arch (`scripts/pipeline.py:45`) | Call `python -m lays.tracer` directly |
+| `src/lays/pipeline.py` refuses them | Only LoAS has a nocsim arch (`src/lays/pipeline.py:45`) | Call `python -m lays.tracer` directly |
 
 From reading the code, not from running it: the borrowed schedules also carry
 `trace_dir: vgg16_T4_all`, so `StepCycles.check_against`
@@ -476,7 +476,7 @@ archs, single-node and multinode, have `HO=WO=1`, KH and KW of 3 with no offset,
 HO and WO offsets present.
 
 - **LoAS** is the supported path: `make build` builds it, `examples/schedules/loas/`
-  tracks four layers, and `scripts/pipeline.py` runs it. I did not re-run that
+  tracks four layers, and `src/lays/pipeline.py` runs it. I did not re-run that
   pipeline for this doc.
 - **PTB and SpinalFlow** use the same single-pixel bridge contract shown above, and
   the commands in section 7 work with `--arch ptb` or `--arch spinalflow` once built

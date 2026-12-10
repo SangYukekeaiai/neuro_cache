@@ -11,10 +11,13 @@ the khkw grid of examples/cache/, or --grid, a JSON array of wcache configs);
 write <out>/results.csv (one row per layer, sample and config) and
 <out>/summary.md (geomean speedup per config, and every command run).
 
-  python scripts/pipeline.py [--bench loas] [--layers all | V8 R9 ... | DIR/LAYER] [--jobs N]
-  python scripts/pipeline.py --verify-baseline [DIR]   check <out>/results.csv against DIR
-  python scripts/pipeline.py --check-bench BENCH       check examples/input_trace/BENCH (or a directory)
-                                                       against the contract in docs/REPRODUCE.md
+  python -m lays.pipeline [--run FILE] [--bench loas] [--layers all | V8 R9 ... | DIR/LAYER] [--jobs N]
+  python -m lays.pipeline --verify-baseline [DIR]   check <out>/results.csv against DIR
+  python -m lays.pipeline --check-bench BENCH       check examples/input_trace/BENCH (or a directory)
+                                                    against the contract in docs/REPRODUCE.md
+
+The settings of a run come from a run file (default examples/runs/loas_demo.yaml);
+a flag given on the command line wins over the value in the file.
 """
 import argparse
 import concurrent.futures as cf
@@ -23,6 +26,7 @@ import json
 import math
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -32,21 +36,53 @@ import yaml
 
 from lays.cachesim.grid import full_grid, write_grid
 from lays.formats.sched_to_tracer_noc_schedule import check_schedule_matches_trace
-from lays.util import data_root
+from lays.util import data_root, repo_root
 from lays.formats.shared_constants import ARCH_NAMES
 from lays.formats.input_to_sched_tracer_workload import exclusion_reason, layer_params, valid_layer_names
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-# One directory per benchmark: examples/input_trace/<bench>/<trace_dir>/{meta.json,<layer>.npy}.
-INPUT_TRACE = ROOT / "examples/input_trace"
+ROOT = repo_root()
+# The run file read at import; main(["--run", FILE]) reads another.
+DEFAULT_RUN = ROOT / "examples/runs/loas_demo.yaml"
+RUN_KEYS = ("bench", "arch", "trace_root", "workloads", "layers", "samples", "grid", "out")
+# The keys that hold a path: $VARIABLES are expanded, a relative path is taken from ROOT.
+RUN_PATHS = ("arch", "trace_root", "grid", "out")
+
+
+def load_run(path):
+    """The settings of the run file `path`: exactly the keys RUN_KEYS, the path
+    values expanded and made absolute (grid and out may be null)."""
+    path = pathlib.Path(path)
+    run = yaml.safe_load(path.read_text())
+    if not isinstance(run, dict):
+        sys.exit(f"run file {path}: not a mapping of settings")
+    bad = ([f"unknown key {k!r}" for k in run if k not in RUN_KEYS]
+           + [f"missing key {k!r}" for k in RUN_KEYS if k not in run])
+    if bad:
+        sys.exit(f"run file {path}: " + ", ".join(bad))
+    for k in RUN_PATHS:
+        if run[k] is None and k in ("grid", "out"):
+            continue
+        value = os.path.expandvars(str(run[k]))
+        if "$" in value:
+            unset = re.search(r"\$\{?(\w*)", value).group(1)
+            sys.exit(f"run file {path}: {k}: the variable {unset} is not set")
+        run[k] = ROOT / value
+    return run
+
+
+def run_settings(run):
+    """INPUT_TRACE, NOCSIM_ARCH, TAGS, WORKLOADS of a loaded run file."""
+    return (run["trace_root"], {run["bench"]: run["arch"]}, list(run["layers"]),
+            list(run["workloads"].items()))
+
+
+RUN = load_run(DEFAULT_RUN)
+# INPUT_TRACE: one directory per benchmark, <trace_root>/<bench>/<trace_dir>/{meta.json,<layer>.npy}.
+# NOCSIM_ARCH: the nocsim arch each benchmark is simulated on (the run file's bench and arch).
+# TAGS: the layers run by default. WORKLOADS: (tag prefix, trace dir) of the workloads that have layer tags.
+INPUT_TRACE, NOCSIM_ARCH, TAGS, WORKLOADS = run_settings(RUN)
 # Tracked schedules: examples/schedules/<bench>/<trace_dir>/<layer>.json.
 SCHEDULES = ROOT / "examples/schedules"
-# The nocsim arch each benchmark is simulated on; only loas has one in the repo.
-NOCSIM_ARCH = {"loas": ROOT / "examples/arch/loas_inst16_node32kb.yaml"}
-# The layers run by default: the four with tracked schedules.
-TAGS = ["V8", "V9", "R9", "R16"]
-# (tag prefix, trace dir) of the workloads that have layer tags.
-WORKLOADS = [("V", "vgg16_T4_n5"), ("R", "resnet19_T4_n5")]
 # Config columns of the wcache output copied into results.csv.
 KEY_FIELDS = ("layout", "line_size_bytes", "l2_size_bytes", "l2_banks",
               "prefetch_policy", "prefetch_distance")
@@ -449,23 +485,34 @@ def verify(results_path, base):
     return 1 if bad or missing or not rows else 0
 
 
-def main():
+def main(argv=None):
+    global RUN, INPUT_TRACE, NOCSIM_ARCH, TAGS, WORKLOADS
+    pre = argparse.ArgumentParser(add_help=False)
+    pre.add_argument("--run")
+    run_file = pre.parse_known_args(argv)[0].run
+    if run_file:
+        RUN = load_run(run_file)
+        INPUT_TRACE, NOCSIM_ARCH, TAGS, WORKLOADS = run_settings(RUN)
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("--bench", default="loas")
+    p.add_argument("--run", metavar="FILE",
+                   help="run file (default examples/runs/loas_demo.yaml); a flag given here wins over it")
+    p.add_argument("--bench", default=RUN["bench"])
     p.add_argument("--layers", nargs="+", default=list(TAGS),
                    help="trace_dir/layer, a tag such as V8, or all for every tag "
-                        "(default: the 4 tracked, %(default)s)")
-    p.add_argument("--sample-start", type=int, default=0)
-    p.add_argument("--sample-count", type=int, default=5)
-    p.add_argument("--out", help="default $NEURO_CACHE_DATA/demo/<bench>")
-    p.add_argument("--grid", help="JSON array of wcache configs (default: the 0823 khkw grid)")
+                        "(default: the run file's layers, %(default)s)")
+    p.add_argument("--sample-start", type=int, default=RUN["samples"]["start"])
+    p.add_argument("--sample-count", type=int, default=RUN["samples"]["count"])
+    p.add_argument("--out", default=RUN["out"],
+                   help="default: the run file's out; when null, $NEURO_CACHE_DATA/demo/<bench>")
+    p.add_argument("--grid", default=RUN["grid"],
+                   help="JSON array of wcache configs (default: the run file's grid; when null, the 0823 khkw grid)")
     p.add_argument("--jobs", type=int, default=DEFAULT_JOBS,
                    help="parallel commands (default %(default)s; each can use several GB)")
     p.add_argument("--verify-baseline", nargs="?", const=str(ROOT / ".baseline/after"),
                    metavar="DIR", help="only compare <out>/results.csv with DIR's reference CSVs")
     p.add_argument("--check-bench", metavar="BENCH",
                    help="only check examples/input_trace/BENCH (or the directory BENCH) against the input contract")
-    a = p.parse_args()
+    a = p.parse_args(argv)
     if a.check_bench:
         problems, notes = check_bench(a.check_bench)
         print("\n".join(notes + [f"{a.check_bench}: {len(problems)} problems"] + problems))

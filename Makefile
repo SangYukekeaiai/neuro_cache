@@ -8,7 +8,7 @@ build:
 	$(MAKE) -C $(ROOT)src/lays/tracer/include/archmodels/loas
 
 demo:
-	$(PYTHON) $(ROOT)scripts/pipeline.py
+	$(PYTHON) -m lays.pipeline
 
 test:
 	$(PYTHON) -m pytest $(ROOT)tests -q

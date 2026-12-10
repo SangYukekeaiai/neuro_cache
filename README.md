@@ -10,8 +10,8 @@ model and writes per-step cycle counts and the weight-address stream
 (`src/lays/tracer/__main__.py:1-6`). The **NoC simulator** turns the schedule and
 the cycle counts into NoC/DRAM transactions and a cycle total (`src/lays/nocsim/__main__.py:145-168`).
 The **cache simulator** runs the weight-address stream through a cache hierarchy over a
-grid of configurations (`src/lays/cachesim/__main__.py:15-25`). `scripts/pipeline.py` runs the
-four and joins their cycle totals (`scripts/pipeline.py:68-79`).
+grid of configurations (`src/lays/cachesim/__main__.py:15-25`). `src/lays/pipeline.py` runs the
+four and joins their cycle totals (`src/lays/pipeline.py:104-115`).
 
 ```
 src/lays/scheduler/          SNN scheduler            python -m lays.scheduler {solve,enumerate,solve-trace}
@@ -19,8 +19,9 @@ src/lays/tracer/   weight-trace generator   python -m lays.tracer gen
 src/lays/nocsim/             NoC simulator            python -m lays.nocsim
 src/lays/cachesim/           cache simulator          python -m lays.cachesim {grid,sweep,run}
 src/lays/parser/, src/lays/util.py                   YAML parsers, path helpers
-scripts/                     pipeline.py (end to end)
+src/lays/pipeline.py         end-to-end run           python -m lays.pipeline [--run FILE]
 examples/                    arch/ node_mapspace/ cache/ schedules/ workloads/
+examples/runs/               run files of python -m lays.pipeline (loas_demo.yaml)
 examples/cachesim/           WCTS fixtures + to_stream.py
 examples/input_trace/loas/   5-sample spike captures: meta.json + one .npy per layer
 zoo/demo_l2pf/               L2-prefetch demo campaign: config, driver, committed results
@@ -38,15 +39,15 @@ make build
 
 `make build` compiles the cache simulator, the NoC event simulator and the loas
 replay binary (`Makefile:5-8`). Gurobi is needed only to solve schedules: `solve-trace`,
-or the pipeline for a layer `examples/schedules/` lacks (`scripts/pipeline.py:322-325`).
+or the pipeline for a layer `examples/schedules/` lacks (`src/lays/pipeline.py:358-361`).
 Point `GRB_LICENSE_FILE` at your license file.
 
 ## Quick start
 
-`make demo` runs `scripts/pipeline.py` with its defaults (`Makefile:10-11`): loas layers
-V8, V9, R9, R16 (`scripts/pipeline.py:47`, `scripts/pipeline.py:453`), samples 0..4 (`scripts/pipeline.py:457-458`),
+`make demo` runs `python -m lays.pipeline`, which reads `examples/runs/loas_demo.yaml` (`Makefile:10-11`): loas layers
+V8, V9, R9, R16 (`examples/runs/loas_demo.yaml:11`, `src/lays/pipeline.py:500`), samples 0..4 (`examples/runs/loas_demo.yaml:12`, `src/lays/pipeline.py:503-504`),
 the 48-config cache grid (`examples/cache/khkw_sweep.json:2-4`), written to
-`data/demo/loas/` (`scripts/pipeline.py:312-313`, `src/lays/util.py:23-24`). `make test` runs the tests.
+`data/demo/loas/` (`src/lays/pipeline.py:349-350`, `src/lays/util.py:23-24`). `make test` runs the tests.
 
 ## Reproducing results
 

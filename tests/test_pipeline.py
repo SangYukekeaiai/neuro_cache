@@ -1,4 +1,4 @@
-"""The pure pieces of scripts/pipeline.py: the nocsim/wcache join, the speedup,
+"""The pure pieces of src/lays/pipeline.py: the nocsim/wcache join, the speedup,
 the per-config geomean summary, the input checks that refuse a run, the
 `--layers all` expansion, and the commands a run records."""
 import json
@@ -9,8 +9,7 @@ import sys
 import numpy as np
 import pytest
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scripts"))
-import pipeline  # noqa: E402
+from lays import pipeline
 
 
 def wc(layer, sample, config, cycles):
@@ -325,3 +324,28 @@ def test_layers_all_expands_to_every_valid_layer():
         want |= {(d, l) for l in valid_layer_names(meta)}
     assert len(got) == len(pipeline.tags("loas")) == len(want) > 20
     assert set(got) == want
+
+
+def run_file(tmp_path, **paths):
+    settings = {"bench": "loas", "arch": "examples/arch/loas_inst16_node32kb.yaml",
+                "trace_root": "examples/input_trace", "workloads": {"V": "vgg16_T4_n5"},
+                "layers": ["V8"], "samples": {"start": 0, "count": 1}, "grid": None, "out": None}
+    settings.update(paths)
+    path = tmp_path / "run.yaml"
+    path.write_text(json.dumps(settings))
+    return path
+
+
+def test_run_file_paths_expand_variables_and_keep_absolute_paths(tmp_path, monkeypatch):
+    monkeypatch.setenv("LAYS_TEST_RUNFILE_TRACES", str(tmp_path / "traces"))
+    run = pipeline.load_run(run_file(tmp_path, trace_root="$LAYS_TEST_RUNFILE_TRACES/x", out=str(tmp_path / "o")))
+    assert run["trace_root"] == tmp_path / "traces/x"
+    assert run["out"] == tmp_path / "o"
+    assert run["arch"] == pipeline.ROOT / "examples/arch/loas_inst16_node32kb.yaml"
+
+
+def test_run_file_with_an_unset_variable_stops_naming_file_key_and_variable(tmp_path, monkeypatch):
+    monkeypatch.delenv("LAYS_TEST_RUNFILE_UNSET", raising=False)
+    path = run_file(tmp_path, trace_root="${LAYS_TEST_RUNFILE_UNSET}/x")
+    with pytest.raises(SystemExit, match=f"run file {path}: trace_root: the variable LAYS_TEST_RUNFILE_UNSET is not set"):
+        pipeline.load_run(path)

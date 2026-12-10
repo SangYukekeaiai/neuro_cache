@@ -279,7 +279,7 @@ pieces that fix the wire format: `WCTS_VERSION = 2` (`src/lays/formats/tracer_to
 refuses a run that is empty along `burst_dim` at `:141`), `write_stream_trailer` (`:152`),
 `_wcts_tile_frames` (`:157`, measures `burst_span` as the largest `cout_end - cout_start` at `:183`)
 and `stream_weight_trace` (`:194`, refuses any `burst_dim != 3` at `:212`, and chooses the format
-version from `trace.arch` at `:219`). `scripts/pipeline.py`
+version from `trace.arch` at `:219`). `src/lays/pipeline.py`
 writes each layer-sample's stream to a `.wcts` file with `python -m lays.tracer gen ... --stream`
 and runs `python -m lays.cachesim sweep` on it once per grid file. `--access-log` output is read back
 only by `--oracle` / `--l2-oracle` (`read_oracle_lines`, `apps/oracle_io.h:46-88`).
@@ -1328,7 +1328,7 @@ What the code needs:
 - **Inputs**: real runs need WCTS **v2 or v3** streams, written by `python -m lays.tracer gen --stream`
   (`stream_weight_trace`, `src/lays/formats/tracer_to_cache_weight_stream.py:194`; v3 only for the `gustavsnn` arch, `:219`)
   from a schedule and the input traces under
-  `examples/input_trace/`; `scripts/pipeline.py` writes them under its output directory. Only the five small
+  `examples/input_trace/`; `src/lays/pipeline.py` writes them under its output directory. Only the five small
   example slices are committed (`examples/cachesim/`). A version-1 stream is refused (top note).
   For COUT streams a v2 stream gives the same rows as the v1 reader did (`tests/cout_golden.sh` checks
   this on one fixture).
@@ -1343,7 +1343,7 @@ What the code needs:
 - **Binary formats**: the AccessLog is written in host byte order with no endianness marker
   (`include/cachesim/instrument/access_log.h:129-130`), unlike WCTS, which is explicitly little-endian. The WCTS magic did not
   change across v1, v2 and v3 (`trace/stream_format.h:41`); only the version field tells them apart.
-- **Paths**: `src/lays/cachesim/__main__.py` and `scripts/pipeline.py` locate the binaries and configs from the
+- **Paths**: `src/lays/cachesim/__main__.py` and `src/lays/pipeline.py` locate the binaries and configs from the
   repo root (`ROOT`, `src/lays/cachesim/grid.py:7`), not through absolute paths.
 
 ---

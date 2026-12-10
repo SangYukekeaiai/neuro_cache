@@ -17,7 +17,7 @@ def data_root() -> pathlib.Path:
 
     Default when unset or empty: <repo>/data.
 
-    Layout under it (the default outputs): demo/<bench>/ (scripts/pipeline.py),
+    Layout under it (the default outputs): demo/<bench>/ (lays.pipeline),
     scheduler/{schedule,enumeration}.json, tracer/weight_traces/, nocsim/tc.csv.
     """
     return pathlib.Path(os.environ.get("NEURO_CACHE_DATA")

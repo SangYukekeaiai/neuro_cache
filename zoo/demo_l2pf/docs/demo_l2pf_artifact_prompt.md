@@ -83,7 +83,7 @@ make build
 Optional sanity check before the run:
 
 ```
-python scripts/pipeline.py --check-bench loas
+python -m lays.pipeline --check-bench loas
 ```
 
 It exits 0 when the input contract holds (`docs/REPRODUCE.md:56-59`).
@@ -96,7 +96,7 @@ python zoo/demo_l2pf/compare_l2pf.py
 
 Defaults are already the intended configuration, so pass no flags:
 benchmark `loas`; layers `V8 V9 R9 R16` (the four with tracked schedules,
-`scripts/pipeline.py:47`); samples 5 starting at 0; grid
+`examples/runs/loas_demo.yaml:11`); samples 5 starting at 0; grid
 `zoo/demo_l2pf/l2pf_demo.json` (`zoo/demo_l2pf/compare_l2pf.py:279-287`).
 
 The grid is 2 x 2 x 1 = 4 configs — L1 prefetch `none/0` vs `next_access/1`,
@@ -247,7 +247,7 @@ expect, not as values to reproduce.
   deltas with their sign, per group, and do not summarize the policy as a
   speedup.
 - **One benchmark only.** loas is the only benchmark with a nocsim arch, input
-  traces, and tracked schedules in this tree (`scripts/pipeline.py:44-45`); ptb
+  traces, and tracked schedules in this tree (`examples/runs/loas_demo.yaml:5-6`); ptb
   and spinalflow are out of scope and cannot run here.
 - **Four layers only**, the four with tracked schedules. Running others would
   require Gurobi to solve a schedule first.

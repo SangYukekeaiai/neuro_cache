@@ -35,6 +35,10 @@ examples/input_trace/
 !examples/workloads/**
 !examples/schedules/**
 
+# examples/runs/ holds the run files of python -m lays.pipeline: source, not output.
+!examples/runs/
+!examples/runs/*.yaml
+
 # examples/cachesim/ holds committed example traces: source-controlled
 # fixtures, not captured data, so the *.json rule above does not apply to them
 # either. Scoped to the fixture extension rather than to `**`, which would also
