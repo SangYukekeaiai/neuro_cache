@@ -83,7 +83,7 @@ def run(case,trace_root,out,manifest_root=None):
     capture=np.load(trace_root/manifest['capture_relative_dir']/(layer+'.npy'),mmap_mode='r')
     selected=np.ascontiguousarray(capture[:,sample:sample+1])
     assert hashlib.sha256(selected.tobytes()).hexdigest()==receipt['inputs']['capture_sample_sha256']
-    module=importlib.import_module(f'lays.tracer.{arch}.native_bridge')
+    module=importlib.import_module(f'lays.tracer.include.archmodels.{arch}.native_bridge')
     assert digest(module._BINARY)==receipt['inputs']['generator_sha256']
     artifact,_,tiles=load_schedule(schedule)
     options={'wave_width':node_level_spatial_product(artifact.result['strategy'])} if arch=='gustavsnn' else {}

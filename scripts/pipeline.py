@@ -178,7 +178,7 @@ def check_bench(spec):
     problems, notes = [], []
     for what, path in (("arch config", ROOT / "examples/arch" / f"{bench}.yaml"),
                        ("dataflow config", ROOT / "examples/node_mapspace" / f"{bench}.yaml"),
-                       ("native model", ROOT / "src/lays/tracer" / bench / "Makefile")):
+                       ("native model", ROOT / "src/lays/tracer/include/archmodels" / bench / "Makefile")):
         if not path.is_file():
             problems.append(f"no {what} for bench {bench!r}: missing {path.relative_to(ROOT)}")
     if bench not in ARCH_NATIVE_BRIDGES:
@@ -333,8 +333,8 @@ def demo(a):
 
     builds = [["make", "-C", str(ROOT / "src/lays/cachesim/native"), "MODE=release", "apps"],
               ["make", "-C", str(ROOT / "src/lays/nocsim/eventsim")]]
-    if (ROOT / "src/lays/tracer" / a.bench / "Makefile").is_file():
-        builds.append(["make", "-C", str(ROOT / "src/lays/tracer" / a.bench)])
+    if (ROOT / "src/lays/tracer/include/archmodels" / a.bench / "Makefile").is_file():
+        builds.append(["make", "-C", str(ROOT / "src/lays/tracer/include/archmodels" / a.bench)])
     run_all(builds, cmds, 1)
 
     gen = [sys.executable, "-m", "lays.tracer", "gen", "--arch", a.bench,

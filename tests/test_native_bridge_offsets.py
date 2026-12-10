@@ -10,9 +10,9 @@ from lays.tracer import NodeTileSpec
 
 
 BRIDGES = (
-    "lays.tracer.loas.native_bridge",
-    "lays.tracer.ptb.native_bridge",
-    "lays.tracer.spinalflow.native_bridge",
+    "lays.tracer.include.archmodels.loas.native_bridge",
+    "lays.tracer.include.archmodels.ptb.native_bridge",
+    "lays.tracer.include.archmodels.spinalflow.native_bridge",
 )
 
 

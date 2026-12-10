@@ -394,7 +394,7 @@ outside the requested set.
   layout changed in a way that still parsed - a reordered field of the same
   count - it would have been silent instead.
 - **Fix sketch:** rebuild before the campaign runs
-  (`make -C src/lays/tracer/gustavsnn`), and make the generation
+  (`make -C src/lays/tracer/include/archmodels/gustavsnn`), and make the generation
   entry point refuse to run a binary older than its sources rather than relying
   on whoever launches it. The docs already note that `make build` covers only
   LoAS, so the other four are built by hand and can drift this way; gustavsnn

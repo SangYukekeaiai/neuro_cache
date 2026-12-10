@@ -148,7 +148,7 @@ def input_files(cfg, case):
              'capture': directory/(case['layer']+'.npy'),
              'density_capture': directory/(density_layer+'.npy'),
              'arch_yaml': cfg['arch_yaml'][case['arch']],
-             'generator': cfg['repo']/f"src/lays/tracer/{case['arch']}/{native}"}
+             'generator': cfg['repo']/f"src/lays/tracer/include/archmodels/{case['arch']}/{native}"}
     files.update({key: cfg[key] for key in ('cachesim', 'eventsim', 'cache_a', 'cache_b')})
     return files, density_layer
 

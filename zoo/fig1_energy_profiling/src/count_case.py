@@ -68,7 +68,7 @@ def run(manifest_path, layer, sample, trace_root, output_root):
     layers = list(meta['layers']); density_layer = layers[min(layers.index(layer)+1, len(layers)-1)]
     following = np.load(directory/(density_layer+'.npy'), mmap_mode='r')
     density_sample = np.ascontiguousarray(following[:, sample])
-    module = importlib.import_module(f'lays.tracer.{arch}.native_bridge')
+    module = importlib.import_module(f'lays.tracer.include.archmodels.{arch}.native_bridge')
     eventsim = REPO/'src/lays/nocsim/eventsim/eventsim'
     inputs = {'manifest_sha256': digest(manifest_path), 'schedule_sha256': digest(schedule_path),
               'arch_sha256': digest(arch_path), 'capture_sample_sha256': hashlib.sha256(selected.tobytes()).hexdigest(),

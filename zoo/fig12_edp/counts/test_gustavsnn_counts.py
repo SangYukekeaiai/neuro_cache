@@ -13,7 +13,7 @@ import numpy as np
 def test_fetch_width_and_native_ho_refetch(tmp_path, cout, ratio):
     sys.path.insert(0, str(spinal.SRC))
     from lays.tracer import NodeTileSpec
-    from lays.tracer.gustavsnn import native_bridge as native
+    from lays.tracer.include.archmodels.gustavsnn import native_bridge as native
     # Every spike appears in overlapping windows of both HO lanes.
     trace = np.ones((2, 1, 1, 2, 2), dtype=np.uint8)
     counts = gustav.count_sample(trace, 0, cout=cout, kernel=3, d_out=0.25)

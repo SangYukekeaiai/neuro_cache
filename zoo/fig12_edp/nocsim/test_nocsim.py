@@ -17,7 +17,7 @@ from lays.nocsim.schedule.tiles import iter_node_tiles
 from lays.nocsim.step_cycles import save_step_cycles
 from lays.parser.layer import SNNProb
 from lays.scheduler.artifact import ScheduleArtifact
-from lays.tracer.spinalflow import native_bridge
+from lays.tracer.include.archmodels.spinalflow import native_bridge
 
 from zoo.fig12_edp.nocsim import parse_tc_csv, run_case
 from zoo.fig12_edp.nocsim import driver

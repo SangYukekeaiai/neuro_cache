@@ -46,7 +46,7 @@ def main():
         run(['make', '-C', 'src/lays/nocsim/eventsim', 'BIN='+str(build/'eventsim'), '-B', '-j2'])
         binaries = [build/'cachesim/cachesim_run', build/'eventsim']
         for arch in ('spinalflow', 'ptb', 'loas', 'gustavsnn', 'prosperity'):
-            directory = REPO/'src/lays/tracer'/arch
+            directory = REPO/'src/lays/tracer/include/archmodels'/arch
             run(['make', '-C', str(directory), '-B', '-j2'])
             binaries.append(directory/('gustavgen' if arch == 'gustavsnn' else arch+'gen'))
         expected = {'x86_64': 62, 'aarch64': 183}[platform.machine()]

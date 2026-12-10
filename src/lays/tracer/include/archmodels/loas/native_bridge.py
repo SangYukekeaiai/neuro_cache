@@ -1,6 +1,6 @@
 """Python bridge to the compiled loasgen C++ binary, a port of
 reconstruct_tile_sequence_batch + event_to_address + event_to_ticks.
-See src/lays/tracer/gustavsnn/native_bridge.py for the pattern this
+See src/lays/tracer/include/archmodels/gustavsnn/native_bridge.py for the pattern this
 mirrors (same wire-format shape, same slice-to-requested-samples fix for
 the OOM found there 2026-07-26).
 """
@@ -17,7 +17,7 @@ import numpy as np
 
 from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, DIM_WO
 
-from .. import NodeTileSpec
+from lays.tracer import NodeTileSpec
 
 _HERE = pathlib.Path(__file__).resolve().parent
 _BINARY = _HERE / "loasgen"
@@ -44,7 +44,7 @@ def _pack_task(trace_shape: Sequence[int], tiles: Sequence[NodeTileSpec], sample
 
 def _unpack_output(data: bytes, num_tiles: int, sample_indices: Sequence[int]):
     """Parses the tick-grouped wire format loasgen's main.cpp now writes
-    (src/lays/tracer/tick_output.h): per (tile, sample), tick_value +
+    (src/lays/tracer/include/tick_output.h): per (tile, sample), tick_value +
     num_addresses_at_tick pairs, addresses without a per-address tick field
     (the tick value is the group key). Yields ticks already in the
     [{"tick": j, "weight_addresses": [...]}] shape lays.tracer.weight_trace.assemble_layer_traces

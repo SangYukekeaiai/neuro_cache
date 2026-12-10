@@ -1,5 +1,5 @@
 #pragma once
-// tick_output.h -- shared helper for tracer/*/main.cpp: buckets a
+// tick_output.h -- shared helper for tracer/include/archmodels/*/main.cpp: buckets a
 // SampleResult's addresses by their own `.tick` field and writes the
 // tick-grouped wire format shared by every arch's weight-trace output, so
 // this logic lives in exactly one place instead of being duplicated across

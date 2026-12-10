@@ -295,7 +295,7 @@ Generation works once these are handled:
 
 | Obstacle | Where | What to do |
 |---|---|---|
-| Binaries not built | `make build` only builds LoAS (`Makefile:8`) | `make -C src/lays/tracer/prosperity` and the same for `gustavsnn` |
+| Binaries not built | `make build` only builds LoAS (`Makefile:8`) | `make -C src/lays/tracer/include/archmodels/prosperity` and the same for `gustavsnn` |
 | No schedules in the repo | `examples/schedules/` has only `loas/` | Solve with Gurobi, or reuse `~/projects/neuro_cache/outputs/schedules/` |
 | Directory name mismatch | Those are under `vgg16_T4_all`, the traces under `vgg16_T4_n5` | Symlink, as below. The layer shapes matched in all checks run |
 | Default sample set fails | `--n-samples 100` draws indices up to 9999, and the in-repo traces have 5 samples: `IndexError: index 18 is out of bounds for axis 1 with size 5` | Pass `--sample-start 0 --sample-count 1` |
@@ -316,8 +316,8 @@ not confirm that a borrowed schedule was solved with this repo's current mapspac
 ## 7. Reproducing this
 
 ```bash
-make -C src/lays/tracer/prosperity
-make -C src/lays/tracer/gustavsnn     # binaries are git-ignored
+make -C src/lays/tracer/include/archmodels/prosperity
+make -C src/lays/tracer/include/archmodels/gustavsnn     # binaries are git-ignored
 
 SC=$(mktemp -d)                                 # schedule cache with the expected names
 for a in prosperity gustavsnn; do
@@ -480,5 +480,5 @@ HO and WO offsets present.
   pipeline for this doc.
 - **PTB and SpinalFlow** use the same single-pixel bridge contract shown above, and
   the commands in section 7 work with `--arch ptb` or `--arch spinalflow` once built
-  with `make -C src/lays/tracer/<arch>`. Their `--stream` output was checked
+  with `make -C src/lays/tracer/include/archmodels/<arch>`. Their `--stream` output was checked
   only as far as the writer, single-node, not through `cachesim`.

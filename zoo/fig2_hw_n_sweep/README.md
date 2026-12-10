@@ -132,7 +132,7 @@ interpreter is `/lustre/fs1/home/ya867177/.venvs/neuro_cache_wcache/bin/python`.
 
 ```bash
 PY=/lustre/fs1/home/ya867177/.venvs/neuro_cache_wcache/bin/python
-make -C src/lays/tracer/spinalflow
+make -C src/lays/tracer/include/archmodels/spinalflow
 make -C src/lays/nocsim/eventsim
 PYTHONPATH=src $PY zoo/fig2_hw_n_sweep/check_replay.py
 PYTHONPATH=src $PY zoo/fig2_hw_n_sweep/gen_inputs.py

@@ -57,7 +57,7 @@ def test_real_ptb_wcts(tmp_path, layer):
     sys.path.insert(0, str(spinal.SRC))
     from lays.tracer import NodeTileSpec
     from lays.cachesim.stream import write_stream_header, write_tile_frame, write_stream_trailer
-    native = importlib.import_module("lays.tracer.ptb.native_bridge")
+    native = importlib.import_module("lays.tracer.include.archmodels.ptb.native_bridge")
     capture = spinal.ROOT / "examples/input_trace/loas/vgg16_T4_n5"
     meta = json.loads((capture / "meta.json").read_text())
     trace = np.ascontiguousarray(np.load(capture / f"{layer}.npy", mmap_mode="r")[:, :1])

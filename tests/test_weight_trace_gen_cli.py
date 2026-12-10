@@ -173,7 +173,7 @@ def test_stream_is_byte_identical_to_snapshot(tmp_path):
     """`gen --stream` on R9 sample 0 writes the same bytes as the tracked
     stream: the hash equals `sha256sum
     data/demo/loas/streams/resnet19_T4_n5/layer_09_layer2_0_conv2_s00000.wcts`."""
-    if not (REPO / "src/lays/tracer/loas/loasgen").exists():
+    if not (REPO / "src/lays/tracer/include/archmodels/loas/loasgen").exists():
         pytest.skip("loasgen not built")
     out = tmp_path / "stream.wcts"
     with open(out, "wb") as fh:
@@ -188,7 +188,7 @@ def test_stream_is_byte_identical_to_snapshot(tmp_path):
 
 
 def test_prosperity_sorts_and_reuses_rows_across_t():
-    bridge = pathlib.Path(gwt.__file__).parent / "prosperity" / "prosperitygen"
+    bridge = pathlib.Path(gwt.__file__).parent / "include" / "archmodels" / "prosperity" / "prosperitygen"
     if not bridge.exists():
         pytest.skip("prosperitygen not built")
     np = pytest.importorskip("numpy")
@@ -211,7 +211,7 @@ def test_prosperity_sorts_and_reuses_rows_across_t():
 
 
 def test_prosperity_replays_all_resident_cin_channels():
-    bridge = pathlib.Path(gwt.__file__).parent / "prosperity" / "prosperitygen"
+    bridge = pathlib.Path(gwt.__file__).parent / "include" / "archmodels" / "prosperity" / "prosperitygen"
     if not bridge.exists():
         pytest.skip("prosperitygen not built")
     np = pytest.importorskip("numpy")
@@ -238,7 +238,7 @@ def test_prosperity_replays_all_resident_cin_channels():
 
 
 def test_prosperity_section3_hand_example_keeps_popcount_order():
-    bridge = pathlib.Path(gwt.__file__).parent / "prosperity" / "prosperitygen"
+    bridge = pathlib.Path(gwt.__file__).parent / "include" / "archmodels" / "prosperity" / "prosperitygen"
     if not bridge.exists():
         pytest.skip("prosperitygen not built")
     np = pytest.importorskip("numpy")
@@ -270,7 +270,7 @@ def test_prosperity_section3_hand_example_keeps_popcount_order():
 
 def test_gustavsnn_section4_example1_streams_same_tick_bursts_in_one_core():
     """The 17-fetch/10-cycle docs example exercises the native v3 path."""
-    binary = pathlib.Path(gwt.__file__).parent / "gustavsnn" / "gustavgen"
+    binary = pathlib.Path(gwt.__file__).parent / "include" / "archmodels" / "gustavsnn" / "gustavgen"
     if not binary.exists():
         pytest.skip("gustavgen not built")
     np = pytest.importorskip("numpy")
@@ -322,7 +322,7 @@ def test_gustavsnn_section4_example1_streams_same_tick_bursts_in_one_core():
 
 def test_gustavsnn_section4_example2_streams_wave2_in_one_core():
     """The nine-row example pins the duplicate and the second-wave offset."""
-    binary = pathlib.Path(gwt.__file__).parent / "gustavsnn" / "gustavgen"
+    binary = pathlib.Path(gwt.__file__).parent / "include" / "archmodels" / "gustavsnn" / "gustavgen"
     if not binary.exists():
         pytest.skip("gustavgen not built")
     np = pytest.importorskip("numpy")
@@ -364,7 +364,7 @@ def test_gustavsnn_section4_example2_streams_wave2_in_one_core():
 
 def test_gustavsnn_campaign_width_four_regroups_waves_from_schedule_shape():
     """A campaign-shaped 4-PE schedule changes the wave-2 start tick."""
-    binary = pathlib.Path(gwt.__file__).parent / "gustavsnn" / "gustavgen"
+    binary = pathlib.Path(gwt.__file__).parent / "include" / "archmodels" / "gustavsnn" / "gustavgen"
     if not binary.exists():
         pytest.skip("gustavgen not built")
     np = pytest.importorskip("numpy")
@@ -457,7 +457,7 @@ def test_reconstruct_samples_rejects_wave_width_for_other_architectures():
     ("prosperity", "prosperitygen", 1, 1),
 ])
 def test_native_1x1_uses_zero_padding_and_the_selected_token(arch, exe, bursts, cycles):
-    binary = pathlib.Path(gwt.__file__).parent / arch / exe
+    binary = pathlib.Path(gwt.__file__).parent / "include" / "archmodels" / arch / exe
     if not binary.exists():
         pytest.skip(f"{exe} not built")
     np = pytest.importorskip("numpy")

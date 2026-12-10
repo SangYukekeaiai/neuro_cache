@@ -14,7 +14,7 @@ covers, using the same dimension indices as lays.parser.layer
 The default model (lays.tracer.dense.DenseStaticComputeModel) ignores the
 real trace and both NodeTileSpec fields entirely, returning the same
 static value for every tile -- see its docstring. A real model (e.g.
-lays.tracer.spinalflow) uses them to slice the trace and reconstruct that
+lays.tracer.include.archmodels.spinalflow) uses them to slice the trace and reconstruct that
 tile's actual spike sequence.
 """
 
@@ -28,11 +28,11 @@ from typing import Any, Dict, List, Optional, Protocol, Sequence
 # through that bridge is the only reconstruction path. Module
 # path strings, not imports, so this module stays free of arch imports.
 ARCH_NATIVE_BRIDGES = {
-    "loas": "lays.tracer.loas.native_bridge",
-    "spinalflow": "lays.tracer.spinalflow.native_bridge",
-    "ptb": "lays.tracer.ptb.native_bridge",
-    "gustavsnn": "lays.tracer.gustavsnn.native_bridge",
-    "prosperity": "lays.tracer.prosperity.native_bridge",
+    "loas": "lays.tracer.include.archmodels.loas.native_bridge",
+    "spinalflow": "lays.tracer.include.archmodels.spinalflow.native_bridge",
+    "ptb": "lays.tracer.include.archmodels.ptb.native_bridge",
+    "gustavsnn": "lays.tracer.include.archmodels.gustavsnn.native_bridge",
+    "prosperity": "lays.tracer.include.archmodels.prosperity.native_bridge",
 }
 
 
@@ -59,7 +59,7 @@ class ComputeCycles:
     and LIF cycles -- mac_cycles just holds the tile's total_cycle_count.
     This is the general case for single-node/pipelined architectures where
     MAC and LIF work are interleaved per PE rather than separated along a
-    schedule-level VAR_VMEM dimension (e.g. PTB, see tracer/ptb/).
+    schedule-level VAR_VMEM dimension (e.g. PTB, see tracer/include/archmodels/ptb/).
     combine.py treats None as contributing 0 additional LIF-transaction
     cycles."""
 

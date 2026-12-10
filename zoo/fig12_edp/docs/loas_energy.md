@@ -2,7 +2,7 @@
 
 Status: for user review. Parent plan: `docs/plans/2026-11-11-fig12-edp-plan.md`.
 Sources: LoAS paper (MICRO 2024, fully temporal-parallel dual-sparse SNN
-accelerator); lays model `src/lays/tracer/loas/LoASGen.h`;
+accelerator); lays model `src/lays/tracer/include/archmodels/loas/LoASGen.h`;
 `zoo/wt500_fig3cfg/walkthroughs/loas.md`; `docs/weight_trace_gen_archs.md`;
 CAVEATS.md L1-L10; campaign `zoo/wt500_fig3cfg/arch.yaml` (BW_WEIGHT 8,
 BW_PSUM 16, BW_VMEM 32). Scope: scratchpad/node side only; the cache design
@@ -15,7 +15,7 @@ is a deferred independent step (user, 2026-11-12).
    single-node config has 16 TPPEs, the campaign mapspace pins COUT
    {spatial: 4} -> 4 TPPEs (2 when COUT=10, divisor rule as usual). KH, KW,
    CIN and T are all fully resident per node. (Stale docstring saying
-   "COUT capacity 16" at src/lays/tracer/loas/__init__.py:12;
+   "COUT capacity 16" at src/lays/tracer/include/archmodels/loas/__init__.py:12;
    both mapspace YAMLs say 4.)
 2. **FTP dataflow**: each TPPE processes ALL T timesteps of a line in
    parallel: one weight broadcast per surviving line; the line's T-bit

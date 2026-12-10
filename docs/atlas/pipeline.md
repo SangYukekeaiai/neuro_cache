@@ -18,7 +18,7 @@ bare `:N`) in BOTH backtick states.
 NOT re-verified here: 5 attached citations whose cited text changed between this file's previous stamp
 `2970731` and `b2c4a88`, measured by comparing the text at each cited line number in those two commits -
 4 into `src/lays/scheduler/solve.py` and 1 into
-`src/lays/tracer/prosperity/native_bridge.py:32-41`, whose file never moved a line (both its
+`src/lays/tracer/include/archmodels/prosperity/native_bridge.py:32-41`, whose file never moved a line (both its
 hunks are balanced in place) and whose cited span was rewritten anyway. Those 5 were last true at
 `2970731`. The count is per citation, not per file, and it is measured on the cited TEXT rather than on
 where hunks fall. The bare `:N` runs of those entries are not measured individually; they inherit their
@@ -80,7 +80,7 @@ from any cwd.
 | `python -m lays.cachesim sweep` / `run` | Run the native `cachesim_sweep` / `cachesim_run` with every later argument passed through, building them first if missing (`src/lays/cachesim/cli.py:20-25`, dispatch :32-33) | native flags; see `docs/atlas/cachesim_native.md` |
 | `scripts/pipeline.py` `main` :451 | End to end for one benchmark (1.5); or `--verify-baseline [DIR]`; or `--check-bench BENCH` | `--bench` (`loas`), `--layers` (`V8 V9 R9 R16`; also `trace_dir/layer` or `all`), `--sample-start` (0), `--sample-count` (5), `--out` (`$NEURO_CACHE_DATA/demo/<bench>`), `--grid` (the khkw grid), `--jobs` (`min(8, cpu_count)`), `--verify-baseline` (`<repo>/.baseline/after`), `--check-bench` (`scripts/pipeline.py:452-466`) |
 | `make build` / `demo` / `test` (`Makefile:5-14`) | build the cache simulator apps, eventsim and `loasgen`; `scripts/pipeline.py` with defaults; `pytest tests -q` | `PYTHON` (`.baseline/venv/bin/python` when present, else `python3`, `Makefile:2`) |
-| Native `src/lays/tracer/<arch>/<arch>gen` | `<bin> <trace.bin> <task.bin> <out.bin or ->` (`src/lays/tracer/loas/main.cpp:3-4`) | built by each arch's `Makefile` |
+| Native `src/lays/tracer/include/archmodels/<arch>/<arch>gen` | `<bin> <trace.bin> <task.bin> <out.bin or ->` (`src/lays/tracer/include/archmodels/loas/main.cpp:3-4`) | built by each arch's `Makefile` |
 
 Settings read from the environment: only `NEURO_CACHE_DATA`, through
 `util.data_root()` (`src/lays/util.py:15`, default `<repo>/data`, :23-24). It sets
@@ -103,7 +103,7 @@ ScheduleArtifact JSON  <cache>/<arch>/<trace_dir>/<layer>.json    (tracked copie
    |   -> lays.nocsim.schedule.decode.schedule_from_strategy -> lays.nocsim.schedule.tiles.iter_node_tiles
    v
 list[NodeTileSpec]  (dram_i, noc_i, core_id, node_bound{dim}, tile_offset{dim})
-   | tracer/<arch>/native_bridge: task.bin + trace.bin -> <arch>gen -> out.bin
+   | tracer/include/archmodels/<arch>/native_bridge: task.bin + trace.bin -> <arch>gen -> out.bin
    | lays.tracer.weight_trace.assemble_layer_traces (group by (dram_i,noc_i), merge cores per tick, mac = max over cores)
    v
 LayerWeightTrace (one per sample)                                 [python -m lays.tracer gen]
@@ -131,7 +131,7 @@ Formats crossing each boundary:
    KH=KW=3 (:26), stride 1, PAD=1 (:30), so HO=Hin, WO=Win (:156); COUT =
    `layer_params[layer]["cout"]` (:159). It raises for a layer `exclusion_reason`
    (:108) names: kernel != 3 or stride != 1 (:117-119; the arch models replay
-   only 3x3 stride-1 windows, e.g. `src/lays/tracer/loas/LoASGen.h:74`
+   only 3x3 stride-1 windows, e.g. `src/lays/tracer/include/archmodels/loas/LoASGen.h:74`
    reads input row `tile.ho + kh - pad_h`), or HO/WO < 1 (`src/lays/tracer/trace.py:121-122`).
    `valid_layer_names` (:126) keeps the rest: 25 of the 31 `_n5` layers
    (resnet19 loses layers 01, 08, 15, which are 3x3 stride 2, and the
@@ -159,15 +159,15 @@ Formats crossing each boundary:
    does exactly that (:232-233, inside the match predicate :223-234).
    Written with `indent=1` (`src/lays/scheduler/artifact.py:117-118`).
 4. **Native bridge wire format** (all int32, native endian;
-   `src/lays/tracer/loas/main.cpp:6-20`, packer
-   `src/lays/tracer/loas/native_bridge.py:26`): `task.bin` =
+   `src/lays/tracer/include/archmodels/loas/main.cpp:6-20`, packer
+   `src/lays/tracer/include/archmodels/loas/native_bridge.py:26`): `task.bin` =
    `T,B,Cin,Hin,Win`, `num_tiles`, `num_samples`, then 11 int32 per tile (12
-   for prosperity and GustavSNN, `src/lays/tracer/gustavsnn/native_bridge.py:38`), then
+   for prosperity and GustavSNN, `src/lays/tracer/include/archmodels/gustavsnn/native_bridge.py:38`), then
    sample indices; `trace.bin` = uint8 row-major `[T,B,Cin,Hin,Win]` of only the
    requested samples; `out.bin` = per sample (outer) per tile (inner):
    `tile_idx, sample_idx, mac_cycles, num_ticks`, then per tick
    `tick, n_addr`, then `n_addr` x `(kh,kw,cin,cout_start,cout_end)`
-   (`write_tick_grouped`, `src/lays/tracer/tick_output.h:34`).
+   (`write_tick_grouped`, `src/lays/tracer/include/tick_output.h:34`).
 5. **Step-cycles JSON.gz** (`save_step_cycles`, `src/lays/nocsim/step_cycles.py:27`):
    `{format: "step_cycles_v1" (:24), arch, trace_dir, layer_name, sample_idx,
    workload_dims (the inner "problem" dict, includes "shape"), dram_num_steps,
@@ -274,7 +274,7 @@ in both directions; only the native binaries are one-way):
    (:286-289). Every schedule is then checked against meta.json with
    `check_schedule_matches_trace` (`scripts/pipeline.py:290-297`).
 4. Builds (:333-337): `make -C src/lays/cachesim/native MODE=release apps`,
-   `make -C src/lays/nocsim/eventsim`, and the bench's own `src/lays/tracer/<bench>`.
+   `make -C src/lays/nocsim/eventsim`, and the bench's own `src/lays/tracer/include/archmodels/<bench>`.
 5. Weight traces (:339-351), in parallel under `--jobs`: per layer one
    `python -m lays.tracer gen ... --out-dir <out>/weight_traces
    --sample-start S --sample-count N --force` (step-cycles files), and per
@@ -527,9 +527,9 @@ Python:
     100 as sentinel, :395; `--stream` refuses `--all-layers`, `--workers > 1`
     and a missing `--trace-dir/--layer`, :399-407); `main` :421.
 - `<arch>/__init__.py` (5 files): docstrings only (paper, fixed deployment),
-  e.g. `src/lays/tracer/loas/__init__.py:12-18`.
+  e.g. `src/lays/tracer/include/archmodels/loas/__init__.py:12-18`.
 - `<arch>/native_bridge.py` (5 near-identical files; loas lines given):
-  `_BINARY` `src/lays/tracer/loas/native_bridge.py:23`; `_pack_task(trace_shape, tiles, sample_indices)` :26;
+  `_BINARY` `src/lays/tracer/include/archmodels/loas/native_bridge.py:23`; `_pack_task(trace_shape, tiles, sample_indices)` :26;
   `_unpack_output(data, num_tiles, sample_indices)` :45 (asserts every byte
   consumed, :69); `reconstruct_samples_native(...)` :72: slice
   `trace[:, samples]` to contiguous uint8 (:103), write `trace.bin` and
@@ -537,43 +537,43 @@ Python:
   (:116-119), then `assemble_layer_traces` (:123-126). The binary sees local
   indices 0..n-1 (:104) but the returned traces carry the caller's indices.
   Per-arch tile record: loas/ptb/spinalflow `dram_i, ho, wo, kh_n, kw_n,
-  cin_off, cin_n, t_off, t_n, cout_off, cout_n` (`src/lays/tracer/loas/native_bridge.py:31-39`);
+  cin_off, cin_n, t_off, t_n, cout_off, cout_n` (`src/lays/tracer/include/archmodels/loas/native_bridge.py:31-39`);
   prosperity `dram_i, ho_off, ho_n, wo_off, wo_n, kh_n, kw_n, cin, t_off, t_n,
-  cout_off, cout_n` (`src/lays/tracer/prosperity/native_bridge.py:32-41`);
+  cout_off, cout_n` (`src/lays/tracer/include/archmodels/prosperity/native_bridge.py:32-41`);
   gustavsnn 12 fields with a T offset and HO/WO ranges
-  (`src/lays/tracer/gustavsnn/native_bridge.py:38`).
+  (`src/lays/tracer/include/archmodels/gustavsnn/native_bridge.py:38`).
 
 C++ (each `Makefile`: `g++ -O2 -std=c++17 -Wall -Wextra`,
-`src/lays/tracer/loas/Makefile:1-2`):
+`src/lays/tracer/include/archmodels/loas/Makefile:1-2`):
 
-- `src/lays/tracer/tick_output.h`: `write_tick_grouped(out, addresses)` :34 buckets by
+- `src/lays/tracer/include/tick_output.h`: `write_tick_grouped(out, addresses)` :34 buckets by
   `.tick` (ascending).
-- `<arch>/main.cpp` `main` (`src/lays/tracer/loas/main.cpp:54`;
-  `src/lays/tracer/ptb/main.cpp:53`, the same line in spinalflow and
-  prosperity; `src/lays/tracer/gustavsnn/main.cpp:62`): reads task/trace, output path `-` = stdout, loops
-  sample-outer / tile-inner (`src/lays/tracer/loas/main.cpp:134-143`),
+- `<arch>/main.cpp` `main` (`src/lays/tracer/include/archmodels/loas/main.cpp:54`;
+  `src/lays/tracer/include/archmodels/ptb/main.cpp:53`, the same line in spinalflow and
+  prosperity; `src/lays/tracer/include/archmodels/gustavsnn/main.cpp:62`): reads task/trace, output path `-` = stdout, loops
+  sample-outer / tile-inner (`src/lays/tracer/include/archmodels/loas/main.cpp:134-143`),
   and every arch calls `write_tick_grouped` (e.g.
-  `src/lays/tracer/ptb/main.cpp:140`). The 5 files differ only in names
+  `src/lays/tracer/include/archmodels/ptb/main.cpp:140`). The 5 files differ only in names
   and the tile-record fields.
-- `src/lays/tracer/loas/LoASGen.h` `reconstruct_sample` :64: one tile = one (ho, wo) pixel;
+- `src/lays/tracer/include/archmodels/loas/LoASGen.h` `reconstruct_sample` :64: one tile = one (ho, wo) pixel;
   walk (kh, kw, cin), emit an address when that input site spikes at any t in
   the tile's T range; tick = emission index (:22-27).
-- `src/lays/tracer/ptb/PTBGen.h`: `TW_SIZE=8, PE_ROWS_MAX=16, PE_COLS_MAX=8` :41-43;
+- `src/lays/tracer/include/archmodels/ptb/PTBGen.h`: `TW_SIZE=8, PE_ROWS_MAX=16, PE_COLS_MAX=8` :41-43;
   `compute_cycle_count(ln, cout_n, total_t)` :77 systolic fill/drain;
   `reconstruct_sample` :87: Pass 1 silence removal (addresses), Pass 2 merge
   of non-overlapping neighbours gives `ln`; `mac_cycles = max(access,
   compute)` (:24-28).
-- `src/lays/tracer/spinalflow/SpinalFlowGen.h` `reconstruct_sample` :56: one address per spike
+- `src/lays/tracer/include/archmodels/spinalflow/SpinalFlowGen.h` `reconstruct_sample` :56: one address per spike
   event, t outermost (:65, :69); tick = event index.
-- `src/lays/tracer/prosperity/ProsperityGen.h`: `popcount64` :80; `reconstruct_sample` :90.
-- `src/lays/tracer/gustavsnn/GustavGen.h` (172 lines): the wave width is a
+- `src/lays/tracer/include/archmodels/prosperity/ProsperityGen.h`: `popcount64` :80; `reconstruct_sample` :90.
+- `src/lays/tracer/include/archmodels/gustavsnn/GustavGen.h` (172 lines): the wave width is a
   runtime argument, not a compile-time constant. `reconstruct_tile` :76 builds the
   per-HO-row submatrices; `addresses_and_ticks(submatrices, tile, wave_width)`
   :125-126 groups them into waves of up to `wave_width` (:135-138), so several
   addresses share a tick; `reconstruct_sample` :166 chains the two (:170-171).
   The value arrives in the task record, read and refused when non-positive at
-  `src/lays/tracer/gustavsnn/main.cpp:87-91`, packed by
-  `src/lays/tracer/gustavsnn/native_bridge.py:48`, which refuses a
+  `src/lays/tracer/include/archmodels/gustavsnn/main.cpp:87-91`, packed by
+  `src/lays/tracer/include/archmodels/gustavsnn/native_bridge.py:48`, which refuses a
   non-int or non-positive value (:32-35) and a missing one (:133-137). It is
   derived from the solved schedule rather than configured per tile:
   `node_level_spatial_product` (`src/lays/tracer/weight_trace.py:37`)
@@ -876,7 +876,7 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
 - Node-mapspace comments vs values: `examples/node_mapspace/prosperity.yaml:2`
   "128 output columns" with `COUT: {spatial: 8}` (:7);
   `examples/node_mapspace/spinalflow.yaml:3` "128-PE array" with
-  `{spatial: 8}` (:8); `src/lays/tracer/loas/__init__.py:12` "COUT
+  `{spatial: 8}` (:8); `src/lays/tracer/include/archmodels/loas/__init__.py:12` "COUT
   node-level spatial capacity 16" while `examples/node_mapspace/loas.yaml:9`
   has `{spatial: 4}`.
 - `--n-samples` conflict check uses the default as sentinel
@@ -900,7 +900,7 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
   that is not in `tests/`.
 - A "Phase D campaign plan" is cited in `src/lays/tracer/weight_trace.py:127`,
   `src/lays/tracer/cli.py:285`, :404, `src/lays/cachesim/stream.py:22` and
-  each `main.cpp` (e.g. `src/lays/tracer/loas/main.cpp:116`, :133); no
+  each `main.cpp` (e.g. `src/lays/tracer/include/archmodels/loas/main.cpp:116`, :133); no
   such document is in the repo.
 - `src/lays/tracer/__init__.py:85-110` describes per-arch `address.py`
   modules, and `src/lays/tracer/trace.py:40` an example trace dir `vgg16_T4_B1`;
@@ -968,5 +968,5 @@ Inputs missing from the repo:
 5. Is a non-COUT burst axis meant to be produced from layer traces some day?
    The writer accepts `burst_dim` 0..3 (`src/lays/cachesim/stream.py:65`), but
    `stream_weight_trace` refuses anything but 3 (:195).
-6. LoAS COUT node-level spatial capacity: 16 (`src/lays/tracer/loas/__init__.py:12`)
+6. LoAS COUT node-level spatial capacity: 16 (`src/lays/tracer/include/archmodels/loas/__init__.py:12`)
    or 4 (`examples/node_mapspace/loas.yaml:9`)?

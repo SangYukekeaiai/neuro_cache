@@ -1,14 +1,14 @@
-// spinalflowgen -- CLI wrapper around SpinalFlowGen.h's reconstruction port.
+// prosperitygen -- CLI wrapper around ProsperityGen.h's reconstruction port.
 //
 // Usage:
-//   spinalflowgen <trace.bin> <task.bin> <out.bin>
+//   prosperitygen <trace.bin> <task.bin> <out.bin>
 //
 // task.bin (all int32, native-endian):
 //   T, B_full, Cin_full, Hin_full, Win_full
 //   num_tiles
 //   num_samples
-//   per tile (num_tiles times): dram_i, ho, wo, kh_n, kw_n, cin_off,
-//     cin_n, t_off, t_n, cout_off, cout_n  (11 int32)
+//   per tile (num_tiles times): dram_i, ho_off, ho_n, wo_off, wo_n,
+//     kh_n, kw_n, cin, t_off, t_n, cout_off, cout_n  (12 int32)
 //   per sample (num_samples times): sample_idx
 //
 // trace.bin: flat uint8, row-major [T, B_full, Cin_full, Hin_full, Win_full].
@@ -18,8 +18,8 @@
 //   per tick (ascending): tick_value, num_addresses_at_tick
 //     per address: kh, kw, cin, cout_start, cout_end  (5 int32, tick omitted --
 //     it's the group key above, not repeated per address)
-// See src/lays/tracer/tick_output.h for the shared tick-grouping helper.
-// SpinalFlow's own tick assignment (SpinalFlowGen.h) is strictly
+// See src/lays/tracer/include/tick_output.h for the shared tick-grouping helper.
+// Prosperity's own tick assignment (ProsperityGen.h) is strictly
 // sequential, so every tick group here has exactly one address.
 
 #include <cstdint>
@@ -29,8 +29,8 @@
 #include <iostream>
 #include <vector>
 
-#include "SpinalFlowGen.h"
-#include "../tick_output.h"
+#include "ProsperityGen.h"
+#include "../../tick_output.h"
 
 namespace {
 
@@ -38,7 +38,7 @@ int32_t read_i32(std::ifstream& fh) {
     int32_t v;
     fh.read(reinterpret_cast<char*>(&v), sizeof(v));
     if (!fh) {
-        std::cerr << "spinalflowgen: unexpected EOF reading task file\n";
+        std::cerr << "prosperitygen: unexpected EOF reading task file\n";
         std::exit(2);
     }
     return v;
@@ -52,7 +52,7 @@ void write_i32(std::ostream& fh, int32_t v) {
 
 int main(int argc, char** argv) {
     if (argc != 4) {
-        std::cerr << "usage: spinalflowgen <trace.bin> <task.bin> <out.bin>\n";
+        std::cerr << "usage: prosperitygen <trace.bin> <task.bin> <out.bin>\n";
         return 2;
     }
     const std::string trace_path = argv[1];
@@ -61,7 +61,7 @@ int main(int argc, char** argv) {
 
     std::ifstream task_fh(task_path, std::ios::binary);
     if (!task_fh) {
-        std::cerr << "spinalflowgen: cannot open task file " << task_path << "\n";
+        std::cerr << "prosperitygen: cannot open task file " << task_path << "\n";
         return 2;
     }
 
@@ -78,12 +78,13 @@ int main(int argc, char** argv) {
     std::vector<TileSpec> tiles(num_tiles);
     for (auto& tile : tiles) {
         tile.dram_i = read_i32(task_fh);
-        tile.ho = read_i32(task_fh);
-        tile.wo = read_i32(task_fh);
+        tile.ho_off = read_i32(task_fh);
+        tile.ho_n = read_i32(task_fh);
+        tile.wo_off = read_i32(task_fh);
+        tile.wo_n = read_i32(task_fh);
         tile.kh_n = read_i32(task_fh);
         tile.kw_n = read_i32(task_fh);
-        tile.cin_off = read_i32(task_fh);
-        tile.cin_n = read_i32(task_fh);
+        tile.cin = read_i32(task_fh);
         tile.t_off = read_i32(task_fh);
         tile.t_n = read_i32(task_fh);
         tile.cout_off = read_i32(task_fh);
@@ -101,12 +102,12 @@ int main(int argc, char** argv) {
     {
         std::ifstream trace_fh(trace_path, std::ios::binary);
         if (!trace_fh) {
-            std::cerr << "spinalflowgen: cannot open trace file " << trace_path << "\n";
+            std::cerr << "prosperitygen: cannot open trace file " << trace_path << "\n";
             return 2;
         }
         trace_fh.read(reinterpret_cast<char*>(trace.data()), trace_elems);
         if (!trace_fh) {
-            std::cerr << "spinalflowgen: trace file shorter than expected shape\n";
+            std::cerr << "prosperitygen: trace file shorter than expected shape\n";
             return 2;
         }
     }
@@ -120,7 +121,7 @@ int main(int argc, char** argv) {
     } else {
         out_file.open(out_path, std::ios::binary);
         if (!out_file) {
-            std::cerr << "spinalflowgen: cannot open output file " << out_path << "\n";
+            std::cerr << "prosperitygen: cannot open output file " << out_path << "\n";
             return 2;
         }
         out = &out_file;

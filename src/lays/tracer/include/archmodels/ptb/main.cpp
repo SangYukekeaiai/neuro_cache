@@ -18,7 +18,7 @@
 //   per tick (ascending): tick_value, num_addresses_at_tick
 //     per address: kh, kw, cin, cout_start, cout_end  (5 int32, tick omitted --
 //     it's the group key above, not repeated per address)
-// See src/lays/tracer/tick_output.h for the shared tick-grouping helper.
+// See src/lays/tracer/include/tick_output.h for the shared tick-grouping helper.
 // PTB's own tick assignment (PTBGen.h) is strictly sequential, so every
 // tick group here has exactly one address.
 
@@ -30,7 +30,7 @@
 #include <vector>
 
 #include "PTBGen.h"
-#include "../tick_output.h"
+#include "../../tick_output.h"
 
 namespace {
 

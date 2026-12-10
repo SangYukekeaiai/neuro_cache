@@ -6,7 +6,7 @@ deferred step: nothing cache-side is implemented now; this plan covers the
 scratchpad/node side only.** Parent plan:
 `docs/plans/2026-11-11-fig12-edp-plan.md`. Sources: SpinalFlow paper
 (Narayanan et al., ISCA 2020); lays model
-`src/lays/tracer/spinalflow/SpinalFlowGen.h`;
+`src/lays/tracer/include/archmodels/spinalflow/SpinalFlowGen.h`;
 `zoo/wt500_fig3cfg/walkthroughs/spinalflow.md`;
 `docs/weight_trace_gen_archs.md` §8; campaign `zoo/wt500_fig3cfg/arch.yaml`
 (16 nodes x 4 PEs, L1 weight 32 KB, BW_WEIGHT 8, BW_VMEM 32, BW_PSUM 16,

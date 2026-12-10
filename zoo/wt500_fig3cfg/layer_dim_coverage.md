@@ -110,7 +110,7 @@ Two corrections to what shape data alone suggested:
    (`src/lays/tracer/__init__.py:40`), packed per tile by
    `spinalflow/native_bridge.py:37` and consumed on the native side as
    `struct TileSpec`'s `t_off, t_n`
-   (`src/lays/tracer/spinalflow/SpinalFlowGen.h:31`, looped at `:64`).
+   (`src/lays/tracer/include/archmodels/spinalflow/SpinalFlowGen.h:31`, looped at `:64`).
    Only gustavsnn's count varies with `T`, because its schedules tile the `T`
    dimension (C01 L1: 327,680 at `T=10` vs 524,288 at `T=16`).
 

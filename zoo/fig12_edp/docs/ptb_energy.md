@@ -1,7 +1,7 @@
 # PTB node energy plan (Fig 12, 7 nm)
 
 Status: for user review. Parent plan: `docs/plans/2026-11-11-fig12-edp-plan.md`.
-Sources: PTB paper; lays model `src/lays/tracer/ptb/PTBGen.h`;
+Sources: PTB paper; lays model `src/lays/tracer/include/archmodels/ptb/PTBGen.h`;
 `zoo/wt500_fig3cfg/walkthroughs/ptb.md`; `docs/weight_trace_gen_archs.md` §8;
 `zoo/wt500_fig3cfg/CAVEATS.md` B1-B6; campaign `zoo/wt500_fig3cfg/arch.yaml`
 (BW_WEIGHT 8, BW_PSUM 16, BW_VMEM 32).

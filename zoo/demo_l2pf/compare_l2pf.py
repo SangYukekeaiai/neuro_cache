@@ -153,8 +153,8 @@ def compare(args):
         ["make", "-C", str(ROOT / "src/lays/cachesim/native"), "MODE=release", "apps"],
         ["make", "-C", str(ROOT / "src/lays/nocsim/eventsim")],
     ]
-    if (ROOT / "src/lays/tracer" / args.bench / "Makefile").is_file():
-        builds.append(["make", "-C", str(ROOT / "src/lays/tracer" / args.bench)])
+    if (ROOT / "src/lays/tracer/include/archmodels" / args.bench / "Makefile").is_file():
+        builds.append(["make", "-C", str(ROOT / "src/lays/tracer/include/archmodels" / args.bench)])
     run_all(builds, commands, 1)
 
     gen = [
