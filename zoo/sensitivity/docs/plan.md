@@ -458,7 +458,7 @@ rewritten honestly for a synthetic corpus (`dataset: "synthetic/bernoulli"`,
 seed derivation and the generator commit).
 
 **The second decisive reuse fact: no Gurobi solve is needed.**
-`check_schedule_matches_trace` (`src/lays/formats/sched_to_tracer_noc_schedule.py:50-72`)
+`check_schedule_matches_trace` (`src/lays/formats/sched_to_tracer_noc_schedule.py:54-76`)
 compares the cached schedule's `workload.problem` against the dims derived
 from `meta.json` and raises only if they differ (`:63-72`). The schedule is
 a pure function of the *shape*, not of the spike content. The campaign's

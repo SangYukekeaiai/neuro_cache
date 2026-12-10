@@ -136,10 +136,10 @@ Formats crossing each boundary:
    `valid_layer_names` (:126) keeps the rest: 25 of the 31 `_n5` layers
    (resnet19 loses layers 01, 08, 15, which are 3x3 stride 2, and the
    shortcuts 03, 10, 17, which are 1x1 stride 2).
-   `check_schedule_matches_trace` (`src/lays/formats/sched_to_tracer_noc_schedule.py:49`) refuses
-   a schedule whose `workload.problem` differs from this dict (:61-71) and
+   `check_schedule_matches_trace` (`src/lays/formats/sched_to_tracer_noc_schedule.py:53`) refuses
+   a schedule whose `workload.problem` differs from this dict (:65-75) and
    names the `solve-trace --force` command to re-solve it.
-3. **Schedule JSON** (`ScheduleArtifact`, `src/lays/formats/sched_to_tracer_noc_schedule.py:20`):
+3. **Schedule JSON** (`ScheduleArtifact`, `src/lays/formats/sched_to_tracer_noc_schedule.py:24`):
    `{arch, trace_dir, layer_name, workload:{problem:{...}}, result:{status,
    has_solution, objective, strategy:{NodeLevel{temporal_tile,spatial_split},
    NoCLevel{temporal_permutation,spatial_splitting}, DRAM{temporal_permutation}},
@@ -150,14 +150,14 @@ Formats crossing each boundary:
    comes from `util.build_strategy` (`src/lays/util.py:27`, called at
    `src/lays/scheduler/solve.py:234`). `arch_yaml_sha256` and
    `mapspace_yaml_sha256` are the SHA-256 digests of the arch and mapspace
-   YAML *bytes* as read at solve time (`sha256_file`, :34-40, called at
-   `src/lays/scheduler/artifact.py:88-89`), so an in-place edit of either
+   YAML *bytes* as read at solve time (`sha256_file`, :38-44, called at
+   `src/lays/scheduler/artifact.py:74-75`), so an in-place edit of either
    config changes them; artifacts written before the fields existed carry
-   `""` (the dataclass defaults, `ScheduleArtifact` :30-31). A cache lookup that compares them
+   `""` (the dataclass defaults, `ScheduleArtifact` :34-35). A cache lookup that compares them
    against the configs it is about to solve with therefore misses on both an
    edited config and a pre-field artifact -- `zoo/wt500_fig3cfg/gen_inputs.py`
    does exactly that (:232-233, inside the match predicate :223-234).
-   Written with `indent=1` (`src/lays/scheduler/artifact.py:93-94`).
+   Written with `indent=1` (`src/lays/scheduler/artifact.py:79-80`).
 4. **Native bridge wire format** (all int32, native endian;
    `src/lays/tracer/include/archmodels/loas/main.cpp:6-20`, packer
    `src/lays/tracer/include/archmodels/loas/native_bridge.py:26`): `task.bin` =
@@ -236,13 +236,12 @@ in both directions; only the native binaries are one-way):
 
 - `lays.scheduler.artifact` imports `lays.formats.input_to_sched_tracer_workload`,
   `lays.formats.sched_to_tracer_noc_schedule` and `lays.formats.sched_to_tracer_noc_decode`
-  (`src/lays/scheduler/artifact.py:18-20`);
+  (`src/lays/scheduler/artifact.py:15-17`);
   `lays.scheduler.cli` imports `lays.formats.shared_constants` for the arch list
   (`src/lays/scheduler/cli.py:16`).
 - `lays.tracer.weight_trace` imports `lays.formats.sched_to_tracer_noc_decode`,
-  `lays.formats.shared_tiles`, `lays.formats.sched_to_tracer_noc_schedule`,
-  `lays.formats.tracer_to_noc_cache_weight_trace` and
-  `lays.scheduler.artifact` (`src/lays/tracer/weight_trace.py:16-22`); `lays.tracer.cli` also
+  `lays.formats.shared_tiles`, `lays.formats.sched_to_tracer_noc_schedule` and
+  `lays.formats.tracer_to_noc_cache_weight_trace` (`src/lays/tracer/weight_trace.py:16-22`); `lays.tracer.cli` also
   imports `lays.formats.tracer_to_cache_weight_stream` and `lays.formats.tracer_to_noc_step_cycles`
   (`src/lays/tracer/cli.py:48-54`); `lays.tracer.dense` imports
   `lays.formats.shared_constants` and `lays.formats.sched_to_tracer_noc_decode`
@@ -354,31 +353,34 @@ commands above are repo-relative, so run them from the repo root.
 
 ## 2. Bottom-up
 
-### 2.1 `src/lays/formats/sched_to_tracer_noc_schedule.py` (72 lines) and `src/lays/scheduler/artifact.py` (96 lines): the schedule artifact
+### 2.1 `src/lays/formats/sched_to_tracer_noc_schedule.py` (91 lines) and `src/lays/scheduler/artifact.py` (82 lines): the schedule artifact
 
-`ScheduleArtifact`, `sha256_file`, `read_artifact` and `check_schedule_matches_trace` are in the
-first file, the rest in the second; each line number below is in the file its name is in.
+`ScheduleArtifact`, `sha256_file`, `read_artifact`, `check_schedule_matches_trace`,
+`_dump_workload_path` and `_prob_from_workload` are in the first file, the rest in the
+second; each line number below is in the file its name is in.
 
-- `ScheduleArtifact` :20 dataclass; `mode` defaults to `"base"` (:29), and
-  `arch_yaml_sha256` / `mapspace_yaml_sha256` default to `""` (:30-31), which
+- `ScheduleArtifact` :24 dataclass; `mode` defaults to `"base"` (:33), and
+  `arch_yaml_sha256` / `mapspace_yaml_sha256` default to `""` (:34-35), which
   is what a pre-field artifact on disk deserializes to.
-- `sha256_file(path)` :34 (public): SHA-256 of a config file's bytes, read in
-  1 MiB blocks (:38). Used in `artifact.py` for the two artifact digest fields and
+- `sha256_file(path)` :38 (public): SHA-256 of a config file's bytes, read in
+  1 MiB blocks (:42). Used in `artifact.py` for the two artifact digest fields and
   imported by `zoo/wt500_fig3cfg/gen_inputs.py:41`.
-- `_dump_workload_path(workload)` :27 writes a temp YAML with `delete=False`
-  (:28) and never removes it; `_prob_from_workload` :33 wraps it in `SNNProb`.
-- `solve_and_cache_schedule(arch_name, arch_yaml, dataflow_yaml, trace_dir_name, layer_name, meta, cache_dir)` :37:
+- `_dump_workload_path(workload)` :84 writes a temp YAML with `delete=False`
+  (:85) and never removes it; `_prob_from_workload` :90 wraps it in `SNNProb`.
+  Used by `solve_and_cache_schedule` (`artifact.py:55`) and by
+  `lays.tracer.weight_trace.load_schedule` (`src/lays/tracer/weight_trace.py:33`).
+- `solve_and_cache_schedule(arch_name, arch_yaml, dataflow_yaml, trace_dir_name, layer_name, meta, cache_dir)` :23:
   builds the workload, calls `lays.scheduler.solve.solve_best_schedule`
-  (imported lazily, :65, so reading a cached schedule needs no `gurobipy`,
-  :23-25), decodes it to get `dram_num_steps` (:78, :86), hashes the two
-  config paths it was handed (:88-89), writes
-  `cache_dir/<arch>/<trace_dir>/<layer>.json` (:91-94). Always re-solves;
-  raises `ValueError` when every mode is infeasible (:73-77).
-- `read_artifact(path)` :42.
-- `check_schedule_matches_trace(schedule_path, trace_dir, layer_name)` :49:
+  (imported lazily, :51, so reading a cached schedule needs no `gurobipy`,
+  :19-20), decodes it to get `dram_num_steps` (:64, :72), hashes the two
+  config paths it was handed (:74-75), writes
+  `cache_dir/<arch>/<trace_dir>/<layer>.json` (:77-80). Always re-solves;
+  raises `ValueError` when every mode is infeasible (:59-63).
+- `read_artifact(path)` :46.
+- `check_schedule_matches_trace(schedule_path, trace_dir, layer_name)` :53:
   raises `ValueError` naming the schedule path, the differing fields, and the
-  `result.configs.arch` it was solved with (:62-71), or the layer's
-  exclusion reason (:56-59). It compares the workload only; the config
+  `result.configs.arch` it was solved with (:66-75), or the layer's
+  exclusion reason (:60-63). It compares the workload only; the config
   digests are not consulted here. Called before every schedule load in
   `src/lays/tracer/cli.py` (:135, :206, :317) and by `scripts/pipeline.py`
   (:242, :293).

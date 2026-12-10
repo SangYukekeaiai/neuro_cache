@@ -9,30 +9,16 @@ from __future__ import annotations
 
 import json
 import pathlib
-import tempfile
 from dataclasses import asdict
 from typing import Any, Dict
 
-import yaml
-
 from lays.formats.input_to_sched_tracer_workload import build_workload_from_trace
-from lays.formats.sched_to_tracer_noc_schedule import ScheduleArtifact, sha256_file
+from lays.formats.sched_to_tracer_noc_schedule import ScheduleArtifact, _dump_workload_path, sha256_file
 from lays.formats.sched_to_tracer_noc_decode import schedule_from_strategy
 from lays.parser.layer import SNNProb
 
 # lays.scheduler.solve is imported lazily, inside solve_and_cache_schedule only:
-# it pulls in gurobipy at module load, and everything else in this module
-# (the two workload helpers) has no need for Gurobi.
-
-def _dump_workload_path(workload: Dict[str, Any]) -> str:
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
-        yaml.safe_dump(workload, f)
-        return f.name
-
-
-def _prob_from_workload(workload: Dict[str, Any]) -> SNNProb:
-    return SNNProb(pathlib.Path(_dump_workload_path(workload)))
-
+# it pulls in gurobipy at module load, and importing this module does not.
 
 def solve_and_cache_schedule(
     arch_name: str,

@@ -10,10 +10,14 @@ from __future__ import annotations
 import json
 import hashlib
 import pathlib
+import tempfile
 from dataclasses import dataclass
 from typing import Any, Dict
 
+import yaml
+
 from lays.formats.input_to_sched_tracer_workload import build_workload_from_trace
+from lays.parser.layer import SNNProb
 
 
 @dataclass
@@ -70,3 +74,18 @@ def check_schedule_matches_trace(
             f"directory: python -m lays.scheduler solve-trace --force --arch-yaml <that arch> "
             f"--cache-dir <schedule root>"
         )
+
+
+# A workload dict written to a temporary YAML file that is never removed
+# (_dump_workload_path) and read back as an SNNProb (_prob_from_workload).
+# The scheduler solves from that file (lays.scheduler.artifact.solve_and_cache_schedule);
+# the tracer rebuilds the SNNProb of a stored schedule (lays.tracer.weight_trace.load_schedule).
+
+def _dump_workload_path(workload: Dict[str, Any]) -> str:
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
+        yaml.safe_dump(workload, f)
+        return f.name
+
+
+def _prob_from_workload(workload: Dict[str, Any]) -> SNNProb:
+    return SNNProb(pathlib.Path(_dump_workload_path(workload)))
