@@ -2,8 +2,11 @@
 //
 // Its own file for the reason every policy suite has one: a test file mirrors
 // the module under test. What is specific to this unit is the hook: the six
-// cases below are the T18 list from docs/plans/2026-11-02-l2-pf-lru-replacement.md,
-// (a) through (f), and (f) is carried twice -- here, by driving the existing
+// cases below, (a) through (f), check the rule: protected lines are passed over,
+// plain LRU among all-protected candidates, unprotecting and refills clear the
+// bit, order independence, and a no-op default hook (the T18 list of the plan
+// docs/plans/2026-11-02-l2-pf-lru-replacement.md, at the git tag
+// archive-2026-12); and (f) is carried twice -- here, by driving the existing
 // stamp policies through a base reference whose note_protected is the default
 // no-op, and by every pre-existing suite staying green with the hook in
 // policy.h.

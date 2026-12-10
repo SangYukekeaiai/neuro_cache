@@ -10,7 +10,7 @@ campaign:
   name: wt500_fig3cfg
   repo: /u/yyu9/projects/neuro_cache
   branch: wcache-rebuild-phase-a
-  plan: docs/plans/2026-11-10-weight-trace-500-campaign-plan.md
+  plan: docs/plans/2026-11-10-weight-trace-500-campaign-plan.md at git tag archive-2026-12
 
 sweep_axes:
   architectures:          # execution order; gustavsnn runs LAST
