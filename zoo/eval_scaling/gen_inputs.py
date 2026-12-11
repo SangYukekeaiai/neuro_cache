@@ -16,7 +16,7 @@ import pathlib
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "common"))
 import wt_gen_inputs_snapshot as wt  # frozen copy, decoupled from wt500
 
 # Restrict the campaign machinery to the one eval_scaling capture.

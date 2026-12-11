@@ -22,6 +22,9 @@ import numpy as np
 from matplotlib import font_manager as fm
 from matplotlib.lines import Line2D
 
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
 import fig12_roofline as base
 
 HERE = Path(__file__).resolve().parent

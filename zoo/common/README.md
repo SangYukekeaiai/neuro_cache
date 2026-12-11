@@ -1,0 +1,26 @@
+# zoo/common: code that several tasks share
+
+A file lives here when two or more tasks in `zoo/` use it. A task imports from `lays`,
+from this folder and from itself, and from no other task. A script puts this folder on
+its import path itself, as `sys.path.insert(0, ...)` with the path to `zoo/common`.
+
+| File | What it is | Used by |
+|---|---|---|
+| `cache_grid.py` | The cache-grid builder: `examples/cache/base.json` crossed with the axes of `examples/cache/khkw_sweep.json` (`load_base`, `load_sweep`, `grid_for`, `full_grid`). `test_cache_grid.py` beside it keeps `examples/cache/khkw_grid.json` equal to `full_grid()`. The step that writes one grid file per line size is `write_grid` in `src/lays/pipeline.py`. | `zoo/demo_l2pf/compare_l2pf.py` |
+| `make_configs.py` | Step S0 of the scaling studies. Writes the configuration snapshot into `zoo/eval_scaling/configs/`: the architecture YAMLs `arch_<arch>_<side>_x<m>.yaml`, the mapspace folders `mapspaces_<arch>_<side>/`, the cache configs `cache_x<m>.json`, `sweep_config.json` and `provenance.json`. It takes no arguments. | The simulation study (the scripts at the top of `zoo/eval_scaling/`) reads all of them; the scheduler-only study (`zoo/eval_scaling/sched_scaling/make_configs.py`) reads the `x1` architecture YAMLs. |
+| `wt_gen_inputs_snapshot.py` | A frozen copy of the campaign's schedule generator (`zoo/wt500_fig3cfg/gen_inputs.py`), kept apart so that the scaling studies do not change when the campaign does. It solves the schedules of the chosen architectures into an output folder and writes their manifest. Its default folders are those of `zoo/eval_scaling/`. | Imported by `zoo/eval_scaling/gen_inputs.py` and `zoo/eval_scaling/sched_scaling/gen_inputs.py`, which both restrict it to the capture `B09/loas_vgg16_T4_n500`. |
+| `fig12_roofline.py` | Reads the raw rows of the EDP campaign into `extract.csv`, aggregates them per architecture, arm and workload, derives the compute and DRAM roofs and checks the points against them, and writes `roofline.csv`, the three-panel figure `fig12_roofline.png`/`.pdf` and a provenance note. By default it writes to `zoo/roofline/outputs/` and `zoo/roofline/docs/fig12_provenance.md`. | Imported by `zoo/roofline/fig_roofline_cacheA.py` and `zoo/roofline/fig_spad_cache_bars.py` (the roof and point loaders). |
+
+Run from the repository root:
+
+```bash
+PYTHONPATH=src python -m pytest zoo/common
+python zoo/common/make_configs.py
+python zoo/common/fig12_roofline.py <rows_dir>
+```
+
+`make_configs.py` reads the campaign mapspaces in `zoo/wt500_fig3cfg/mapspaces/` and the
+cache template `examples/cache/base.json`, and it needs the capture's `meta.json` under
+the trace root named in the file to write `provenance.json`. `fig12_roofline.py` needs
+the raw campaign rows, which are kept outside the repository; the folder in its
+docstring holds the rows the figure is drawn from.

@@ -12,8 +12,8 @@ import pathlib
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
-import wt_gen_inputs_snapshot as wt  # noqa: E402  (frozen copy in ../)
+sys.path.insert(0, str(HERE.parents[1] / "common"))
+import wt_gen_inputs_snapshot as wt  # noqa: E402  (frozen copy in zoo/common/)
 
 wt.CAPTURE_RELATIVE_DIRS = ("B09/loas_vgg16_T4_n500",)
 

@@ -17,9 +17,10 @@ from typing import Any
 import yaml
 
 
-HERE = Path(__file__).resolve().parent
-REPO = HERE.parents[1]
-CFG = HERE / "configs"
+REPO = Path(__file__).resolve().parents[2]
+# The task this script writes for: its configs/ and the paths recorded relative to it.
+TASK = REPO / "zoo" / "eval_scaling"
+CFG = TASK / "configs"
 
 ARCHES = ("spinalflow", "ptb", "loas", "prosperity", "gustavsnn")
 SIDES = ("single", "multi")
@@ -279,7 +280,7 @@ def _write_provenance() -> Path:
         },
         "source_mapspaces": sources,
         "generated": {
-            "script": "zoo/eval_scaling/make_configs.py",
+            "script": "zoo/common/make_configs.py",
             "architectures": list(ARCHES),
             "sides": list(SIDES),
             "multipliers": list(MULTIPLIERS),
@@ -350,8 +351,8 @@ def main() -> None:
                         "arch": arch,
                         "side": side,
                         "multiplier": multiplier,
-                        "arch_yaml": arch_path.relative_to(HERE).as_posix(),
-                        "mapspace_dir": mapspace_dir.relative_to(HERE).as_posix(),
+                        "arch_yaml": arch_path.relative_to(TASK).as_posix(),
+                        "mapspace_dir": mapspace_dir.relative_to(TASK).as_posix(),
                         "total_weight_bytes": 1048576 * multiplier,
                     }
                 )

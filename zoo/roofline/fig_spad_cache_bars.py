@@ -27,6 +27,9 @@ from matplotlib.patches import Patch
 
 import csv
 
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
 import fig12_roofline as base
 
 HERE = Path(__file__).resolve().parent
