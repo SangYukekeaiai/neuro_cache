@@ -18,6 +18,10 @@ outputs/
 # rows and their aggregate); the scheduler-only table and figure stay tracked.
 zoo/eval_scaling/results/s1/
 zoo/eval_scaling_sim/results/
+# Untracked results of the two roofline tasks (the summary of the raw campaign
+# rows, the figures and the provenance note that run.py and plot.py write).
+zoo/eval_roofline/results/
+zoo/eval_spad_cache/results/
 
 # Slurm job stdout/stderr
 logs/

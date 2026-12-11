@@ -13,7 +13,7 @@ The input's ``sample_XXX`` directory is the sample identity.  The CSV sample
 field is checked against that directory name; the directory remains the
 authoritative identity because each file is a one-sample report.
 
-The first invocation parses the large raw rows into ``outputs/extract.csv``;
+The first invocation parses the large raw rows into ``results/extract.csv``;
 later invocations reuse that compact extract.  Pass ``--refresh`` to rebuild
 it from the raw fetch.
 """
@@ -868,9 +868,9 @@ per-second units, including `Performance [Operations/s]` and
 ## Generated files
 
 - `{extract_display}`
-- `zoo/roofline/outputs/roofline.csv`
-- `zoo/roofline/outputs/fig12_roofline.png`
-- `zoo/roofline/outputs/fig12_roofline.pdf`
+- `zoo/eval_roofline/results/roofline.csv`
+- `zoo/eval_roofline/results/fig12_roofline.png`
+- `zoo/eval_roofline/results/fig12_roofline.pdf`
 """
     path.write_text(text)
 
@@ -886,9 +886,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--mapspace-dir", type=Path, default=DEFAULT_MAPSPACE_DIR,
                         help=f"wt500 mapspace directory (default: {DEFAULT_MAPSPACE_DIR})")
     parser.add_argument("--output-dir", type=Path,
-                        default=Path(__file__).resolve().parents[1] / "roofline" / "outputs")
+                        default=Path(__file__).resolve().parents[1] / "eval_roofline" / "results")
     parser.add_argument("--provenance", type=Path,
-                        default=Path(__file__).resolve().parents[1] / "roofline" / "docs" / "fig12_provenance.md")
+                        default=Path(__file__).resolve().parents[1] / "eval_roofline" / "docs" / "fig12_provenance.md")
     parser.add_argument("--refresh", action="store_true",
                         help="reparse raw rows into extract.csv before Stage 2")
     args = parser.parse_args(argv)

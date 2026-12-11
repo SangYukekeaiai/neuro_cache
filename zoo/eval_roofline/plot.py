@@ -3,14 +3,14 @@
 Replaces the 3-panel fig12_roofline view for the paper: one panel, the three
 benchmarks whose cacheA benefit is unambiguous across all five architectures
 (A02 spikformer: geomean OI x11.9 at P x0.99; C01 dvs128-gesture: OI x9.6,
-P x1.39; C01 cifar10-dvs: OI x4.4, P x1.05 -- computed from outputs/
+P x1.39; C01 cifar10-dvs: OI x4.4, P x1.05 -- computed from results/
 roofline.csv). Arm notation: spad = open ring, cacheA = filled, one thin gray
 connector per (arch, benchmark) pair showing the shift. Marker shape = arch,
 color = benchmark (Okabe-Ito). Error bars: CI95 over n=23 complete samples
 (from fig12_roofline's aggregate). Roofs and points reuse fig12_roofline's
 own loaders -- nothing is recomputed here.
 
-Run: conda run -n <env> python fig_roofline_cacheA.py
+Run: conda run -n <env> python plot.py
 """
 from pathlib import Path
 
@@ -28,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
 import fig12_roofline as base
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE / "outputs"
+OUT = HERE / "results"
 
 KEEP_WORKLOADS = (
     "A02/spikformer_4_384_cifar100_T4_n500",
@@ -163,7 +163,7 @@ def main() -> None:
     fig.savefig(OUT / "fig_roofline_cacheA.png", bbox_inches="tight", pad_inches=0.02, dpi=300)
     n_set = {int(p["n_samples"]) for p in points}
     print(f"points: {len(points)}; n per point: {sorted(n_set)}; font: {family}")
-    print("wrote outputs/fig_roofline_cacheA.pdf / .png")
+    print("wrote results/fig_roofline_cacheA.pdf / .png")
 
 
 if __name__ == "__main__":

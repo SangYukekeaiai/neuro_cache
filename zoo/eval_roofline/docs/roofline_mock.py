@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mock of the RQ3 roofline figure (zoo/roofline/docs/plan.md) - FAKE numbers.
+"""Mock of the RQ3 roofline figure (zoo/eval_roofline/docs/plan.md) - FAKE numbers.
 
 Axes/roofs per plan: P = SOP/cycle, OI = SOP/DRAM payload byte,
 compute roof 64 SOP/cycle (16 nodes x 4 PEs), BW roof 128 B/cycle.

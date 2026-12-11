@@ -12,7 +12,7 @@ prose geomeans, but not drawn.
 Error bars: 95% Student-t CI over the n=23 complete samples.
 cacheB is excluded (kept out of the paper's spad-vs-cache comparison).
 
-Run: conda run -n base python fig_spad_cache_bars.py
+Run: conda run -n base python plot.py
 """
 import math
 from pathlib import Path
@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
 import fig12_roofline as base
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE / "outputs"
+OUT = HERE / "results"
 # ASAP7 1 GHz repriced whole-model EDP (zoo/fig12_edp/stokes/asap7_reprice.py)
 EDP_DIR = HERE.parent / "fig12_edp/stokes/results_asap7_20261116"
 
@@ -212,7 +212,7 @@ def main() -> None:
     worst = min(((arch, wl, base._ci(r["perf"])[0]) for (arch, wl), r in ratios.items()),
                 key=lambda t: t[2])
     print(f"weakest perf case: {worst[0]} on {worst[1]}: x{worst[2]:.3f}")
-    print("wrote outputs/fig_spad_cache_bars.pdf / .png")
+    print("wrote results/fig_spad_cache_bars.pdf / .png")
 
 
 if __name__ == "__main__":
