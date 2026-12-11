@@ -16,7 +16,7 @@
 set -euo pipefail
 
 KIT="${KIT:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
-REPO="${REPO:-$(cd "$KIT/../../.." && pwd)}"
+REPO="${REPO:-$(cd "$KIT/../../../.." && pwd)}"
 STAGE="${STAGE:-$HOME/snn_edp_stokes_20261114}"
 CONDA="${CONDA:-/apps/anaconda/anaconda-2024.10/bin/conda}"
 ENV_PATH="${ENV_PATH:-$STAGE/env}"

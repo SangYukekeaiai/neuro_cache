@@ -21,7 +21,7 @@ KIT = Path(__file__).resolve().parent
 sys.path.insert(0, str(KIT))
 from make_sweep_manifest import BASE_CONFIG, atomic_json, digest, load_json, trailer  # noqa: E402
 
-REPO_DEFAULT = KIT.parents[2]
+REPO_DEFAULT = KIT.parents[3]
 ARCH = "loas"
 WORKLOAD = "spikinglm_t4_T4_n500"
 SAMPLE_COUNT = 10

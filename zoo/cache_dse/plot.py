@@ -7,7 +7,7 @@ BETTER than our design, RIGHT when worse. Whiskers: 95% Student-t CI over
 the 10 paired samples. Hit rates are layer means (per-layer access counts
 are not in the extract); performance and energy are whole-model sums.
 
-Run: conda run -n gurobi python fig_dse_tornado.py
+Run: conda run -n gurobi python plot.py
 """
 import csv
 import math

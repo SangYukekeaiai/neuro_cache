@@ -18,7 +18,7 @@ from typing import Any
 
 
 KIT = Path(__file__).resolve().parent
-REPO_DEFAULT = KIT.parents[2]
+REPO_DEFAULT = KIT.parents[3]
 ARCH = "loas"
 TRACE_RELATIVE_DIR = Path("B09/loas_vgg16_T4_n500")
 LAYER_COUNT = 13

@@ -47,7 +47,7 @@ so Slurm's relative stdout/stderr paths stay beside the retained traces:
 ```bash
 STAGE="${STAGE:-$HOME/snn_edp_stokes_20261114}"
 REPO="${REPO:-$STAGE/neuro_cache_wcache}"
-KIT="${KIT:-$REPO/zoo/cache_dse/stokes_kit}"
+KIT="${KIT:-$REPO/zoo/cache_dse/jobs/stokes}"
 PHASE_A_OUT="$STAGE/cache_dse_stokes_phase_a"
 mkdir -p "$PHASE_A_OUT"
 cd "$PHASE_A_OUT"
@@ -63,7 +63,7 @@ before either array is submitted.
 ```bash
 STAGE="$HOME/snn_edp_stokes_20261114"
 REPO="$STAGE/neuro_cache_wcache"
-KIT="$REPO/zoo/cache_dse/stokes_kit"
+KIT="$REPO/zoo/cache_dse/jobs/stokes"
 TRACE_ROOT="$HOME/loas10_20261116"
 OUT="$TRACE_ROOT/cache_dse"
 CONDA=/apps/anaconda/anaconda-2024.10/bin/conda

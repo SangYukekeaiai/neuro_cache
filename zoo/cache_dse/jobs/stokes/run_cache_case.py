@@ -152,7 +152,7 @@ def run_sweep_case(manifest: dict[str, Any], case: dict[str, Any], force: bool) 
     partial = csv_path.with_name(csv_path.name + ".part")
     partial.unlink(missing_ok=True)
     env = {**os.environ, **THREAD_ENV, "PYTHONDONTWRITEBYTECODE": "1"}
-    repo = Path(manifest["repo"]) if "repo" in manifest else Path(__file__).resolve().parents[2]
+    repo = Path(manifest["repo"]) if "repo" in manifest else Path(__file__).resolve().parents[3]
     env["TMPDIR"] = env.get("TMPDIR", "/dev/shm")
     command = [str(binary), "--trace", trace["path"], "--config", str(config_path),
                "--arm", "cache", "--header", "--out", str(partial), "--run-id",
@@ -206,7 +206,7 @@ def run_prepass(manifest: dict[str, Any], trace_index: int, force: bool) -> str:
     access_part.unlink(missing_ok=True); csv_part.unlink(missing_ok=True)
     env = {**os.environ, **THREAD_ENV, "PYTHONDONTWRITEBYTECODE": "1",
            "TMPDIR": os.environ.get("TMPDIR", "/dev/shm")}
-    repo = Path(manifest["repo"]) if "repo" in manifest else Path(__file__).resolve().parents[2]
+    repo = Path(manifest["repo"]) if "repo" in manifest else Path(__file__).resolve().parents[3]
     command = [str(binary), "--trace", trace["path"], "--config", str(config_path),
                "--arm", "cache", "--header", "--out", str(csv_part),
                "--access-log", str(access_part), "--run-id",

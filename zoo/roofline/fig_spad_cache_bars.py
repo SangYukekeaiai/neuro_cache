@@ -37,7 +37,7 @@ OUT = HERE / "outputs"
 # ASAP7 1 GHz repriced whole-model EDP (zoo/fig12_edp/stokes/asap7_reprice.py)
 EDP_DIR = HERE.parent / "fig12_edp/stokes/results_asap7_20261116"
 
-# same palette as zoo/cache_dse/stokes_kit/plot.py GROUP_COLOUR
+# same palette as zoo/cache_dse/jobs/stokes/plot.py GROUP_COLOUR
 ARCH_COLOUR = {"gustavsnn": "#444444", "loas": "#4477aa", "prosperity": "#228833",
                "ptb": "#aa3377", "spinalflow": "#ee6677"}
 WORKLOADS = [  # label: dataset on top, model below

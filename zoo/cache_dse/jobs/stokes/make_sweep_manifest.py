@@ -14,7 +14,7 @@ from typing import Any
 
 
 KIT = Path(__file__).resolve().parent
-REPO_DEFAULT = KIT.parents[2]
+REPO_DEFAULT = KIT.parents[3]
 TRACE_ROOT_DEFAULT = Path.home() / "loas10_20261116"
 ARCH = "loas"
 WORKLOAD = "loas_vgg16_T4_n500"

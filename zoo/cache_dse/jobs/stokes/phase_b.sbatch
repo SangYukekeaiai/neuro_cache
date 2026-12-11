@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#SBATCH --job-name=t71-cache-oracle
+#SBATCH --job-name=t71-cache-dse
 #SBATCH --account=dwu2
 #SBATCH --partition=normal
 #SBATCH --qos=normal
@@ -8,14 +8,14 @@
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=8G
 #SBATCH --time=01:00:00
-#SBATCH --array=0-119%250
+#SBATCH --array=0-999%250
 #SBATCH --propagate=NONE
-#SBATCH --output=t71-cache-oracle-%A_%a.out
-#SBATCH --error=t71-cache-oracle-%A_%a.err
+#SBATCH --output=t71-cache-dse-%A_%a.out
+#SBATCH --error=t71-cache-dse-%A_%a.err
 
 set -euo pipefail
 KIT="${KIT:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
-REPO="${REPO:-$(cd "$KIT/../../.." && pwd)}"
+REPO="${REPO:-$(cd "$KIT/../../../.." && pwd)}"
 CONDA="${CONDA:-/apps/anaconda/anaconda-2024.10/bin/conda}"
 ENV_PATH="${ENV_PATH:-$HOME/snn_edp_stokes_20261114/env}"
 MANIFEST="${MANIFEST:?set MANIFEST to the generated cache-DSE manifest}"
@@ -31,5 +31,5 @@ export TMPDIR=/dev/shm
 
 cd "$REPO"
 setsid "$CONDA" run --no-capture-output -p "$ENV_PATH" python -B \
-  "$KIT/run_cache_case.py" --manifest "$MANIFEST" --prepass \
-  --trace-index "$SLURM_ARRAY_TASK_ID"
+  "$KIT/run_cache_case.py" --manifest "$MANIFEST" \
+  --case-index "$((SLURM_ARRAY_TASK_ID + ${CASE_OFFSET:-0}))"
