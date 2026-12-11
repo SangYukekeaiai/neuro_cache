@@ -12,7 +12,7 @@ INPUT_TRACE = pathlib.Path(__file__).resolve().parents[1] / "examples/input_trac
 
 
 def test_pre_gemm_3x3_workloads_match_frozen_reference():
-    golden = json.loads(pathlib.Path(__file__).with_name("trace_3x3.golden").read_text())
+    golden = json.loads((pathlib.Path(__file__).with_name("data") / "trace_3x3.golden").read_text())
     assert golden["reference_blob"] and golden["cases"]
     for case in golden["cases"]:
         m = {"layers": {"conv": case["shape"]}, "layer_params": {"conv": case["params"]}}

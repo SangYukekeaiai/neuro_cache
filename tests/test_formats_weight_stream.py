@@ -4,7 +4,7 @@ Checks the WCTS byte layout (docs/atlas/cachesim_native.md section 1.7), with `i
 added beside burst_dim and burst_stride (coordinator ruling Q-D), which puts
 the fixed header at 56 bytes and n_addr_fields at offset 40.
 
-Run: PYTHONPATH=src python tests/test_stream_writer.py
+Run: PYTHONPATH=src python tests/test_formats_weight_stream.py
 """
 import io
 import json
@@ -350,4 +350,4 @@ if __name__ == "__main__":
     test_stream_weight_trace_refuses_a_non_cout_burst_dim()
     test_write_stream_header_refuses_burst_dim_outside_0_to_3()
     test_write_tile_frame_requires_burst_dim()
-    print("test_stream_writer: OK")
+    print("test_formats_weight_stream: OK")

@@ -319,11 +319,11 @@ All are pytest tests; `pip install -e .` (pyproject.toml:10-14) puts `src/`
 packages on the import path.
 
 - tests/test_nocsim_cli.py: `python -m lays.nocsim --help` exits 0 and lists `--weight-trace` (:18-21); `load_step_cycles` refuses a `format` other than `step_cycles_v1` (:24-31); `main` returns 2 with "error loading weight trace" for such a file (:34-46), run on the tracked `examples/schedules/loas/vgg16_T4_n5/layer_08_features_27.json`.
-- tests/test_step_cycles.py: `save_step_cycles` then `load_step_cycles` round trip on a hand-built two-tile trace (:23-32); `StepCycles.check_against` names the mismatched field (:35-44).
-- tests/test_weight_trace_gen_cli.py: `test_save_step_cycles_writes_only_what_nocsim_reads` (:122), the writer side of the same file.
-- tests/test_flits_per_packet.py: `test_eventsim_uses_python_flits_per_packet` (:36). `_unicast_cycles(size, tmp_path)` (:26) writes a one-row CSV (a GB-free unicast, PE 0 -> PE 1 on a 4x4 mesh, `--dram-port 33`) and runs the built binary; the cycle difference between sizes 20 and 10, divided by 10, must equal Python's `FLITS_PER_PACKET`. This also catches a binary that is stale against constants.h. Skips if the binary is missing (tests/test_flits_per_packet.py:37-38).
-- tests/test_eventsim_deps.py: hand-written CSVs check that deps delay successors across actors (:45), same-actor chains are unchanged (:53), independent sends overlap (:60), fan-in takes the max (:68), chains add up (:77). The whole module skips if the binary is missing (:29-30).
-- tests/test_weight_resend.py: `StepInfo.weight_changes` sends equal the reloads the schedule calls for, over the tracked schedules under `examples/schedules/loas` (:37, `test_campaign` :55), plus a synthetic nest (`test_synthetic` :81).
+- tests/test_formats_step_cycles.py: `save_step_cycles` then `load_step_cycles` round trip on a hand-built two-tile trace (:23-32); `StepCycles.check_against` names the mismatched field (:35-44).
+- tests/test_tracer_cli.py: `test_save_step_cycles_writes_only_what_nocsim_reads` (:122), the writer side of the same file.
+- tests/test_nocsim_flits_per_packet.py: `test_eventsim_uses_python_flits_per_packet` (:36). `_unicast_cycles(size, tmp_path)` (:26) writes a one-row CSV (a GB-free unicast, PE 0 -> PE 1 on a 4x4 mesh, `--dram-port 33`) and runs the built binary; the cycle difference between sizes 20 and 10, divided by 10, must equal Python's `FLITS_PER_PACKET`. This also catches a binary that is stale against constants.h. Skips if the binary is missing (tests/test_nocsim_flits_per_packet.py:37-38).
+- tests/test_nocsim_eventsim_deps.py: hand-written CSVs check that deps delay successors across actors (:45), same-actor chains are unchanged (:53), independent sends overlap (:60), fan-in takes the max (:68), chains add up (:77). The whole module skips if the binary is missing (:29-30).
+- tests/test_nocsim_weight_resend.py: `StepInfo.weight_changes` sends equal the reloads the schedule calls for, over the tracked schedules under `examples/schedules/loas` (:37, `test_campaign` :55), plus a synthetic nest (`test_synthetic` :81).
 
 ---
 
@@ -334,7 +334,7 @@ packages on the import path.
 2. `sim.run` and `decode()` (src/lays/nocsim/sim.py:72, src/lays/formats/sched_to_tracer_noc_decode.py:112): the Gurobi path has no caller in the tree; `y` arg is unused (src/lays/nocsim/sim.py:77).
 3. `encode_core_id` (src/lays/formats/shared_tiles.py:61): no caller in src/, scripts/ or tests/.
 4. `combine`'s `compute_model`/`trace` parameters (src/lays/nocsim/combine.py:127-128): no caller passes them (the CLI never does).
-5. `StepCycles.check_against` (src/lays/formats/tracer_to_noc_step_cycles.py:94) has no caller outside tests/test_step_cycles.py:44. The CLI keeps only `.by_step` (src/lays/nocsim/__main__.py:110), so a step-cycles file from another layer or schedule is accepted whenever its `(dram_i, noc_i)` keys cover every step of this schedule; otherwise combine raises the `KeyError` of src/lays/nocsim/combine.py:333-338.
+5. `StepCycles.check_against` (src/lays/formats/tracer_to_noc_step_cycles.py:94) has no caller outside tests/test_formats_step_cycles.py:44. The CLI keeps only `.by_step` (src/lays/nocsim/__main__.py:110), so a step-cycles file from another layer or schedule is accepted whenever its `(dram_i, noc_i)` keys cover every step of this schedule; otherwise combine raises the `KeyError` of src/lays/nocsim/combine.py:333-338.
 
 **Duplicated logic**
 6. Dim-totals helper: one definition, `dim_totals` (src/lays/formats/sched_to_tracer_noc_decode.py:314), imported by src/lays/nocsim/combine.py, src/lays/formats/sched_to_tracer_noc_steps.py, src/lays/formats/shared_tiles.py and src/lays/nocsim/dense_model.py; an inline loop computes the same at src/lays/formats/sched_to_tracer_noc_decode.py:288-290.

@@ -275,7 +275,7 @@ def main():
             "slurm/harness.py", "slurm/shard_cases.py", "slurm/run_array.sbatch",
             "slurm/merge_results.py", "slurm/rerun_missing.py", "slurm/assemble_shards.py")],
         "source_files": [record(REPO / name) for name in (
-            "src/lays/nocsim/combine.py", "tests/test_weight_dependencies.py",
+            "src/lays/nocsim/combine.py", "tests/test_nocsim_weight_dependencies.py",
             "src/lays/tracer/__main__.py", "src/lays/tracer/generate.py", "src/lays/tracer/stream.py",
             "src/lays/tracer/include/archmodels/spinalflow/SpinalFlowGen.h",
             "src/lays/tracer/include/archmodels/spinalflow/native_bridge.py", "src/lays/formats/input_to_sched_tracer_workload.py")],

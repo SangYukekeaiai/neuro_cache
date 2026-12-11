@@ -442,7 +442,7 @@ second; each line number below is in the file its name is in.
     reads v3 vs v2 off `trace.arch` (:219) and threads the choice to the header
     (:230) and every frame (:236). A non-COUT stream has to be
     written with `write_stream_header` + `write_tile_frame` directly (only
-    `tests/test_stream_writer.py` does).
+    `tests/test_formats_weight_stream.py` does).
 - `zoo/common/cache_grid.py` (49 lines): `BASE_JSON` :8, `SWEEP_JSON` :9; `grid_for(line_bytes)`
   :20 sets `cin_block = line_bytes // (cout_block * weight_bytes)` (:30) and
   then branches on the sweep's optional `l2_prefetch` key (:31): absent, it
@@ -758,24 +758,24 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
 
 ### 2.12 `tests/` (pytest)
 
-- `tests/test_trace.py`: `build_workload_from_trace` takes COUT from `layer_params`
+- `tests/test_tracer_trace.py`: `build_workload_from_trace` takes COUT from `layer_params`
   (:24), refuses missing or non-int params (:30-71), excludes 1x1 and
   stride-2 layers with a reason (:42), and the stored resnet19 meta chains
   as the network does (:73, :88).
 - `tests/test_scheduler_cli.py`: `solve-trace` skips a cached schedule without
   importing `gurobipy` (:11), defaults loas to the 16-node arch (:25), and
   applies `--layers` per dir (:33).
-- `tests/test_weight_trace_gen_cli.py`: `check_schedule_matches_trace` passes and
+- `tests/test_tracer_cli.py`: `check_schedule_matches_trace` passes and
   refuses (:45-74), one-combo mode and `--all-layers` refuse a stale schedule
   even when outputs exist (:93, :102), step-cycles write and read (:122-145), and `gen --stream`
   on R9 sample 0 matches a SHA-256 (:152-170; skips without `loasgen`).
-- `tests/test_step_cycles.py`: `save_step_cycles` / `load_step_cycles` round trip
+- `tests/test_formats_step_cycles.py`: `save_step_cycles` / `load_step_cycles` round trip
   (:23) and `StepCycles.check_against` (:35).
-- `tests/test_stream_writer.py` (14 tests): WCTS byte layout and rejection rules
+- `tests/test_formats_weight_stream.py` (14 tests): WCTS byte layout and rejection rules
   (:40-138), a Python reader `decode_stream` (:154), round trip of a
-  fixture from `src/lays/cachesim/examples` (`tests/test_stream_writer.py:217`), one
+  fixture from `src/lays/cachesim/examples` (`tests/test_formats_weight_stream.py:217`), one
   burst per axis 0..3 (:250), and the `burst_dim` refusals (:262-297).
-- `tests/test_stream_dump.py`: `emit_stream` dump is byte-identical, or a valid
+- `tests/test_tracer_stream_dump.py`: `emit_stream` dump is byte-identical, or a valid
   short stream when truncated (:26, :36).
 - `tests/test_nocsim_cli.py`: `python -m lays.nocsim --help` runs (:18); an unknown
   step-cycles `format` is refused (:24) and makes the CLI exit 2 (:34).
@@ -787,9 +787,9 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
   `load_grid` (:130), `schedules_for` without a solver (:145-163), `main`
   argument checks (:180), `check_bench` (:195-257), the commands
   `summary.md` records (:272), and `--layers all` (:311).
-- `tests/test_weight_resend.py`: a weight tile is resent only on a reload, on the
+- `tests/test_nocsim_weight_resend.py`: a weight tile is resent only on a reload, on the
   four tracked schedules (:55) and on a synthetic nest (:81).
-- `tests/test_flits_per_packet.py`, `tests/test_eventsim_deps.py`: eventsim checks that
+- `tests/test_nocsim_flits_per_packet.py`, `tests/test_nocsim_eventsim_deps.py`: eventsim checks that
   skip without the binary; see `docs/atlas/nocsim.md`.
 
 ### 2.13 Build and packaging
@@ -816,7 +816,7 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
 - `lays.scheduler.analysis` (`src/lays/scheduler/analysis/dram_permutation.py:31`,
   :43): no caller in `src/`, `scripts/` or `tests/`.
 - `StepCycles.check_against` `src/lays/formats/tracer_to_noc_step_cycles.py:94`: called only by
-  `tests/test_step_cycles.py:44`; `python -m lays.nocsim` reads only `.by_step`
+  `tests/test_formats_step_cycles.py:44`; `python -m lays.nocsim` reads only `.by_step`
   (`src/lays/nocsim/__main__.py:110`).
 - `ArchComputeModel` Protocol `src/lays/formats/shared_tiles.py:205`: its sole
   implementer `DenseStaticComputeModel` (`src/lays/nocsim/dense_model.py:32`)
@@ -846,7 +846,7 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
   `src/lays/tracer/generate.py:97-105`, :181-182, `src/lays/tracer/stream.py:58-68`.
 - The WCTS byte layout lives in three places: the writer's comment
   (`src/lays/formats/tracer_to_cache_weight_stream.py:29-40`), a Python reader in the tests
-  (`decode_stream`, `tests/test_stream_writer.py:154`), and the C++ reader.
+  (`decode_stream`, `tests/test_formats_weight_stream.py:154`), and the C++ reader.
 
 ### 3.3 Hardcoded paths and host values
 
@@ -914,7 +914,7 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
 
 - `src/lays/formats/tracer_to_noc_step_cycles.py:75` cites a `PROGRESS.md` under `src/lays/cachesim`,
   and :102 its entries B173/B179; no such file exists.
-- `tests/test_stream_dump.py:3` points at a shell test `test_stream_flag.sh`
+- `tests/test_tracer_stream_dump.py:3` points at a shell test `test_stream_flag.sh`
   that is not in `tests/`.
 - A "Phase D campaign plan" is cited in `src/lays/tracer/weight_trace.py:127`,
   `src/lays/tracer/stream.py:32`, `src/lays/tracer/__main__.py:117`, `src/lays/formats/tracer_to_cache_weight_stream.py:22` and

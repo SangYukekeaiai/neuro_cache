@@ -4,7 +4,7 @@ tests/test_stream_flag.sh pins the same contract end to end through the CLI,
 which needs a solved schedule and the input corpus. This one needs neither, so
 it can run anywhere: it calls the same emit_stream the --stream branch calls.
 
-Run: PYTHONPATH=src python tests/test_stream_dump.py
+Run: PYTHONPATH=src python tests/test_tracer_stream_dump.py
 """
 import io
 import pathlib
@@ -16,7 +16,7 @@ REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tests"))
 
 from lays.tracer.stream import emit_stream  # noqa: E402
-from test_stream_writer import load_fixture  # noqa: E402
+from test_formats_weight_stream import load_fixture  # noqa: E402
 
 FIXTURE = "loas_vgg16_layer01_v2.json"
 N_CORES = 8
@@ -53,4 +53,4 @@ def test_dump_trace_tiles_yields_a_valid_short_stream():
 if __name__ == "__main__":
     test_dump_is_byte_identical_to_the_stream()
     test_dump_trace_tiles_yields_a_valid_short_stream()
-    print("test_stream_dump: OK")
+    print("test_tracer_stream_dump: OK")
