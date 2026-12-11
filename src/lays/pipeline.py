@@ -14,7 +14,7 @@ write <out>/results.csv (one row per layer, sample and config) and
   python -m lays.pipeline [--run FILE] [--bench loas] [--layers all | V8 R9 ... | DIR/LAYER] [--jobs N]
   python -m lays.pipeline --verify-baseline [DIR]   check <out>/results.csv against DIR
   python -m lays.pipeline --check-bench BENCH       check examples/input_trace/BENCH (or a directory)
-                                                    against the contract in docs/REPRODUCE.md
+                                                    against the contract in README.md, "Input contract"
 
 The settings of a run come from a run file (default examples/runs/loas_demo.yaml);
 a flag given on the command line wins over the value in the file.
@@ -208,7 +208,7 @@ def check_inputs(bench, layers, samples):
 
 def check_bench(spec):
     """(problems, notes) for a benchmark directory against the input-trace
-    contract (docs/REPRODUCE.md): `spec` is a name under examples/input_trace/ or a
+    contract (README.md, "Input contract"): `spec` is a name under examples/input_trace/ or a
     directory path. Empty problems means every trace dir, meta.json and .npy
     is complete and the code knows the benchmark."""
     import numpy as np
@@ -263,7 +263,7 @@ def check_bench(spec):
             problems.append(f"{meta_path}: layers disagree on B (the sample count): "
                             + ", ".join(f"{n}={s[1]}" for n, s in shapes.items()))
         if "n_samples" not in m:
-            problems.append(f"{meta_path}: no 'n_samples' (the sample count B, see docs/REPRODUCE.md, Input contract)")
+            problems.append(f"{meta_path}: no 'n_samples' (the sample count B, see README.md, section \"Input contract\")")
         elif shapes and m["n_samples"] not in {s[1] for s in shapes.values()}:
             problems.append(f"{meta_path}: n_samples {m['n_samples']} differs from the layers' B")
         checked = {"layers": shapes, "layer_params": m.get("layer_params", {})}
