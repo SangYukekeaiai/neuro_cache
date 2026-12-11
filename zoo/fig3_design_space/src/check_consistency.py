@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cross-check the closed-form enumeration against the real Gurobi scheduler.
 
-Samples schedules from outputs/schedules.csv, pins each one's NodeLevel role
+Samples schedules from results/schedules.csv, pins each one's NodeLevel role
 assignment as a dataflow YAML (spatial roles become {spatial: N}, resident
 roles become an integer cap, role '-' dims are omitted and therefore barred),
 re-solves with `python -m lays.scheduler solve`, and asserts that the MIP and
@@ -18,7 +18,7 @@ enumerate.py agree:
 
 A dataflow YAML cannot pin the inter-node fanout -- the MIP picks it from the
 full objective -- so check 3 compares at the solver's chosen fanout rather
-than at the sampled row's.  Writes outputs/consistency.json.
+than at the sampled row's.  Writes results/consistency.json.
 """
 
 from __future__ import annotations
@@ -33,6 +33,8 @@ import tempfile
 from typing import Any, Dict, List, Set
 
 HERE = pathlib.Path(__file__).resolve().parent
+# The task folder: inputs/ and results/ sit beside src/.
+TASK = HERE.parent
 sys.path.insert(0, str(HERE))
 
 import importlib
@@ -107,11 +109,11 @@ def legal_fanouts(row: Dict[str, str], bounds, glb_caps) -> Set[int]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--arch", default=str(HERE / "arch.yaml"))
-    ap.add_argument("--layer", default=str(HERE / "layer.yaml"))
-    ap.add_argument("--schedules", default=str(HERE / "outputs" / "schedules.csv"))
-    ap.add_argument("--summary", default=str(HERE / "outputs" / "summary.json"))
-    ap.add_argument("--out", default=str(HERE / "outputs" / "consistency.json"))
+    ap.add_argument("--arch", default=str(TASK / "inputs" / "arch.yaml"))
+    ap.add_argument("--layer", default=str(TASK / "inputs" / "layer.yaml"))
+    ap.add_argument("--schedules", default=str(TASK / "results" / "schedules.csv"))
+    ap.add_argument("--summary", default=str(TASK / "results" / "summary.json"))
+    ap.add_argument("--out", default=str(TASK / "results" / "consistency.json"))
     ap.add_argument("--n", type=int, default=20)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--env", default="gurobi")

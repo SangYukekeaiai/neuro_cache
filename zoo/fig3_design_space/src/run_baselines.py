@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Solve the five published architectures on the Figure 3 arch + layer.
 
-Each architecture is a node-mapspace YAML under mapspaces/.  This runs the
+Each architecture is a node-mapspace YAML under inputs/mapspaces/.  This runs the
 real scheduler (`python -m lays.scheduler solve`, Gurobi) once per mapspace
 and records the delay term of its solution -- the marker position for the
 histogram in plot.py.
@@ -15,7 +15,7 @@ each solution is also reported against the closed-form identity
 
     delay = total_work / (PE_spatial x T_spatial x NoC_fanout)
 
-that enumerate.py uses.  Writes outputs/baselines.json.
+that enumerate.py uses.  Writes results/baselines.json.
 """
 
 from __future__ import annotations
@@ -30,7 +30,9 @@ import tempfile
 from typing import Any, Dict, List
 
 HERE = pathlib.Path(__file__).resolve().parent
-REPO = HERE.parents[1]
+# The task folder: inputs/ and results/ sit beside src/.
+TASK = HERE.parent
+REPO = HERE.parents[2]
 CONDA_ENV = "gurobi"
 
 
@@ -113,15 +115,15 @@ def _base_env() -> Dict[str, str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--arch", default=str(HERE / "arch.yaml"))
-    ap.add_argument("--layer", default=str(HERE / "layer.yaml"))
-    ap.add_argument("--mapspaces", default=str(HERE / "mapspaces"))
-    ap.add_argument("--out", default=str(HERE / "outputs" / "baselines.json"))
+    ap.add_argument("--arch", default=str(TASK / "inputs" / "arch.yaml"))
+    ap.add_argument("--layer", default=str(TASK / "inputs" / "layer.yaml"))
+    ap.add_argument("--mapspaces", default=str(TASK / "inputs" / "mapspaces"))
+    ap.add_argument("--out", default=str(TASK / "results" / "baselines.json"))
     ap.add_argument("--env", default=CONDA_ENV)
     args = ap.parse_args()
 
     arch, layer = pathlib.Path(args.arch), pathlib.Path(args.layer)
-    summary = json.loads((HERE / "outputs" / "summary.json").read_text())
+    summary = json.loads((TASK / "results" / "summary.json").read_text())
     total_work = summary["total_work"]
 
     rows: List[Dict[str, Any]] = []

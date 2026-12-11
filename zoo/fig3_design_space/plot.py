@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Paper Figure 3: latency distribution of every valid multi-node schedule.
 
-Reads outputs/schedules.csv (one row per valid schedule, written by
-enumerate.py), bins the latencies into 24 log-spaced bins, and marks where the
-five published architectures land according to outputs/baselines.json (the
-real Gurobi scheduler's delay term).  Writes fig3_design_space.pdf,
-fig3_design_space.png (300 dpi), caption.txt and provenance.json.
+Reads results/schedules.csv (one row per valid schedule, written by
+src/enumerate.py), bins the latencies into 24 log-spaced bins, and marks where the
+five published architectures land according to results/baselines.json (the
+real Gurobi scheduler's delay term).  Writes results/fig3_design_space.pdf,
+results/fig3_design_space.png (300 dpi), results/caption.txt and
+results/provenance.json.
 
 Style follows ../fig2_hw_n_sweep/plot.py: 3.375 in column width, 8 pt text,
 Gill Sans from the TTFs in that folder (with a reported fallback), y axis from
@@ -99,9 +100,9 @@ def load_latencies(csv_path: pathlib.Path) -> Counter:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--schedules", default=str(HERE / "outputs" / "schedules.csv"))
-    ap.add_argument("--summary", default=str(HERE / "outputs" / "summary.json"))
-    ap.add_argument("--baselines", default=str(HERE / "outputs" / "baselines.json"))
+    ap.add_argument("--schedules", default=str(HERE / "results" / "schedules.csv"))
+    ap.add_argument("--summary", default=str(HERE / "results" / "summary.json"))
+    ap.add_argument("--baselines", default=str(HERE / "results" / "baselines.json"))
     ap.add_argument("--stem", default="fig3_design_space")
     ap.add_argument("--commit", default=_head_commit(),
                     help="commit recorded in provenance.json (default: git HEAD)")
@@ -173,7 +174,7 @@ def main() -> int:
 
     outputs = []
     for suffix in ("pdf", "png"):
-        path = HERE / f"{args.stem}.{suffix}"
+        path = HERE / "results" / f"{args.stem}.{suffix}"
         fig.savefig(path, dpi=300, bbox_inches="tight", pad_inches=0.02,
                     metadata={"CreationDate": None} if suffix == "pdf" else None)
         outputs.append(path)
@@ -217,7 +218,7 @@ def main() -> int:
         f"mapspace ({marker_text} iterations), i.e. {gap_text} the best "
         "schedule this hardware admits.\n"
     )
-    (HERE / "caption.txt").write_text(caption)
+    (HERE / "results" / "caption.txt").write_text(caption)
 
     provenance = {
         "figure": args.stem,
@@ -226,22 +227,22 @@ def main() -> int:
         "repo": str(REPO),
         "command": "conda run -n gurobi python zoo/fig3_design_space/plot.py",
         "regenerate_all": [
-            "conda run -n gurobi python zoo/fig3_design_space/enumerate.py",
-            "python3 zoo/fig3_design_space/run_baselines.py",
-            "python3 zoo/fig3_design_space/check_consistency.py",
+            "conda run -n gurobi python zoo/fig3_design_space/src/enumerate.py",
+            "python3 zoo/fig3_design_space/src/run_baselines.py",
+            "python3 zoo/fig3_design_space/src/check_consistency.py",
             "conda run -n gurobi python zoo/fig3_design_space/plot.py",
         ],
         "inputs": {
-            "arch": "zoo/fig3_design_space/arch.yaml",
-            "layer": "zoo/fig3_design_space/layer.yaml",
+            "arch": "zoo/fig3_design_space/inputs/arch.yaml",
+            "layer": "zoo/fig3_design_space/inputs/layer.yaml",
             "mapspaces": sorted(
                 str(p.relative_to(REPO))
-                for p in (HERE / "mapspaces").glob("*.yaml")
+                for p in (HERE / "inputs" / "mapspaces").glob("*.yaml")
             ),
             "schedules_csv": str(pathlib.Path(args.schedules).relative_to(REPO)),
             "summary_json": str(pathlib.Path(args.summary).relative_to(REPO)),
             "baselines_json": str(pathlib.Path(args.baselines).relative_to(REPO)),
-            "consistency_json": "zoo/fig3_design_space/outputs/consistency.json",
+            "consistency_json": "zoo/fig3_design_space/results/consistency.json",
             "fonts": str(FONT_DIR.relative_to(REPO)),
         },
         "font_family_used": family,
@@ -260,9 +261,9 @@ def main() -> int:
         "outputs": [str(p.relative_to(REPO)) for p in outputs],
         "git_status_clean_for_inputs": _git_status(),
     }
-    (HERE / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
-    print(HERE / "caption.txt")
-    print(HERE / "provenance.json")
+    (HERE / "results" / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
+    print(HERE / "results" / "caption.txt")
+    print(HERE / "results" / "provenance.json")
     print(f"{n_sched:,} schedules, {int((heights > 0).sum())}/{N_BINS} bins occupied, "
           f"markers: {marker_text}")
     return 0

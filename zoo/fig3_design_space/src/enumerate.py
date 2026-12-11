@@ -27,8 +27,8 @@ enforces, so no Gurobi solve is needed:
   * latency = total work / (PE_spatial x T_spatial x NoC_fanout), i.e. the
     product of every temporally-assigned factor (metrics.py _eval_delay).
 
-Outputs outputs/schedules.csv (one row per valid schedule) and
-outputs/summary.json.  Run `python3 enumerate.py --self-check` for the
+Outputs results/schedules.csv (one row per valid schedule) and
+results/summary.json.  Run `python3 src/enumerate.py --self-check` for the
 assertion-based check of the model.
 """
 
@@ -44,6 +44,8 @@ from typing import Dict, List, Tuple
 import yaml
 
 HERE = pathlib.Path(__file__).resolve().parent
+# The task folder: inputs/ and results/ sit beside src/.
+TASK = HERE.parent
 DIMS = ["KH", "KW", "CIN", "COUT", "HO", "WO", "T"]
 T_IDX = DIMS.index("T")
 
@@ -269,9 +271,9 @@ def self_check():
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--layer", default=str(HERE / "layer.yaml"))
-    ap.add_argument("--arch", default=str(HERE / "arch.yaml"))
-    ap.add_argument("--out-dir", default=str(HERE / "outputs"))
+    ap.add_argument("--layer", default=str(TASK / "inputs" / "layer.yaml"))
+    ap.add_argument("--arch", default=str(TASK / "inputs" / "arch.yaml"))
+    ap.add_argument("--out-dir", default=str(TASK / "results"))
     ap.add_argument("--no-csv", action="store_true",
                     help="count only; skip writing schedules.csv")
     ap.add_argument("--self-check", action="store_true")
