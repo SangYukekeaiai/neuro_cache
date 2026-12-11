@@ -31,4 +31,4 @@ The table SHA is in output_paths.json and every row. Receipts explicitly pin thi
 
 Model tests run in the archx checkout; runner tests run separately in neuro_cache_wcache to avoid their different `zoo` namespaces colliding during collection. Final logs: `model_tests.log` (16 passed) and `runner_tests.log` (9 passed).
 
-The EDP figure uses absolute mJ·ms on a log axis, all15 bars, sample count1 and no error bars. Gill Sans is unavailable; the existing Cantarell humanist sans is used. PDF and300dpi PNG are under `../../figures/layer8_dummy_edp.*`; caption and figure provenance are saved beside them.
+The EDP figure uses absolute mJ·ms on a log axis, all15 bars, sample count1 and no error bars. Gill Sans is unavailable; the existing Cantarell humanist sans is used. `plot.py` writes the PDF and300dpi PNG to `../../figures/layer8_dummy_edp.*`, with the caption and figure provenance beside them.
