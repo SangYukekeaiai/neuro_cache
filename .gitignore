@@ -22,6 +22,8 @@ zoo/eval_scaling_sim/results/
 # rows, the figures and the provenance note that run.py and plot.py write).
 zoo/eval_roofline/results/
 zoo/eval_spad_cache/results/
+# The Gill Sans files a reader copies in for Figures 2 and 3; they are not distributed.
+zoo/fig2_hw_n_sweep/inputs/fonts/
 
 # Slurm job stdout/stderr
 logs/

@@ -12,6 +12,7 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 from gen_inputs import (
     HARDWARE_SIZES, NETWORKS, REPO, ROOT, SAMPLE_COUNT, SAMPLE_SEED, SAMPLE_TOTAL,
     SAMPLES, arch_path, schedule_cache, schedule_path, workloads,

@@ -134,31 +134,39 @@ interpreter is `/lustre/fs1/home/ya867177/.venvs/neuro_cache_wcache/bin/python`.
 PY=/lustre/fs1/home/ya867177/.venvs/neuro_cache_wcache/bin/python
 make -C src/lays/tracer/include/archmodels/spinalflow
 make -C src/lays/nocsim/eventsim
-PYTHONPATH=src $PY zoo/fig2_hw_n_sweep/check_replay.py
-PYTHONPATH=src $PY zoo/fig2_hw_n_sweep/gen_inputs.py
-PYTHONPATH=src:zoo/fig2_hw_n_sweep/slurm $PY zoo/fig2_hw_n_sweep/slurm/shard_cases.py \
+PYTHONPATH=src $PY zoo/fig2_hw_n_sweep/src/check_replay.py
+PYTHONPATH=src $PY zoo/fig2_hw_n_sweep/src/gen_inputs.py
+PYTHONPATH=src:zoo/fig2_hw_n_sweep/jobs/stokes $PY zoo/fig2_hw_n_sweep/jobs/stokes/shard_cases.py \
   --batch-samples --num-shards 250 --cases-per-shard 100 \
   --output-dir zoo/fig2_hw_n_sweep/outputs/slurm/n500-cases \
   --shard-root zoo/fig2_hw_n_sweep/outputs/slurm/n500-runs
 # shard_cases.py prints the exact sbatch line; SHARDS is the shard count it reports
 SHARDS=<shards printed above>
 sbatch --partition=normal --time=90:00 --cpus-per-task=4 --array=0-$((SHARDS-1))%$SHARDS \
-  zoo/fig2_hw_n_sweep/slurm/run_array.sbatch \
+  zoo/fig2_hw_n_sweep/jobs/stokes/run_array.sbatch \
   --case-dir zoo/fig2_hw_n_sweep/outputs/slurm/n500-cases \
   --shard-root zoo/fig2_hw_n_sweep/outputs/slurm/n500-runs \
   --batch-samples
-PYTHONPATH=src:zoo/fig2_hw_n_sweep/slurm $PY zoo/fig2_hw_n_sweep/slurm/assemble_shards.py \
+PYTHONPATH=src:zoo/fig2_hw_n_sweep/jobs/stokes $PY zoo/fig2_hw_n_sweep/jobs/stokes/assemble_shards.py \
   --manifest zoo/fig2_hw_n_sweep/outputs/slurm/n500-cases/manifest.json \
   --source zoo/fig2_hw_n_sweep/outputs/slurm/n500-cases/manifest.json \
            zoo/fig2_hw_n_sweep/outputs/slurm/n500-runs \
   --output-root zoo/fig2_hw_n_sweep/outputs/slurm/n500-assembled-runs
-PYTHONPATH=src:zoo/fig2_hw_n_sweep/slurm $PY zoo/fig2_hw_n_sweep/slurm/merge_results.py \
+PYTHONPATH=src:zoo/fig2_hw_n_sweep/jobs/stokes $PY zoo/fig2_hw_n_sweep/jobs/stokes/merge_results.py \
   --manifest zoo/fig2_hw_n_sweep/outputs/slurm/n500-cases/manifest.json \
   --shard-root zoo/fig2_hw_n_sweep/outputs/slurm/n500-assembled-runs \
   --output-dir zoo/fig2_hw_n_sweep/outputs
+cp zoo/fig2_hw_n_sweep/outputs/results.csv zoo/fig2_hw_n_sweep/outputs/summary.csv \
+  zoo/fig2_hw_n_sweep/results/
 PYTHONPATH=src $PY zoo/fig2_hw_n_sweep/plot.py
-PYTHONPATH=src $PY zoo/fig2_hw_n_sweep/record_provenance.py
+PYTHONPATH=src $PY zoo/fig2_hw_n_sweep/src/record_provenance.py
 ```
+
+The jobs and the merge write into `outputs/`, which is not tracked. `plot.py`
+and `src/record_provenance.py` read `results/results.csv` and
+`results/summary.csv`, and `plot.py` has no argument that selects another
+folder, so the `cp` line above copies a fresh run's two csv files into
+`results/` before plotting.
 
 To run only part of the campaign, restrict the manifest with
 `shard_cases.py --networks`, which takes one or more names (space-separated, or
@@ -170,13 +178,13 @@ included layers give 17,500 cases in 175 shards: 175 `(layer, N)` groups of 100
 samples each, one group per shard at `--cases-per-shard 100`.
 
 ```bash
-PYTHONPATH=src:zoo/fig2_hw_n_sweep/slurm $PY zoo/fig2_hw_n_sweep/slurm/shard_cases.py \
+PYTHONPATH=src:zoo/fig2_hw_n_sweep/jobs/stokes $PY zoo/fig2_hw_n_sweep/jobs/stokes/shard_cases.py \
   --networks vgg16 sdt vgg8dvs \
   --batch-samples --num-shards 250 --cases-per-shard 100 \
   --output-dir zoo/fig2_hw_n_sweep/outputs/slurm/n500-ext-cases \
   --shard-root zoo/fig2_hw_n_sweep/outputs/slurm/n500-ext-runs
 # then the printed sbatch line, with --case-dir/--shard-root above
-PYTHONPATH=src:zoo/fig2_hw_n_sweep/slurm $PY zoo/fig2_hw_n_sweep/slurm/merge_results.py \
+PYTHONPATH=src:zoo/fig2_hw_n_sweep/jobs/stokes $PY zoo/fig2_hw_n_sweep/jobs/stokes/merge_results.py \
   --manifest zoo/fig2_hw_n_sweep/outputs/slurm/n500-ext-cases/manifest.json \
   --shard-root zoo/fig2_hw_n_sweep/outputs/slurm/n500-ext-runs \
   --output-dir zoo/fig2_hw_n_sweep/outputs \
@@ -190,7 +198,9 @@ full ResNet19 case set (its included layers × five hardware sizes × 100
 samples) with no duplicates, recomputes the existing summary from the existing
 result rows and requires a match, and refuses the merge if any carried row
 overlaps a case in the shard manifest. The carried rows are then concatenated
-ahead of the newly merged rows and the union is validated again.
+ahead of the newly merged rows and the union is validated again. The tracked
+campaign csv files are in `results/`; to carry them, copy them into `outputs/`
+first.
 
 Without `--carry-existing`, a merge that would drop data refuses to run: if
 `outputs/results.csv` contains a network that the shard manifest does not,
@@ -217,7 +227,7 @@ The repository's `src/lays/nocsim/combine.py` behavior is already included in
 the current repository commit. No external combine patch or separate checkout
 is required to reproduce the commands above.
 
-The current `outputs/results.csv` and `outputs/summary.csv` hold the merged
+The tracked `results/results.csv` and `results/summary.csv` hold the merged
 four-network n500 campaign: 24,000 layer runs and 2,000 network/sample totals,
 500 totals per network. Of the layer runs, 6,500 are the carried ResNet19 runs
 and the rest came from the `--carry-existing` merge above — 6,500 VGG16, 8,000
@@ -227,13 +237,13 @@ campaign results.
 
 ## Results and figure
 
-`outputs/results.csv` contains one row per layer run:
+`results/results.csv` contains one row per layer run:
 
 ```text
 network,layer,N,sample,total_cycles,count_cycles
 ```
 
-`outputs/summary.csv` sums layers for each fixed network/N/sample:
+`results/summary.csv` sums layers for each fixed network/N/sample:
 
 ```text
 network,N,sample,layers,total_cycles,count_cycles,memory_cycles
@@ -247,7 +257,7 @@ before the network sum.
 
 `plot.py` derives its expected keys from `inputs/manifest.json` and validates
 every layer key and every network/sample total, and re-derives each summary row
-from its layer rows, before drawing `fig2_hw_n_sweep.pdf` and its 300-dpi PNG
+from its layer rows, before drawing `results/fig2_hw_n_sweep.pdf` and its 300-dpi PNG
 preview. At each N it draws one box per network, offset from the tick by
 0.18 per network slot, each box showing the 25th–75th percentiles of that
 network's 100 sample totals; the center line is the median and the whiskers span
@@ -386,12 +396,17 @@ markers for ResNet19, purple `#785EF0` with circles for VGG16, magenta `#DC267F`
 with triangles for SDT, and blue `#648FFF` with diamonds for VGG8-DVS. The
 legend carries one entry per network, labelled `Name (included/total)` from the
 manifest's layer counts, and that entry is the network's median line.
-No Gill Sans TTF is present in the campaign directory, so the export uses
-Matplotlib's default DejaVu Sans and prints one warning. A `GIL*.TTF/ttf`
-placed in this directory is registered and used on subsequent exports.
+The paper's look needs Gill Sans MT. The font files are not part of the
+repository: copy your own `GIL*.TTF` into `inputs/fonts/`, which is not
+tracked. `plot.py` registers every `GIL*.TTF/ttf` there. Without them (the
+folder empty or absent) the figures are drawn in DejaVu Sans, Matplotlib's
+default, and `plot.py` prints one warning. Figure 3
+(`zoo/fig3_design_space/plot.py`) reads the same folder.
+`src/make_digit_font.py` builds the tracked `inputs/DIGITS.ttf`, the digit
+face matched to Gill Sans; it needs `GIL_____.TTF` in `inputs/fonts/`.
 PDF creation timestamps are omitted; the PDF is vector graphics.
-`provenance.json` records inputs, source, binaries, commands, environment,
+`results/provenance.json` records inputs, source, binaries, commands, environment,
 each network's feasibility report and its artifact hashes, and result/figure
-hashes. `record_provenance.py` requires a feasibility report for every network
+hashes. `src/record_provenance.py` requires a feasibility report for every network
 in the manifest, with a matching trace and layer set. Its wording describes the
 recorded artifacts.

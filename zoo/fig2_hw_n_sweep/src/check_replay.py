@@ -13,7 +13,7 @@ from lays.tracer.include.archmodels.spinalflow.native_bridge import reconstruct_
 from lays.formats.input_to_sched_tracer_workload import exclusion_reason, valid_layer_names
 from gen_inputs import NETWORKS
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def reference_counts(sample, kernel, stride):

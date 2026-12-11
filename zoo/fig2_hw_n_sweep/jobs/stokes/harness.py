@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 SLURM_ROOT = Path(__file__).resolve().parent
-CAMPAIGN_ROOT = SLURM_ROOT.parent
+CAMPAIGN_ROOT = SLURM_ROOT.parents[1]
 REPO_ROOT = CAMPAIGN_ROOT.parents[1]
 DEFAULT_CASE_DIR = CAMPAIGN_ROOT / "outputs/slurm/cases"
 MAX_ARRAY_SHARDS = 250
@@ -18,7 +18,7 @@ DEFAULT_TIME_LIMIT = "90:00"
 
 def _import_campaign_modules():
     """Import the active gen_inputs.py and run.py from this campaign."""
-    for import_path in (str(REPO_ROOT / "src"), str(CAMPAIGN_ROOT)):
+    for import_path in (str(REPO_ROOT / "src"), str(CAMPAIGN_ROOT), str(CAMPAIGN_ROOT / "src")):
         if import_path not in sys.path:
             sys.path.insert(0, import_path)
     import gen_inputs  # pylint: disable=import-outside-toplevel

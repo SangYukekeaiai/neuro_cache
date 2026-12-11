@@ -8,7 +8,7 @@ from lays.formats.sched_to_tracer_noc_schedule import check_schedule_matches_tra
 from lays.formats.input_to_sched_tracer_workload import build_workload_from_trace, exclusion_reason, valid_layer_names
 from lays.tracer.weight_trace import load_schedule, sample_indices
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parents[1]
 HARDWARE_SIZES = (32, 64, 128, 256, 512)
 SAMPLE_COUNT = 100

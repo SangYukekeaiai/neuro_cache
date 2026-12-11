@@ -36,8 +36,10 @@ runs its assertion checks of the model.
 
 `plot.py` needs `matplotlib` and `numpy`, and reads
 `results/schedules.csv`, which is not tracked: run step 1 first. It reads
-the Gill Sans files (`GIL*.TTF`) and `DIGITS.ttf` from `zoo/fig2_hw_n_sweep/`;
-without them it prints a warning and uses DejaVu Sans.
+the Gill Sans files (`GIL*.TTF`) from `zoo/fig2_hw_n_sweep/inputs/fonts/`, which is
+not tracked (copy your own there), and `DIGITS.ttf` from
+`zoo/fig2_hw_n_sweep/inputs/`; without the Gill Sans files it prints a warning
+and uses DejaVu Sans.
 
 ## Where the results land
 

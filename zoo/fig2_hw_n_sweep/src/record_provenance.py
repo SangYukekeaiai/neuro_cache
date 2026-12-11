@@ -17,9 +17,10 @@ from matplotlib import font_manager
 import numpy as np
 import yaml
 
-import plot
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import plot  # noqa: E402
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parents[1]
 
 
@@ -78,11 +79,11 @@ def validate_partial_outputs(manifest, layer_rows, summary_rows):
 
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--results-dir", type=Path, default=ROOT / "outputs",
+    parser.add_argument("--results-dir", type=Path, default=ROOT / "results",
                         help="directory containing merged results.csv and summary.csv")
     parser.add_argument("--shard-root", type=Path, default=ROOT / "outputs/slurm/n500-assembled-runs",
                         help="campaign shard root containing shard_*/logs/commands_*.txt")
-    parser.add_argument("--output", type=Path, default=ROOT / "provenance.json",
+    parser.add_argument("--output", type=Path, default=ROOT / "results/provenance.json",
                         help="provenance JSON destination")
     return parser.parse_args()
 
@@ -123,7 +124,7 @@ def main():
     manifest = json.loads((ROOT / "inputs/manifest.json").read_text())
     layer_rows = read_csv(result_path)
     summary_rows = read_csv(summary_path)
-    default_results = result_path.resolve() == (ROOT / "outputs/results.csv").resolve()
+    default_results = result_path.resolve() == (ROOT / "results/results.csv").resolve()
     if summary_path.is_file():
         validate_partial_outputs(manifest, layer_rows, summary_rows)
     if default_results:
@@ -177,7 +178,7 @@ def main():
     command_logs = [path for path in command_logs if path.is_file()]
     output_paths = [result_path, summary_path]
     if campaign_complete:
-        output_paths.extend(ROOT / f"fig2_hw_n_sweep.{suffix}" for suffix in ("pdf", "png"))
+        output_paths.extend(ROOT / "results" / f"fig2_hw_n_sweep.{suffix}" for suffix in ("pdf", "png"))
     output_paths.append(ROOT / "README.md")
     output_paths = [path for path in output_paths if path.is_file()]
     future_repo = REPO / "neuro_cache_bench_trace"
@@ -208,7 +209,7 @@ def main():
             "--output-root", "zoo/fig2_hw_n_sweep/outputs/slurm/n500-assembled-runs",
         ]
     assembly_command = (
-        f"PYTHONPATH=src:zoo/fig2_hw_n_sweep/slurm {python} {prefix}/slurm/assemble_shards.py "
+        f"PYTHONPATH=src:zoo/fig2_hw_n_sweep/jobs/stokes {python} {prefix}/jobs/stokes/assemble_shards.py "
         f"{shlex.join(assembly_args)}"
     )
     expected_layer_runs = sum(
@@ -259,21 +260,21 @@ def main():
         ],
         "commands": [
             "make -C src/lays/tracer/include/archmodels/spinalflow", "make -C src/lays/nocsim/eventsim",
-            f"PYTHONPATH=src {python} {prefix}/check_replay.py",
-            f"PYTHONPATH=src {python} {prefix}/gen_inputs.py",
-            f"PYTHONPATH=src:zoo/fig2_hw_n_sweep/slurm {python} {prefix}/slurm/shard_cases.py --batch-samples --num-shards 250 --cases-per-shard 100",
-            f"sbatch --partition=normal --time=90:00 --cpus-per-task=4 --array=0-64%65 {prefix}/slurm/run_array.sbatch --batch-samples",
+            f"PYTHONPATH=src {python} {prefix}/src/check_replay.py",
+            f"PYTHONPATH=src {python} {prefix}/src/gen_inputs.py",
+            f"PYTHONPATH=src:zoo/fig2_hw_n_sweep/jobs/stokes {python} {prefix}/jobs/stokes/shard_cases.py --batch-samples --num-shards 250 --cases-per-shard 100",
+            f"sbatch --partition=normal --time=90:00 --cpus-per-task=4 --array=0-64%65 {prefix}/jobs/stokes/run_array.sbatch --batch-samples",
             assembly_command,
-            f"PYTHONPATH=src:zoo/fig2_hw_n_sweep/slurm {python} {prefix}/slurm/merge_results.py --carry-existing --shard-root {repo_path(shard_root)}",
-            f"{python} {prefix}/plot.py", f"{python} {prefix}/record_provenance.py",
+            f"PYTHONPATH=src:zoo/fig2_hw_n_sweep/jobs/stokes {python} {prefix}/jobs/stokes/merge_results.py --carry-existing --shard-root {repo_path(shard_root)}",
+            f"{python} {prefix}/plot.py", f"{python} {prefix}/src/record_provenance.py",
         ],
         "command_logs": [record(path) for path in command_logs],
         "shard_assembly": record(assembly_path) if assembly_path.is_file() else None,
         "inputs": [record(p) for p in sorted(set(inputs))],
         "scripts": [record(ROOT / name) for name in (
-            "gen_inputs.py", "check_replay.py", "run.py", "plot.py", "record_provenance.py",
-            "slurm/harness.py", "slurm/shard_cases.py", "slurm/run_array.sbatch",
-            "slurm/merge_results.py", "slurm/rerun_missing.py", "slurm/assemble_shards.py")],
+            "src/gen_inputs.py", "src/check_replay.py", "run.py", "plot.py", "src/record_provenance.py",
+            "jobs/stokes/harness.py", "jobs/stokes/shard_cases.py", "jobs/stokes/run_array.sbatch",
+            "jobs/stokes/merge_results.py", "jobs/stokes/rerun_missing.py", "jobs/stokes/assemble_shards.py")],
         "source_files": [record(REPO / name) for name in (
             "src/lays/nocsim/combine.py", "tests/test_nocsim_weight_dependencies.py",
             "src/lays/tracer/__main__.py", "src/lays/tracer/generate.py", "src/lays/tracer/stream.py",
@@ -300,8 +301,8 @@ def main():
                    "colors": {"boxes_whiskers": plot.COLORS, "median_line_markers_legend": plot.COLORS},
                    "median_colors": plot.COLORS, "labels": labels,
                    "font_requested": "Gill Sans MT", "font_used": font_manager.FontProperties(fname=font).get_name(),
-                   "font_file": record(font), "font_fallback": not any(p.is_file() and p.name.upper().startswith("GIL")
-                       and p.suffix.lower() == ".ttf" for p in ROOT.iterdir()),
+                   "font_file": record(font), "font_fallback": not ((ROOT / "inputs/fonts").is_dir() and any(p.is_file() and p.name.upper().startswith("GIL")
+                       and p.suffix.lower() == ".ttf" for p in (ROOT / "inputs/fonts").iterdir())),
                    "pdf_graphics": "vector", "pdf_creation_date": None, "png_dpi": 300},
         "environment": {"python": sys.version, "executable": sys.executable, "platform": platform.platform(),
                         "numpy": np.__version__, "PyYAML": yaml.__version__, "matplotlib": matplotlib.__version__,

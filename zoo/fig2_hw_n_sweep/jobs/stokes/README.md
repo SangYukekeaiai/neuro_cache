@@ -4,10 +4,10 @@ Run these commands from the repository root with the campaign environment:
 
 ```bash
 PY=/lustre/fs1/home/ya867177/.venvs/neuro_cache_wcache/bin/python
-export PYTHONPATH=src:zoo/fig2_hw_n_sweep/slurm
+export PYTHONPATH=src:zoo/fig2_hw_n_sweep/jobs/stokes
 ```
 
-Build a deterministic manifest from the active `gen_inputs.py`, which defines
+Build a deterministic manifest from the active `src/gen_inputs.py`, which defines
 the four networks `resnet19`, `vgg16`, `sdt`, and `vgg8dvs`. `--num-shards`
 is an upper bound on the array length and `--cases-per-shard` bounds each task;
 the harness trims excess requested shards, rejects more than 250 required shards,
@@ -17,17 +17,17 @@ the shard count, and the exact `sbatch` line, including the array range; run
 that printed line rather than a hardcoded array range.
 
 ```bash
-$PY zoo/fig2_hw_n_sweep/slurm/shard_cases.py \
+$PY zoo/fig2_hw_n_sweep/jobs/stokes/shard_cases.py \
   --output-dir zoo/fig2_hw_n_sweep/outputs/slurm/cases \
   --shard-root zoo/fig2_hw_n_sweep/outputs/slurm/runs \
   --batch-samples --num-shards 250 --cases-per-shard 100 --cpus 4
 SHARDS=<shards printed above>
 sbatch --partition=normal --cpus-per-task=4 --array=0-$((SHARDS-1))%$SHARDS \
-  zoo/fig2_hw_n_sweep/slurm/run_array.sbatch \
+  zoo/fig2_hw_n_sweep/jobs/stokes/run_array.sbatch \
   --case-dir zoo/fig2_hw_n_sweep/outputs/slurm/cases \
   --shard-root zoo/fig2_hw_n_sweep/outputs/slurm/runs \
   --batch-samples
-$PY zoo/fig2_hw_n_sweep/slurm/merge_results.py \
+$PY zoo/fig2_hw_n_sweep/jobs/stokes/merge_results.py \
   --manifest zoo/fig2_hw_n_sweep/outputs/slurm/cases/manifest.json \
   --shard-root zoo/fig2_hw_n_sweep/outputs/slurm/runs \
   --output-dir zoo/fig2_hw_n_sweep/outputs
@@ -48,13 +48,13 @@ gives 17,500 cases in 175 shards, one `(layer, N)` group of 100 samples per
 shard:
 
 ```bash
-$PY zoo/fig2_hw_n_sweep/slurm/shard_cases.py \
+$PY zoo/fig2_hw_n_sweep/jobs/stokes/shard_cases.py \
   --networks vgg16 sdt vgg8dvs \
   --output-dir zoo/fig2_hw_n_sweep/outputs/slurm/n500-ext-cases \
   --shard-root zoo/fig2_hw_n_sweep/outputs/slurm/n500-ext-runs \
   --batch-samples --num-shards 250 --cases-per-shard 100 --cpus 4
 # then the printed sbatch line
-$PY zoo/fig2_hw_n_sweep/slurm/merge_results.py \
+$PY zoo/fig2_hw_n_sweep/jobs/stokes/merge_results.py \
   --manifest zoo/fig2_hw_n_sweep/outputs/slurm/n500-ext-cases/manifest.json \
   --shard-root zoo/fig2_hw_n_sweep/outputs/slurm/n500-ext-runs \
   --output-dir zoo/fig2_hw_n_sweep/outputs \
@@ -89,7 +89,7 @@ under the shard root, not the repository root.
 To list incomplete cases and create a replacement manifest/array:
 
 ```bash
-$PY zoo/fig2_hw_n_sweep/slurm/rerun_missing.py \
+$PY zoo/fig2_hw_n_sweep/jobs/stokes/rerun_missing.py \
   --manifest zoo/fig2_hw_n_sweep/outputs/slurm/cases/manifest.json \
   --shard-root zoo/fig2_hw_n_sweep/outputs/slurm/runs \
   --output-dir zoo/fig2_hw_n_sweep/outputs/slurm/rerun-cases \

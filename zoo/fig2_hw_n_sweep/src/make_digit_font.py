@@ -2,7 +2,7 @@
 """Build DIGITS.ttf: DejaVu Sans rescaled so its x-height matches Gill Sans at equal point size.
 
 Numbers in the campaign figure render through mathtext in this face; words stay in Gill Sans
-(GIL_____.TTF beside this script). Rerun only if either source font changes.
+(GIL_____.TTF in inputs/fonts/). Rerun only if either source font changes.
 """
 
 from pathlib import Path
@@ -10,9 +10,9 @@ from pathlib import Path
 import matplotlib
 from fontTools.ttLib import TTFont
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 FAMILY = "DejaVu Sans Digits"
-OUT = ROOT / "DIGITS.ttf"
+OUT = ROOT / "inputs/DIGITS.ttf"
 
 
 def x_height_em(font):
@@ -23,7 +23,7 @@ def x_height_em(font):
 
 
 def main():
-    gill = TTFont(ROOT / "GIL_____.TTF", fontNumber=0)
+    gill = TTFont(ROOT / "inputs/fonts/GIL_____.TTF", fontNumber=0)
     source = Path(matplotlib.get_data_path()) / "fonts/ttf/DejaVuSans.ttf"
     digits = TTFont(source, fontNumber=0)
     ratio = x_height_em(digits) / x_height_em(gill)

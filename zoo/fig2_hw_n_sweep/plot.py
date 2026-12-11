@@ -13,6 +13,7 @@ from matplotlib.lines import Line2D
 from matplotlib.ticker import FuncFormatter, MultipleLocator
 
 ROOT = Path(__file__).resolve().parent
+FONT_DIR = ROOT / "inputs/fonts"
 COLORS = {
     "resnet19": "#FFB000",
     "vgg16": "#785EF0",
@@ -25,9 +26,9 @@ DISPLAY_NAMES = {"resnet19": "ResNet$19$", "vgg16": "VGG$16$", "sdt": "SDT", "vg
 
 def load_summary():
     manifest = json.loads((ROOT / "inputs/manifest.json").read_text())
-    with (ROOT / "outputs/results.csv").open(newline="") as f:
+    with (ROOT / "results/results.csv").open(newline="") as f:
         layers = list(csv.DictReader(f))
-    with (ROOT / "outputs/summary.csv").open(newline="") as f:
+    with (ROOT / "results/summary.csv").open(newline="") as f:
         rows = [{key: value if key == "network" else int(value) for key, value in row.items()}
                 for row in csv.DictReader(f)]
     expected = {(network, layer, n, s) for network, info in manifest["networks"].items()
@@ -59,7 +60,7 @@ def paper_style():
         "mathtext.default": "regular", "mathtext.fontset": "cm",
         "pdf.fonttype": 42, "ps.fonttype": 42,
     })
-    digits = ROOT / "DIGITS.ttf"
+    digits = ROOT / "inputs/DIGITS.ttf"
     if digits.is_file():
         font_manager.fontManager.addfont(str(digits))
         family = font_manager.FontProperties(fname=str(digits)).get_name()
@@ -67,16 +68,16 @@ def paper_style():
                              "mathtext.rm": family, "mathtext.it": family,
                              "mathtext.bf": family, "mathtext.cal": family})
     else:
-        print("WARNING: DIGITS.ttf missing (run make_digit_font.py); numbers fall back to Computer Modern.")
-    fonts = sorted(p for p in ROOT.iterdir() if p.is_file()
-                   and p.name.upper().startswith("GIL") and p.suffix.lower() == ".ttf")
+        print("WARNING: DIGITS.ttf missing (run src/make_digit_font.py); numbers fall back to Computer Modern.")
+    fonts = sorted(p for p in FONT_DIR.iterdir() if p.is_file()
+                   and p.name.upper().startswith("GIL") and p.suffix.lower() == ".ttf") if FONT_DIR.is_dir() else []
     for font in fonts:
         font_manager.fontManager.addfont(str(font))
     if fonts:
         plt.rcParams["font.family"] = font_manager.FontProperties(fname=str(fonts[0])).get_name()
     else:
         plt.rcParams["font.family"] = matplotlib.rcParamsDefault["font.family"]
-        print("WARNING: no GIL*.TTF/ttf in campaign folder; using Matplotlib's default font (DejaVu Sans).")
+        print("WARNING: no GIL*.TTF/ttf in inputs/fonts/; using Matplotlib's default font (DejaVu Sans).")
 
 
 def main():
@@ -131,7 +132,7 @@ def main():
     ax.legend(handles=handles, loc="upper right", frameon=False, borderpad=0.3,
               handletextpad=0.4, labelspacing=0.3, handlelength=0.5)
     for suffix in ("pdf", "png"):
-        path = ROOT / f"fig2_hw_n_sweep.{suffix}"
+        path = ROOT / "results" / f"fig2_hw_n_sweep.{suffix}"
         fig.savefig(path, dpi=300, bbox_inches="tight", pad_inches=0.02,
                     metadata={"CreationDate": None} if suffix == "pdf" else None)
         print(path)

@@ -9,7 +9,7 @@ results/fig3_design_space.png (300 dpi), results/caption.txt and
 results/provenance.json.
 
 Style follows ../fig2_hw_n_sweep/plot.py: 3.375 in column width, 8 pt text,
-Gill Sans from the TTFs in that folder (with a reported fallback), y axis from
+Gill Sans from the TTFs in its inputs/fonts/ (with a reported fallback), y axis from
 zero, no decoration that is not data.
 """
 
@@ -32,7 +32,7 @@ from matplotlib.ticker import FuncFormatter
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-FONT_DIR = REPO / "zoo" / "fig2_hw_n_sweep"
+FONT_DIR = REPO / "zoo" / "fig2_hw_n_sweep" / "inputs" / "fonts"
 N_BINS = 24
 # Bars in the paper-wide orange (fig 1's dominant bar color); the marker
 # lines keep their own distinct colors and dash styles, carried by a legend.
@@ -59,8 +59,8 @@ def paper_style() -> str:
         "pdf.fonttype": 42, "ps.fonttype": 42,
     })
     # Numbers go through mathtext in the x-height-matched digit face that
-    # ../fig2_hw_n_sweep/make_digit_font.py builds.
-    digits = FONT_DIR / "DIGITS.ttf"
+    # ../fig2_hw_n_sweep/src/make_digit_font.py builds.
+    digits = FONT_DIR.parent / "DIGITS.ttf"
     if digits.is_file():
         font_manager.fontManager.addfont(str(digits))
         dfam = font_manager.FontProperties(fname=str(digits)).get_name()
