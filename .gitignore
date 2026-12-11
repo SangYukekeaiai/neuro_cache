@@ -99,7 +99,6 @@ core.*
 # Default NEURO_CACHE_DATA (src/lays/util.py data_root): data kept outside git
 /data/
 /neuro_cache_bench_trace/
-innovation_summary/
 # Platform-specific native builds: each host builds its own; never carried by git
 zoo/fig12_edp/demo/native_build/
 zoo/fig12_edp/stokes/full500_rows_fetch_20261116/rows/
