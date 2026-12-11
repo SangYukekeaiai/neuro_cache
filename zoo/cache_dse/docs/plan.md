@@ -555,7 +555,7 @@ down to the per-stream `sha256`/`bytes`/`tiles`/`cores` in its
 - **Belady wall-clock and peak RSS: not determinable** - never run. S1
   measures one.
 
-Memory is real and per-process: `src/lays/pipeline.py:92-94` records a 14 GB
+Memory is real and per-process: `src/lays/pipeline.py:95-97` records a 14 GB
 RSS peak for the largest single command in `make demo`, and
 `cachesim_sweep --max-engines` (default 256) exists precisely so an oversized
 grid fails at startup instead of OOMing hours in (`cachesim_sweep.cpp:76-79`).

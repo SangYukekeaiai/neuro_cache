@@ -329,7 +329,8 @@ def test_layers_all_expands_to_every_valid_layer():
 def run_file(tmp_path, **paths):
     settings = {"bench": "loas", "arch": "examples/arch/loas_inst16_node32kb.yaml",
                 "trace_root": "examples/input_trace", "workloads": {"V": "vgg16_T4_n5"},
-                "layers": ["V8"], "samples": {"start": 0, "count": 1}, "grid": None, "out": None}
+                "layers": ["V8"], "samples": {"start": 0, "count": 1},
+                "grid": "examples/cache/khkw_grid.json", "grid_name": "khkw", "out": None}
     settings.update(paths)
     path = tmp_path / "run.yaml"
     path.write_text(json.dumps(settings))
@@ -349,3 +350,16 @@ def test_run_file_with_an_unset_variable_stops_naming_file_key_and_variable(tmp_
     path = run_file(tmp_path, trace_root="${LAYS_TEST_RUNFILE_UNSET}/x")
     with pytest.raises(SystemExit, match=f"run file {path}: trace_root: the variable LAYS_TEST_RUNFILE_UNSET is not set"):
         pipeline.load_run(path)
+
+
+def test_run_file_with_a_null_grid_stops_naming_file_and_key(tmp_path):
+    path = run_file(tmp_path, grid=None)
+    with pytest.raises(SystemExit, match=f"run file {path}: grid: null is not allowed, give a path"):
+        pipeline.load_run(path)
+
+
+def test_grid_is_named_by_the_run_files_grid_name_and_a_grid_flag_by_its_stem():
+    khkw = pipeline.ROOT / "examples/cache/khkw_grid.json"
+    assert (pipeline.RUN["grid"], pipeline.RUN["grid_name"]) == (khkw, "khkw")
+    assert pipeline.load_grid(khkw, "khkw")[0] == "khkw"
+    assert pipeline.load_grid(khkw)[0] == "khkw_grid"

@@ -6,8 +6,8 @@ Steps: check the inputs under examples/input_trace/<bench>/; take the tracked sc
 from examples/schedules, solving the missing ones with `python -m lays.scheduler
 solve-trace` into <out>/schedules; build the native tools; `python -m
 lays.tracer gen` the step cycles and the WCTS streams; run `python -m
-lays.nocsim --simulate` and `python -m lays.cachesim sweep` over a config grid (default:
-the khkw grid of examples/cache/, or --grid, a JSON array of wcache configs);
+lays.nocsim --simulate` and `python -m lays.cachesim sweep` over a config grid (the run
+file's grid, or --grid; a JSON array of wcache configs);
 write <out>/results.csv (one row per layer, sample and config) and
 <out>/summary.md (geomean speedup per config, and every command run).
 
@@ -34,7 +34,6 @@ import time
 
 import yaml
 
-from lays.cachesim.grid import full_grid, write_grid
 from lays.formats.sched_to_tracer_noc_schedule import check_schedule_matches_trace
 from lays.util import data_root, repo_root
 from lays.formats.shared_constants import ARCH_NAMES
@@ -43,14 +42,14 @@ from lays.formats.input_to_sched_tracer_workload import exclusion_reason, layer_
 ROOT = repo_root()
 # The run file read at import; main(["--run", FILE]) reads another.
 DEFAULT_RUN = ROOT / "examples/runs/loas_demo.yaml"
-RUN_KEYS = ("bench", "arch", "trace_root", "workloads", "layers", "samples", "grid", "out")
+RUN_KEYS = ("bench", "arch", "trace_root", "workloads", "layers", "samples", "grid", "grid_name", "out")
 # The keys that hold a path: $VARIABLES are expanded, a relative path is taken from ROOT.
 RUN_PATHS = ("arch", "trace_root", "grid", "out")
 
 
 def load_run(path):
     """The settings of the run file `path`: exactly the keys RUN_KEYS, the path
-    values expanded and made absolute (grid and out may be null)."""
+    values expanded and made absolute (out may be null)."""
     path = pathlib.Path(path)
     run = yaml.safe_load(path.read_text())
     if not isinstance(run, dict):
@@ -60,13 +59,17 @@ def load_run(path):
     if bad:
         sys.exit(f"run file {path}: " + ", ".join(bad))
     for k in RUN_PATHS:
-        if run[k] is None and k in ("grid", "out"):
+        if run[k] is None and k == "out":
             continue
+        if run[k] is None:
+            sys.exit(f"run file {path}: {k}: null is not allowed, give a path")
         value = os.path.expandvars(str(run[k]))
         if "$" in value:
             unset = re.search(r"\$\{?(\w*)", value).group(1)
             sys.exit(f"run file {path}: {k}: the variable {unset} is not set")
         run[k] = ROOT / value
+    if not isinstance(run["grid_name"], str) or not run["grid_name"]:
+        sys.exit(f"run file {path}: grid_name: want a name, such as khkw")
     return run
 
 
@@ -335,15 +338,30 @@ def schedules_for(bench, layers, out, record):
     return root
 
 
-def load_grid(path):
-    """(grid name, list of wcache configs)."""
-    if path is None:
-        return "khkw", full_grid()
+def load_grid(path, name=None):
+    """(grid name, list of wcache configs) of the JSON file `path`; the name is
+    `name`, or the file's stem when no name is given."""
     path = pathlib.Path(path)
     grid = json.loads(path.read_text())
     if not isinstance(grid, list) or not grid:
         sys.exit(f"--grid {path}: no configs (want a non-empty JSON array of wcache configs)")
-    return path.stem, grid
+    return name or path.stem, grid
+
+
+def write_grid(out_dir, grid, name):
+    """Write `grid` to out_dir/<name>_<k>.json, one file per cin_block in order
+    of first appearance, because cachesim_sweep gives one mapper to a whole grid
+    file. Returns {cin_block: path}."""
+    groups = {}
+    for p in grid:
+        groups.setdefault(p.get("cin_block"), []).append(p)
+    out_dir = pathlib.Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    paths = {}
+    for k, (cin_block, points) in enumerate(groups.items()):
+        paths[cin_block] = out_dir / f"{name}_{k}.json"
+        paths[cin_block].write_text(json.dumps(points, indent=1))
+    return paths
 
 
 def out_dir(a):
@@ -362,7 +380,7 @@ def demo(a):
                      f"{p}" for p in missing]
     if problems:
         sys.exit("cannot run the demo:\n  " + "\n  ".join(problems))
-    grid_name, grid = load_grid(a.grid)
+    grid_name, grid = load_grid(a.grid) if a.grid else load_grid(RUN["grid"], RUN["grid_name"])
     out.mkdir(parents=True, exist_ok=True)
     cmds = []
     sched_root = schedules_for(a.bench, layers, out, cmds)
@@ -504,8 +522,9 @@ def main(argv=None):
     p.add_argument("--sample-count", type=int, default=RUN["samples"]["count"])
     p.add_argument("--out", default=RUN["out"],
                    help="default: the run file's out; when null, $NEURO_CACHE_DATA/demo/<bench>")
-    p.add_argument("--grid", default=RUN["grid"],
-                   help="JSON array of wcache configs (default: the run file's grid; when null, the 0823 khkw grid)")
+    p.add_argument("--grid",
+                   help="JSON array of wcache configs, named after the file's stem "
+                        "(default: the run file's grid, named by its grid_name)")
     p.add_argument("--jobs", type=int, default=DEFAULT_JOBS,
                    help="parallel commands (default %(default)s; each can use several GB)")
     p.add_argument("--verify-baseline", nargs="?", const=str(ROOT / ".baseline/after"),

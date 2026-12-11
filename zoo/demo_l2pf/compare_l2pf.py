@@ -15,11 +15,11 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from lays.cachesim.grid import full_grid, load_sweep, write_grid  # noqa: E402
+from lays.cachesim.grid import full_grid, load_sweep  # noqa: E402
 from lays.util import data_root  # noqa: E402
 
 from lays import pipeline  # noqa: E402
-from lays.pipeline import join_results, resolve_layers, run_all  # noqa: E402
+from lays.pipeline import join_results, resolve_layers, run_all, write_grid  # noqa: E402
 
 
 RESULT_FIELDS = (

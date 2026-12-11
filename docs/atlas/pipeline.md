@@ -112,7 +112,7 @@ LayerWeightTrace (one per sample)                                 [python -m lay
    |                                                                       -> stdout "total_cycles  : N"
    '-- lays.formats.tracer_to_cache_weight_stream.stream_weight_trace -> WCTS v2 bytes (stdout, or the --dump-trace file)
                                                      --> python -m lays.cachesim sweep --config-grid G --trace X
-                                                           -> CSV, one row per config (G from lays.cachesim.grid)
+                                                           -> CSV, one row per config (G from the run file's grid)
    src/lays/pipeline.py: join on (trace_dir, layer, sample) -> results.csv (speedup_vs_nocsim), summary.md
 ```
 
@@ -254,7 +254,7 @@ in both directions; only the native binaries are one-way):
 - `lays.formats.tracer_to_cache_weight_stream` needs only `struct` at run time
   (`src/lays/formats/tracer_to_cache_weight_stream.py:10-14`); the C++ under `src/lays/cachesim/native` has no
   Python dependency.
-- `src/lays/pipeline.py` imports `lays.cachesim.grid`, `lays.formats.sched_to_tracer_noc_schedule`,
+- `src/lays/pipeline.py` imports `lays.formats.sched_to_tracer_noc_schedule`,
   `util` and `lays.formats.shared_constants` (`src/lays/pipeline.py:33-37`) and runs every
   module step as a `python -m` subprocess.
 
@@ -444,14 +444,14 @@ second; each line number below is in the file its name is in.
     (:230) and every frame (:236). A non-COUT stream has to be
     written with `write_stream_header` + `write_tile_frame` directly (only
     `tests/test_stream_writer.py` does).
-- `src/lays/cachesim/grid.py` (65 lines): `BASE_JSON` :8, `SWEEP_JSON` :9; `grid_for(line_bytes)`
+- `src/lays/cachesim/grid.py` (49 lines): `BASE_JSON` :8, `SWEEP_JSON` :9; `grid_for(line_bytes)`
   :20 sets `cin_block = line_bytes // (cout_block * weight_bytes)` (:30) and
   then branches on the sweep's optional `l2_prefetch` key (:31): absent, it
   crosses `l2_banks` with `(prefetch_policy, prefetch_distance)` and each point
   carries the base config's L2 settings (:32-35); present, it crosses an
   L2-prefetch axis in between the two (:36-41). `full_grid` :44 loops line sizes
-  slowest; `write_grid(out_dir, grid, name)` :51 writes one `<name>_<k>.json`
-  per `cin_block` (:61-64), because one `cachesim_sweep` call takes one mapper.
+  slowest. `write_grid(out_dir, grid, name)`, now in `src/lays/pipeline.py`, writes one `<name>_<k>.json`
+  per `cin_block`, because one `cachesim_sweep` call takes one mapper.
 - `src/lays/cachesim/__main__.py` (51 lines): `NATIVE`, `BINS` :15-17; `native` :20 runs
   `make -C src/lays/cachesim/native MODE=release apps` when the binary is missing
   (:22-24); `main` :28 dispatches `sweep`/`run` before argparse sees the

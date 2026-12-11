@@ -11,7 +11,7 @@ model and writes per-step cycle counts and the weight-address stream
 the cycle counts into NoC/DRAM transactions and a cycle total (`src/lays/nocsim/__main__.py:145-168`).
 The **cache simulator** runs the weight-address stream through a cache hierarchy over a
 grid of configurations (`src/lays/cachesim/__main__.py:15-25`). `src/lays/pipeline.py` runs the
-four and joins their cycle totals (`src/lays/pipeline.py:104-115`).
+four and joins their cycle totals (`src/lays/pipeline.py:107-118`).
 
 ```
 src/lays/scheduler/          SNN scheduler            python -m lays.scheduler {solve,enumerate,solve-trace}
@@ -39,15 +39,15 @@ make build
 
 `make build` compiles the cache simulator, the NoC event simulator and the loas
 replay binary (`Makefile:5-8`). Gurobi is needed only to solve schedules: `solve-trace`,
-or the pipeline for a layer `examples/schedules/` lacks (`src/lays/pipeline.py:358-361`).
+or the pipeline for a layer `examples/schedules/` lacks (`src/lays/pipeline.py:376-379`).
 Point `GRB_LICENSE_FILE` at your license file.
 
 ## Quick start
 
 `make demo` runs `python -m lays.pipeline`, which reads `examples/runs/loas_demo.yaml` (`Makefile:10-11`): loas layers
-V8, V9, R9, R16 (`examples/runs/loas_demo.yaml:11`, `src/lays/pipeline.py:500`), samples 0..4 (`examples/runs/loas_demo.yaml:12`, `src/lays/pipeline.py:503-504`),
-the 48-config cache grid (`examples/cache/khkw_sweep.json:2-4`), written to
-`data/demo/loas/` (`src/lays/pipeline.py:349-350`, `src/lays/util.py:23-24`). `make test` runs the tests.
+V8, V9, R9, R16 (`examples/runs/loas_demo.yaml:11`, `src/lays/pipeline.py:518`), samples 0..4 (`examples/runs/loas_demo.yaml:12`, `src/lays/pipeline.py:521-522`),
+the 48 cache configs of `examples/cache/khkw_grid.json` (`examples/runs/loas_demo.yaml:13-14`), written to
+`data/demo/loas/` (`src/lays/pipeline.py:367-368`, `src/lays/util.py:23-24`). `make test` runs the tests.
 
 ## Reproducing results
 

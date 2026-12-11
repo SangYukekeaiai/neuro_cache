@@ -183,7 +183,7 @@ its next burst at `max(trace gap, core_accept_ii)` after its previous burst was 
 - `grid --out DIR [--base PATH] [--sweep PATH]`: crosses the base config `examples/cache/base.json`
   with the sweep axes `examples/cache/khkw_sweep.json` (`BASE_JSON`, `SWEEP_JSON`,
   `src/lays/cachesim/grid.py:8-9`) and writes one JSON array per `cin_block` to `DIR/khkw_<k>.json`
-  (`write_grid`, `src/lays/cachesim/grid.py:51-65`), printing the paths. Each line size
+  (`write_grid` in `src/lays/pipeline.py`), printing the paths. Each line size
   `line_bytes` sets `cin_block = line_bytes // (cout_block * weight_bytes)`
   (`src/lays/cachesim/grid.py:30`); a sweep without an `l2_prefetch` key gives points at one line size
   of `l2_banks x prefetch`, banks slowest, each carrying the base config's L2 settings
@@ -1112,7 +1112,7 @@ Drivers:
 - `src/lays/cachesim/grid.py`: `ROOT` = repo root, `lays.util.repo_root()` (`src/lays/cachesim/grid.py:7`), `BASE_JSON` /
   `SWEEP_JSON` (`:8-9`); `load_base` `:12`, `load_sweep` `:16`; `grid_for(line_bytes, base, sweep)`
   `:20` (the points at one line size; keys stay in `base.json` order); `full_grid` `:44` (line size
-  slowest); `write_grid(out_dir, grid, name="khkw")` `:51` (one file per `cin_block` in order of first
+  slowest). `write_grid(out_dir, grid, name)` is in `src/lays/pipeline.py` (one file per `cin_block` in order of first
   appearance, because `cachesim_sweep` builds one mapper per grid file; returns `{cin_block: path}`).
 - `src/lays/formats/tracer_to_cache_weight_stream.py`: the WCTS v2 and v3 writer (module docstring `:1-6`; byte layout and
   tick-rule comment `:29-43`). Constants

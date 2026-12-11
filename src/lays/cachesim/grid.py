@@ -1,6 +1,6 @@
 """The khkw cache grid: the base config in examples/cache/base.json crossed with
-the sweep axes in examples/cache/khkw_sweep.json, and the grid files
-cachesim_sweep reads."""
+the sweep axes in examples/cache/khkw_sweep.json. The grid files cachesim_sweep
+reads are written by write_grid of lays.pipeline."""
 import json
 import pathlib
 from lays.util import repo_root
@@ -47,19 +47,3 @@ def full_grid(base=None, sweep=None):
     sweep = load_sweep() if sweep is None else sweep
     return [p for lb in sweep["line_bytes"] for p in grid_for(lb, base, sweep)]
 
-
-def write_grid(out_dir, grid=None, name="khkw"):
-    """Write `grid` (default: full_grid()) to out_dir/<name>_<k>.json, one file
-    per cin_block in order of first appearance, because cachesim_sweep gives one
-    mapper to a whole grid file. Returns {cin_block: path}."""
-    grid = full_grid() if grid is None else grid
-    groups = {}
-    for p in grid:
-        groups.setdefault(p.get("cin_block"), []).append(p)
-    out_dir = pathlib.Path(out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    paths = {}
-    for k, (cin_block, points) in enumerate(groups.items()):
-        paths[cin_block] = out_dir / f"{name}_{k}.json"
-        paths[cin_block].write_text(json.dumps(points, indent=1))
-    return paths

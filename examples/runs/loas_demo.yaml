@@ -10,5 +10,6 @@ trace_root: examples/input_trace                # <trace_root>/<bench>/<trace_di
 workloads: {V: vgg16_T4_n5, R: resnet19_T4_n5}
 layers: [V8, V9, R9, R16]
 samples: {start: 0, count: 5}
-grid: null   # null: the khkw grid built by lays.cachesim.grid
+grid: examples/cache/khkw_grid.json   # the cache configs, a JSON array
+grid_name: khkw   # names the configs khkw_00 ... and their files grid/khkw_0.json ...
 out: null    # null: $NEURO_CACHE_DATA/demo/<bench>

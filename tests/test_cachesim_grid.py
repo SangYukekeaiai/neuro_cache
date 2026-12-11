@@ -7,7 +7,8 @@ import sys
 
 import pytest
 
-from lays.cachesim.grid import full_grid, write_grid
+from lays.cachesim.grid import full_grid
+from lays.pipeline import write_grid
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
 DEMO_GRID = REPO / "data/demo/loas/grid"
@@ -35,7 +36,7 @@ def test_grid_files_equal_demo_grid(tmp_path):
         ref = {name: BASELINE_DIR / b for name, b in BASELINE_GRID.items()}
     else:
         pytest.skip(f"no reference grid under {DEMO_GRID} or {BASELINE_DIR}")
-    paths = write_grid(tmp_path)
+    paths = write_grid(tmp_path, full_grid(), "khkw")
     assert sorted(p.name for p in paths.values()) == sorted(ref)
     for p in paths.values():
         assert p.read_bytes() == ref[p.name].read_bytes(), p.name

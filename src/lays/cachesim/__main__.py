@@ -42,7 +42,8 @@ def main(argv=None):
     for name in BINS:
         sub.add_parser(name, help=f"run cachesim_{name}; every later argument goes to it")
     a = p.parse_args(argv)
-    paths = grid.write_grid(a.out, grid.full_grid(grid.load_base(a.base), grid.load_sweep(a.sweep)))
+    from lays.pipeline import write_grid  # imported here, so sweep and run do not read the run file
+    paths = write_grid(a.out, grid.full_grid(grid.load_base(a.base), grid.load_sweep(a.sweep)), "khkw")
     print("\n".join(str(path) for path in paths.values()))
     return 0
 

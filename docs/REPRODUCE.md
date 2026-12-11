@@ -151,7 +151,7 @@ python -m lays.cachesim sweep --config-grid $OUT/grid/khkw_0.json --trace $OUT/s
   `examples/cache/khkw_sweep.json:2-4`, `src/lays/cachesim/grid.py:20-36`). It writes one file
   per `cin_block` = line bytes / (`cout_block` x `weight_bytes`), because one sweep uses
   one mapper: `khkw_0.json`, `khkw_1.json`, `khkw_2.json` for 16, 32 and 64-byte lines
-  (`src/lays/cachesim/grid.py:26`, `src/lays/cachesim/grid.py:39-53`). `--base` and `--sweep` take
+  (`src/lays/cachesim/grid.py:26`, `write_grid` in `src/lays/pipeline.py`). `--base` and `--sweep` take
   other files (`src/lays/cachesim/__main__.py:38-46`).
 - `sweep` and `run` pass every later argument to the native `cachesim_sweep` /
   `cachesim_run` (`src/lays/cachesim/__main__.py:15-33`); `python -m lays.cachesim sweep --help` prints
@@ -241,7 +241,7 @@ or call the four CLIs directly. A minimal one, sweeping the L2 size on one strea
 ```python
 import json, pathlib, sys
 from lays.cachesim.grid import load_base
-from pipeline import run_all
+from lays.pipeline import run_all
 
 trace, out = pathlib.Path(sys.argv[1]).resolve(), pathlib.Path(sys.argv[2]).resolve()
 out.mkdir(parents=True, exist_ok=True)
