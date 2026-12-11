@@ -52,11 +52,11 @@ from lays.tracer.weight_trace import load_schedule
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 # The default folders are those of the task that runs this snapshot.
-TASK = REPO / "zoo" / "eval_scaling"
+TASK = REPO / "zoo" / "eval_scaling_sim"
 DEFAULT_TRACE_ROOT = pathlib.Path("/work/nvme/bebv/yyu9/input_trace_delta")
-DEFAULT_OUTPUT_DIR = TASK / "outputs"
-DEFAULT_ARCH_YAML = TASK / "arch.yaml"
-DEFAULT_MAPSPACE_DIR = TASK / "mapspaces"
+DEFAULT_OUTPUT_DIR = TASK / "results"
+DEFAULT_ARCH_YAML = TASK / "inputs" / "arch.yaml"
+DEFAULT_MAPSPACE_DIR = TASK / "inputs" / "mapspaces"
 CONDA_ENV = "gurobi"
 SAMPLE_START = 0
 SAMPLE_COUNT = 500

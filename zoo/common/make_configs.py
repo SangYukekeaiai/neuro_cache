@@ -18,9 +18,9 @@ import yaml
 
 
 REPO = Path(__file__).resolve().parents[2]
-# The task this script writes for: its configs/ and the paths recorded relative to it.
-TASK = REPO / "zoo" / "eval_scaling"
-CFG = TASK / "configs"
+# The task this script writes for: its inputs/ and the paths recorded relative to it.
+TASK = REPO / "zoo" / "eval_scaling_sim"
+CFG = TASK / "inputs"
 
 ARCHES = ("spinalflow", "ptb", "loas", "prosperity", "gustavsnn")
 SIDES = ("single", "multi")

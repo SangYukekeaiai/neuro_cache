@@ -14,6 +14,10 @@ env/
 
 # Generated solver outputs
 outputs/
+# Untracked results of the two scaling studies (the solved schedules, the case
+# rows and their aggregate); the scheduler-only table and figure stay tracked.
+zoo/eval_scaling/results/s1/
+zoo/eval_scaling_sim/results/
 
 # Slurm job stdout/stderr
 logs/

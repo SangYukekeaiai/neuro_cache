@@ -228,15 +228,15 @@ def _first_file(*paths: pathlib.Path) -> pathlib.Path:
 
 
 def _paths(es: pathlib.Path, point: Point, layer: str) -> tuple[pathlib.Path, pathlib.Path, pathlib.Path, pathlib.Path]:
-    new_s1 = es / "outputs" / "s1" / point.arch / point.schedule_token
-    old_s1 = es / "outputs" / "s1" / point.schedule_token
+    new_s1 = es / "results" / "s1" / point.arch / point.schedule_token
+    old_s1 = es / "results" / "s1" / point.schedule_token
     schedule_rel = pathlib.Path("schedules") / point.arch / CAPTURE / f"{layer}.json"
     workload_rel = pathlib.Path("workloads") / CAPTURE / f"{layer}.yaml"
     schedule = _first_file(new_s1 / schedule_rel, old_s1 / schedule_rel)
     workload = _first_file(new_s1 / workload_rel, old_s1 / workload_rel)
     arch_yaml = _first_file(
-        es / "configs" / f"arch_{point.arch}_{point.side}_x{point.multiplier}.yaml",
-        es / "configs" / f"arch_{point.side}_x{point.multiplier}.yaml",
+        es / "inputs" / f"arch_{point.arch}_{point.side}_x{point.multiplier}.yaml",
+        es / "inputs" / f"arch_{point.side}_x{point.multiplier}.yaml",
     )
     # The trace generator appends ``<arch>/<capture>/<layer>.json`` to this
     # directory.  Both layouts put the schedule cache at the ``schedules``
@@ -324,7 +324,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     point = parse_point(args.point)
-    es = args.repo / "zoo" / "eval_scaling"
+    es = args.repo / "zoo" / "eval_scaling_sim"
     schedule, layer_yaml, arch_yaml, schedule_cache = _paths(es, point, args.layer)
     # Keep these explicit checks close to the parser: a malformed case line
     # must not launch a generator against a different architecture.
@@ -337,7 +337,7 @@ def main(argv: list[str] | None = None) -> int:
     rows: list[dict[str, object]] = []
 
     if point.arm == "cache":
-        config = es / "configs" / f"cache_x{point.multiplier}.json"
+        config = es / "inputs" / f"cache_x{point.multiplier}.json"
         if not config.is_file():
             raise FileNotFoundError(config)
         for sample in range(args.samples, args.samples + args.sample_count):

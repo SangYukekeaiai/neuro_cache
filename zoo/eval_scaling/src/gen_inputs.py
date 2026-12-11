@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """S1 driver for the scheduler-only scaling experiment (T76).
 
-Same shape as ../gen_inputs.py: thin wrapper over wt_gen_inputs_snapshot,
-one output dir per point under outputs/s1/. Only the Gurobi solve matters
+Same shape as zoo/eval_scaling_sim/src/gen_inputs.py: thin wrapper over
+wt_gen_inputs_snapshot, one output dir per point under results/s1/. Only the Gurobi solve matters
 here; the downstream trace stages are never run.
 """
 
@@ -12,7 +12,9 @@ import pathlib
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[1] / "common"))
+# The task folder: inputs/ and results/ sit beside src/.
+TASK = HERE.parent
+sys.path.insert(0, str(TASK.parent / "common"))
 import wt_gen_inputs_snapshot as wt  # noqa: E402  (frozen copy in zoo/common/)
 
 wt.CAPTURE_RELATIVE_DIRS = ("B09/loas_vgg16_T4_n500",)
@@ -31,17 +33,17 @@ def main() -> int:
                     help="override capture root (e.g. on a non-Delta host)")
     args = ap.parse_args()
 
-    manifest = json.loads((HERE / "configs" / "sweep_config.json").read_text())
+    manifest = json.loads((TASK / "inputs" / "sweep_config.json").read_text())
     failures = []
     for pt in manifest["points"]:
         name = f"{pt['arch']}_{pt['side']}_x{pt['multiplier']}"
         if args.point and name not in args.point:
             continue
-        out = HERE / "outputs" / "s1" / pt["arch"] / f"{pt['side']}_x{pt['multiplier']}"
+        out = TASK / "results" / "s1" / pt["arch"] / f"{pt['side']}_x{pt['multiplier']}"
         argv = [
             "--arch", pt["arch"],
-            "--arch-yaml", str((HERE / pt["arch_yaml"]).resolve()),
-            "--mapspace-dir", str((HERE / pt["mapspace_dir"]).resolve()),
+            "--arch-yaml", str((TASK / pt["arch_yaml"]).resolve()),
+            "--mapspace-dir", str((TASK / pt["mapspace_dir"]).resolve()),
             "--output-dir", str(out),
         ]
         if args.smoke:

@@ -3,11 +3,11 @@
 
 Thin wrapper over zoo/wt500_fig3cfg/gen_inputs.py restricted to the
 loas_vgg16 capture, looping over the 10 (side, multiplier) points from
-configs/sweep_config.json. Each point gets its own output dir under
-outputs/s1/, fully separated from the wt500 campaign outputs.
+inputs/sweep_config.json. Each point gets its own output dir under
+results/s1/, fully separated from the wt500 campaign outputs.
 
 Usage:
-  conda run -n gurobi python zoo/eval_scaling/gen_inputs.py [--smoke] [--point single_x1 ...]
+  conda run -n gurobi python zoo/eval_scaling_sim/src/gen_inputs.py [--smoke] [--point single_x1 ...]
 """
 
 import argparse
@@ -16,7 +16,9 @@ import pathlib
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "common"))
+# The task folder: inputs/ and results/ sit beside src/.
+TASK = HERE.parent
+sys.path.insert(0, str(TASK.parent / "common"))
 import wt_gen_inputs_snapshot as wt  # frozen copy, decoupled from wt500
 
 # Restrict the campaign machinery to the one eval_scaling capture.
@@ -32,17 +34,17 @@ def main() -> int:
     ap.add_argument("--conda-env", default="gurobi")
     args = ap.parse_args()
 
-    manifest = json.loads((HERE / "configs" / "sweep_config.json").read_text())
+    manifest = json.loads((TASK / "inputs" / "sweep_config.json").read_text())
     failures = []
     for pt in manifest["points"]:
         name = f"{pt['arch']}_{pt['side']}_x{pt['multiplier']}"
         if args.point and name not in args.point:
             continue
-        out = HERE / "outputs" / "s1" / pt["arch"] / f"{pt['side']}_x{pt['multiplier']}"
+        out = TASK / "results" / "s1" / pt["arch"] / f"{pt['side']}_x{pt['multiplier']}"
         argv = [
             "--arch", pt["arch"],
-            "--arch-yaml", str(HERE / pt["arch_yaml"]),
-            "--mapspace-dir", str(HERE / pt["mapspace_dir"]),
+            "--arch-yaml", str(TASK / pt["arch_yaml"]),
+            "--mapspace-dir", str(TASK / pt["mapspace_dir"]),
             "--output-dir", str(out),
         ]
         if args.smoke:

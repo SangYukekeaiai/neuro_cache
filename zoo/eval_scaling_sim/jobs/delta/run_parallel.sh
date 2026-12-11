@@ -3,9 +3,9 @@
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-REPO=${REPO:-$(cd "$SCRIPT_DIR/../.." && pwd)}
-ES="$REPO/zoo/eval_scaling"
-CASES=${CASES:-"$ES/outputs/cases.txt"}
+REPO=${REPO:-$(cd "$SCRIPT_DIR/../../../.." && pwd)}
+ES="$REPO/zoo/eval_scaling_sim"
+CASES=${CASES:-"$ES/results/cases.txt"}
 TRACE_ROOT=${TRACE_ROOT:-/work/nvme/bebv/yyu9/input_trace_delta/B09}
 PYTHON=${PYTHON:-python}
 JOBS=${JOBS:-$(nproc)}
@@ -17,12 +17,12 @@ export OPENBLAS_NUM_THREADS=1
 run_one() {
     local point=$1
     local layer=$2
-    local out_dir="$ES/outputs/s4"
+    local out_dir="$ES/results/s4"
     if [[ "$point" == *_cache_x* ]]; then
-        out_dir="$ES/outputs/s4c"
+        out_dir="$ES/results/s4c"
     fi
     mkdir -p "$out_dir"
-    "$PYTHON" "$ES/run_case.py" \
+    "$PYTHON" "$ES/src/run_case.py" \
         --repo "$REPO" \
         --trace-root "$TRACE_ROOT" \
         --point "$point" \

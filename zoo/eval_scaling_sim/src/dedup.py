@@ -19,8 +19,10 @@ from typing import Any, Iterable
 
 
 HERE = Path(__file__).resolve().parent
-OUT = HERE / "outputs"
-CONFIGS = HERE / "configs"
+# The task folder: inputs/ and results/ sit beside src/.
+TASK = HERE.parent
+OUT = TASK / "results"
+CONFIGS = TASK / "inputs"
 CAPTURE = "loas_vgg16_T4_n500"
 ARCHES = ("spinalflow", "ptb", "loas", "prosperity", "gustavsnn")
 SIDES = ("single", "multi")

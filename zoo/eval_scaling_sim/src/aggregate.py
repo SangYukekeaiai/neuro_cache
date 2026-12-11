@@ -29,7 +29,9 @@ except ImportError:  # pragma: no cover - exercised only in minimal envs
 
 
 HERE = pathlib.Path(__file__).resolve().parent
-OUT = HERE / "outputs"
+# The task folder: inputs/ and results/ sit beside src/.
+TASK = HERE.parent
+OUT = TASK / "results"
 CAPTURE = "loas_vgg16_T4_n500"
 SPAD_ARM = "spad_nocsim"
 CACHE_ARM = "cache"
@@ -89,7 +91,7 @@ def read_input(path: pathlib.Path, inputs: list[dict[str, Any]]) -> str:
     """Hash the exact bytes consumed, before parsing or later filesystem changes."""
 
     data = path.read_bytes()
-    repo = HERE.parents[1]
+    repo = HERE.parents[2]
     name = str(path.relative_to(repo)) if path.is_relative_to(repo) else str(path)
     inputs.append({
         "path": name,
@@ -406,7 +408,7 @@ def _apply_normalization(rows: list[dict[str, Any]]) -> None:
 
 
 def _write_provenance(inputs: list[dict[str, Any]], dedup_path: pathlib.Path | None) -> None:
-    repo = HERE.parents[1]
+    repo = HERE.parents[2]
     repo_commit = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=repo, text=True
     ).strip()
@@ -452,7 +454,7 @@ def main() -> None:
         for point, rows in sorted(grouped.items())
     ]
     if not aggregates:
-        raise ValueError("no result rows found under outputs/s4 or outputs/s4c")
+        raise ValueError("no result rows found under results/s4 or results/s4c")
     _apply_normalization(aggregates)
 
     field_order = [

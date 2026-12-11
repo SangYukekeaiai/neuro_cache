@@ -24,12 +24,12 @@ def test_batch_completeness_before_any_nocsim(
 ):
     runner = load("run_case")
     repo = tmp_path / "repo"
-    es = repo / "zoo/eval_scaling"
+    es = repo / "zoo/eval_scaling_sim"
     point, layer = "single_x1", "layer_test"
-    s1 = es / "outputs/s1" / point
+    s1 = es / "results/s1" / point
     for p in (s1 / "schedules/loas" / runner.CAPTURE / f"{layer}.json",
               s1 / "workloads" / runner.CAPTURE / f"{layer}.yaml",
-              es / "configs/arch_single_x1.yaml"):
+              es / "inputs/arch_single_x1.yaml"):
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text("{}")
     scratch = tmp_path / "scratch"
@@ -137,7 +137,7 @@ def test_bytes_and_provenance_use_consumed_inputs(tmp_path, monkeypatch, git_sta
     original = {str(p): (p.stat().st_size, hashlib.sha256(p.read_bytes()).hexdigest()) for p in paths}
 
     def git_commit(command, **kwargs):
-        assert kwargs["cwd"] == aggregate.HERE.parents[1]
+        assert kwargs["cwd"] == aggregate.HERE.parents[2]
         if command == ["git", "status", "--porcelain"]:
             return git_status
         assert command == ["git", "rev-parse", "HEAD"]
