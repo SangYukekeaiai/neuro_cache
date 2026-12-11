@@ -35,7 +35,7 @@ def memory_row(bank, operation):
 def build():
     source_paths = {'logic': HERE/'asap7_genus/logic_prices.json',
                     'memory': HERE/'memory/memory_prices.json',
-                    'architectures': ROOT/'configs/arch_manifest.json',
+                    'architectures': ROOT/'inputs/configs/arch_manifest.json',
                     'hardware': MODEL/'hardware.json', 'dram': MODEL/'energy_table.json'}
     before = {k: digest(p) for k,p in source_paths.items()}
     logic, memory = load(source_paths['logic']), load(source_paths['memory'])

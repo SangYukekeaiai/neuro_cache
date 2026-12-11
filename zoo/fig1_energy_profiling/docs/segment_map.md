@@ -2,9 +2,9 @@
 
 Physical hierarchy: DRAM ↔ local buffers ↔ PEs. `NoCLevel` is an inert parser slot, not storage. No GB operation, capacity, leakage, or area belongs in Figure 1.
 
-On-chip SRAM contains only local SRAM macros: the swept weight scratchpad, PTB local spike buffers, and the fixed local psum/vmem buffers. Psum is 256 KiB and vmem is 512 KiB in every architecture and SRAM bar; the sizing derivation is in `configs/arch_manifest.json`. Register-based FIFOs, registers, and the potential register file are logic and are included with compute; they are not relabeled as SRAM. Other local geometries are preserved. Fixed state capacity gives a fixed inventory, not identical leakage energy when duration varies. All added psum/vmem SRAM dynamic access counts are zero: state work remains in the native register/LIF/RF operations, with no extra SRAM boundary. Each fixed buffer contributes area and leakage once.
+On-chip SRAM contains only local SRAM macros: the swept weight scratchpad, PTB local spike buffers, and the fixed local psum/vmem buffers. Psum is 256 KiB and vmem is 512 KiB in every architecture and SRAM bar; the sizing derivation is in `inputs/configs/arch_manifest.json`. Register-based FIFOs, registers, and the potential register file are logic and are included with compute; they are not relabeled as SRAM. Other local geometries are preserved. Fixed state capacity gives a fixed inventory, not identical leakage energy when duration varies. All added psum/vmem SRAM dynamic access counts are zero: state work remains in the native register/LIF/RF operations, with no extra SRAM boundary. Each fixed buffer contributes area and leakage once.
 
-[Machine-readable map](../configs/segment_map.json). Inventory/count inputs with GB activity fail [the count contract](../src/contracts.py).
+[Machine-readable map](../inputs/configs/segment_map.json). Inventory/count inputs with GB activity fail [the count contract](../src/contracts.py).
 
 ## ptb
 

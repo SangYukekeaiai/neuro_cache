@@ -5,8 +5,8 @@ import yaml
 
 def main():
     source = load(BACKEND/'zoo/snn_edp/hardware.json')
-    segments = load(ROOT/'configs/segment_map.json')['local_operations']
-    manifest = load(ROOT/'configs/arch_manifest.json')
+    segments = load(ROOT/'inputs/configs/segment_map.json')['local_operations']
+    manifest = load(ROOT/'inputs/configs/arch_manifest.json')
     variants = {}; inventory = {}
     for variant, entry in manifest['variants'].items():
         arch, size = variant.split('/')
@@ -53,7 +53,7 @@ def main():
         'gustavsnn_contract':'one HO stream, eight COUT lanes, one detector, no two-stream merger'})
     manifest['energy_inventory'] = inventory
     manifest['state_buffers']['dynamic_access_contract'] = 'No added SRAM boundary; register/LIF/RF activity retained. Fixed SRAM provisions charge area/leakage once.'
-    save(ROOT/'configs/arch_manifest.json', manifest)
+    save(ROOT/'inputs/configs/arch_manifest.json', manifest)
     print('12 hardware configurations; state dynamic access expressions all zero')
 
 

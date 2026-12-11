@@ -68,7 +68,7 @@ def main():
                 'noclevel_schema_slot': 'Required by the shared parser, but entries omitted: has_noc_buffer=False. single_node=True disables NoC-level assignments and GB transactions.',
                 'schedule_generation': 'Direct analytic construction authorized; local-buffer feasibility must pass before production manifests'}
     (ROOT / 'arch').mkdir(exist_ok=True)
-    (ROOT / 'configs').mkdir(exist_ok=True)
+    (ROOT / 'inputs/configs').mkdir(exist_ok=True)
     for arch, pes in PES.items():
         base = copy.deepcopy(original)
         base['arch']['single_node'] = True
@@ -91,7 +91,7 @@ def main():
             path.write_text(yaml.safe_dump(variant, sort_keys=False))
             manifest['variants'][f'{arch}/{size}'] = {'path': str(path.relative_to(ROOT)), 'sha256': sha(path), 'diff': delta}
     assert sha(SOURCE) == manifest['source_sha256']
-    (ROOT / 'configs/arch_manifest.json').write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
+    (ROOT / 'inputs/configs/arch_manifest.json').write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
     print('3 single-node bases; 12 weight-capacity variants; fixed state bytes:', fixed_state,
           '; maxima:', state_max, '; source unchanged')
 

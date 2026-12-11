@@ -121,7 +121,7 @@ def run(case,trace_root,out,manifest_root=None):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--index',type=int,required=True);p.add_argument('--trace-root',type=Path,required=True)
-    p.add_argument('--cases',type=Path,default=ROOT/'configs/cases.json')
+    p.add_argument('--cases',type=Path,default=ROOT/'inputs/configs/cases.json')
     p.add_argument('--counts-root',type=Path,default=ROOT/'outputs/counts')
     p.add_argument('--out-root',type=Path,default=ROOT/'outputs/whole_run_ideal/counts')
     p.add_argument('--manifest-root',type=Path,default=ROOT/'outputs/manifest')

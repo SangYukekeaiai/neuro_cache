@@ -40,7 +40,7 @@ def main():
         assert sha(target) == sha(path)
     spec = importlib.util.spec_from_file_location('fig1_local_cacti_fn', RUNTIME/'cacti_fn.py')
     module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
-    manifest_path = ROOT/'configs/arch_manifest.json'
+    manifest_path = ROOT/'inputs/configs/arch_manifest.json'
     manifest = json.loads(manifest_path.read_text())
     queries = {}
     for name, entry in manifest['variants'].items():

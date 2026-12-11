@@ -43,7 +43,7 @@ def transactions(arch_path, output):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    manifest = json.loads((ROOT / 'configs/arch_manifest.json').read_text())
+    manifest = json.loads((ROOT / 'inputs/configs/arch_manifest.json').read_text())
     results = {}
     for key, spec in manifest['variants'].items():
         arch, noc, tcs, counts = transactions(ROOT / spec['path'], OUT / (key.replace('/', '_') + '.csv'))
@@ -73,7 +73,7 @@ def main():
               'scope': 'Synthetic transaction/counter checks only; production schedule generation remains held',
               'physical_hierarchy': 'DRAM <-> node-local buffers <-> PEs',
               'shared_sources_modified': False,
-              'arch_manifest_sha256': hashlib.sha256((ROOT / 'configs/arch_manifest.json').read_bytes()).hexdigest()}
+              'arch_manifest_sha256': hashlib.sha256((ROOT / 'inputs/configs/arch_manifest.json').read_bytes()).hexdigest()}
     (OUT / 'verification.json').write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
     print('12 variants: zero GB endpoints/reads/writes/hops; positive direct DRAM/local traffic; GB-present control detects reads/writes')
 

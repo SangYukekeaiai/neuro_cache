@@ -14,7 +14,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--index', type=int, required=True)
     parser.add_argument('--trace-root', type=Path, required=True)
-    parser.add_argument('--cases', type=Path, default=ROOT/'configs/cases.json')
+    parser.add_argument('--cases', type=Path, default=ROOT/'inputs/configs/cases.json')
     parser.add_argument('--output-root', type=Path, default=ROOT/'outputs/counts')
     parser.add_argument('--status-dir', type=Path, default=ROOT/'outputs/task_status')
     args = parser.parse_args()

@@ -62,7 +62,7 @@ Fixed psum/vmem SRAM provisions are 256/512 KiB in every bar. They have zero dyn
 | `shared.ddr4` | 1 | off_chip_other |
 | `shared.ddr4_io` | 0 | off_chip_other |
 
-Weight SRAM geometry shown above is the 256KiB baseline; width is COUT PEs × 8 bits and depth alone changes with capacity. All other geometries and instance counts are fixed across each architecture's sweep. The complete twelve-config table is `configs/arch_manifest.json:energy_inventory`.
+Weight SRAM geometry shown above is the 256KiB baseline; width is COUT PEs × 8 bits and depth alone changes with capacity. All other geometries and instance counts are fixed across each architecture's sweep. The complete twelve-config table is `inputs/configs/arch_manifest.json:energy_inventory`.
 
 ## Event and pricing checks
 

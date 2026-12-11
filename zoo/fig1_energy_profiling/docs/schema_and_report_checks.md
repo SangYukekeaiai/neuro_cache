@@ -4,7 +4,7 @@
 
 The approved per-architecture base is one node, with 16 PEs for LoAS and 8 PEs for PTB and GustavSNN. Each base differs from the campaign YAML in `single_node`, NodeLevel `instances`, `num_pes`, removal of `NoCLevel.entries`, and fixed psum/vmem sizing. Each SRAM variant differs from its base only in weight capacity. All twelve variants pass the architecture/mapspace fanout check.
 
-[The SHA manifest](../configs/arch_manifest.json) records the exact differences. The plan's capacity-only requirement applies to these single-node bases, rather than to the campaign's 16-node/4-PE configuration.
+[The SHA manifest](../inputs/configs/arch_manifest.json) records the exact differences. The plan's capacity-only requirement applies to these single-node bases, rather than to the campaign's 16-node/4-PE configuration.
 
 The physical hierarchy is DRAM ↔ local buffers ↔ PEs. The shared parser requires the three named schema slots, so `NoCLevel` remains declared with one instance but no entries: `has_noc_buffer=False`. The existing single-node solver constraint empties that level's assignments, and nocsim sends traffic directly between DRAM and the node. This inert slot is not a physical GB and contributes no inventory or energy.
 
@@ -40,7 +40,7 @@ The earlier 1 KiB-state diagnostic and configs are retained in [the local archiv
 
 ## Native/NoC counts and price bank
 
-The two Figure 1 arrays, 1147750 and 1147751, completed all 1,440 cases with exit 0:0. [The remote inventory](../outputs/count_validation.json) verifies every receipt and artifact; [the fetch check](../outputs/count_fetch_verification.json) independently verifies all 11,520 files on Delta. All cases have zero GB events, exact pinned weight traffic, and native unique-address counts equal to the independent spike-support oracle. Raw count artifacts occupy 57,730,099 bytes. Slurm's first start and last end span 82 seconds; [accounting.txt](../stokes/accounting.txt) retains every task record.
+The two Figure 1 arrays, 1147750 and 1147751, completed all 1,440 cases with exit 0:0. [The remote inventory](../outputs/count_validation.json) verifies every receipt and artifact; [the fetch check](../outputs/count_fetch_verification.json) independently verifies all 11,520 files on Delta. All cases have zero GB events, exact pinned weight traffic, and native unique-address counts equal to the independent spike-support oracle. Raw count artifacts occupy 57,730,099 bytes. Slurm's first start and last end span 82 seconds; [accounting.txt](../jobs/stokes/accounting.txt) retains every task record.
 
 [The local price bank](../archx_config/energy_table_asap7_syn.json) assembles the Genus logic and FN-CACTI memory banks for twelve configurations. [Its manifest](../archx_config/table_manifest.json) pins source and output hashes. All eleven distinct SRAM queries report fmax above 500 MHz under the physical model. This is a model result, not SRAM timing signoff.
 

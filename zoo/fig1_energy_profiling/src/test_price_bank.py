@@ -17,7 +17,7 @@ def test_committed_table_matches_banks():
 
 def test_state_and_logic_prices_fixed_across_sweep():
     table = json.loads((ROOT/'archx_config/energy_table_asap7_syn.json').read_text())
-    fixed = json.loads((ROOT/'configs/arch_manifest.json').read_text())['state_buffers']['fixed_capacity_bytes']
+    fixed = json.loads((ROOT/'inputs/configs/arch_manifest.json').read_text())['state_buffers']['fixed_capacity_bytes']
     for arch in ('loas', 'ptb', 'gustavsnn'):
         base = table['variants'][arch+'/256k']['operations']
         for size, capacity in (('128k', 131072), ('256k', 262144), ('512k', 524288), ('1m', 1048576)):

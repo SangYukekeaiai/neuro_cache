@@ -39,9 +39,9 @@ def main():
                 'noclevel': 'inert; no temporal loops or inter-node spatial factors',
                 'spatial_vs_residency': 'The approved contract allows resident COUT above PE fanout. It does not use the stock optimizer constraint barring NodeLevel temporal COUT.',
                 'spec_source_sha256': sha(ROOT / 'src/schedule_spec.py')}
-    contract_path = ROOT / ('configs/schedule_contract_'+args.arch+'.json' if args.arch else 'configs/schedule_contract.json')
+    contract_path = ROOT / ('inputs/configs/schedule_contract_'+args.arch+'.json' if args.arch else 'inputs/configs/schedule_contract.json')
     write(contract_path, contract)
-    arch_manifest = json.loads((ROOT / 'configs/arch_manifest.json').read_text())
+    arch_manifest = json.loads((ROOT / 'inputs/configs/arch_manifest.json').read_text())
     index_path = ROOT / 'outputs/manifest/index.json'
     summaries = json.loads(index_path.read_text())['manifests'] if args.arch else {}
     for arch in PES:

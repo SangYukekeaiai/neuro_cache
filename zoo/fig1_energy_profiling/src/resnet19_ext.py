@@ -10,7 +10,7 @@ build_workload_from_trace itself rejects the stride-2 and shortcut layers.
 Outputs (never touching the vgg16 or spikinglm artifacts):
   outputs/self_checks/schedule_contract_resnet19/verification.json
   outputs/manifest_resnet19/loas_{128k,256k,512k,1m}/{manifest.json,schedules/}
-  configs/cases_resnet19.json           (index 0..519)
+  inputs/configs/cases_resnet19.json           (index 0..519)
 
 Run from the repo root:
   PYTHONPATH=src:.:zoo/fig1_energy_profiling/src \
@@ -92,8 +92,8 @@ def main():
                 'meta_sha256': sha(args.trace / 'meta.json')}
     write(OUT / 'verification.json', evidence)
 
-    contract_path = ROOT / 'configs/schedule_contract.json'  # unchanged pinned contract
-    arch_manifest = json.loads((ROOT / 'configs/arch_manifest.json').read_text())
+    contract_path = ROOT / 'inputs/configs/schedule_contract.json'  # unchanged pinned contract
+    arch_manifest = json.loads((ROOT / 'inputs/configs/arch_manifest.json').read_text())
     cases = []
     summaries = {}
     for size, capacity in SIZES.items():
@@ -147,7 +147,7 @@ def main():
     write(MANIFEST_ROOT / 'index.json',
           {'manifests': summaries, 'total_schedules': len(rows),
            'total_cases': len(cases)})
-    write(ROOT / 'configs/cases_resnet19.json', cases)
+    write(ROOT / 'inputs/configs/cases_resnet19.json', cases)
     print(f'{len(summaries)} manifests; {len(rows)} validated schedules; '
           f'{len(cases)} sample cases; zero capacity or bridge violations')
 

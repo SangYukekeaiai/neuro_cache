@@ -4,7 +4,7 @@ normalized to each panel's 128 KiB off-chip energy, per-bar labels giving
 the gap to that baseline.
 
 Run: MPLCONFIGDIR=zoo/fig1_energy_profiling/outputs/mplconfig \
-  conda run -n base python -B zoo/fig1_energy_profiling/src/plot_energy_3bench.py \
+  conda run -n base python -B zoo/fig1_energy_profiling/plot.py \
       [--panels resnet19 vgg16]
 """
 import argparse
@@ -20,7 +20,7 @@ from matplotlib import pyplot as plt
 from matplotlib.ticker import StrMethodFormatter
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parent
 PANEL_DEFS = {  # name -> (title, numbers csv, arch filter)
     'spikinglm': ('SpikingLM', 'spikinglm_fig1_numbers.csv', 'loas'),
     'resnet19': ('ResNet19', 'resnet19_fig1_numbers.csv', 'loas'),

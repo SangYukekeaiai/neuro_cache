@@ -10,7 +10,7 @@ the 48 kept attention GEMMs; MLP dense layers are skipped.
 Outputs (never touching the vgg16 artifacts):
   outputs/self_checks/schedule_contract_spikinglm/verification.json
   outputs/manifest_spikinglm/loas_{128k,256k,512k,1m}/{manifest.json,schedules/}
-  configs/cases_spikinglm.json          (index 0..1919)
+  inputs/configs/cases_spikinglm.json          (index 0..1919)
 
 Run from the repo root:
   PYTHONPATH=src:. conda run -n fig12-archx python -B \
@@ -75,8 +75,8 @@ def main():
                 'meta_sha256': sha(args.trace / 'meta.json')}
     write(OUT / 'verification.json', evidence)
 
-    contract_path = ROOT / 'configs/schedule_contract.json'  # unchanged pinned contract
-    arch_manifest = json.loads((ROOT / 'configs/arch_manifest.json').read_text())
+    contract_path = ROOT / 'inputs/configs/schedule_contract.json'  # unchanged pinned contract
+    arch_manifest = json.loads((ROOT / 'inputs/configs/arch_manifest.json').read_text())
     cases = []
     summaries = {}
     for size, capacity in SIZES.items():
@@ -130,7 +130,7 @@ def main():
     write(MANIFEST_ROOT / 'index.json',
           {'manifests': summaries, 'total_schedules': len(rows),
            'total_cases': len(cases)})
-    write(ROOT / 'configs/cases_spikinglm.json', cases)
+    write(ROOT / 'inputs/configs/cases_spikinglm.json', cases)
     print(f'{len(summaries)} manifests; {len(rows)} validated schedules; '
           f'{len(cases)} sample cases; zero capacity or bridge violations')
 

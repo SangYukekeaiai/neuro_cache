@@ -21,6 +21,6 @@ mkdir -p "$TMPDIR"
 exec "$HOME/snn_edp_stokes_20261114/env/bin/python" -B "$fig1_root/src/run_task.py" \
   --index "$((SLURM_ARRAY_TASK_ID + ${1:-0}))" \
   --trace-root "$HOME/snn_edp_stokes_20261114/input_trace_full500" \
-  --cases "$fig1_root/configs/cases_spikinglm.json" \
+  --cases "$fig1_root/inputs/configs/cases_spikinglm.json" \
   --output-root "$fig1_root/outputs/counts_spikinglm" \
   --status-dir "$fig1_root/outputs/task_status_spikinglm"
