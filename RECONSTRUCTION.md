@@ -77,11 +77,11 @@ Where a source does not say something, this file writes "not decided" or "not re
 
 The row lists are in `srclays_rows.md`, `rest.md` and `zoo.md` in `/scratch/user/<account>/nc/team/`. The condensed file `srclays_rows.md` lists 33 rows (B1 to F3); rows A1 and A2 are in the plan document only and edit no file.
 
-**Applied and committed by 2026-12-10.** The table of section 2.3 gives every row with its commit. In short: the archive tag; the removal of three whole zoo tasks; the removal of old plans and notes; and every row of `src/lays`: the safe pass, the two package renames, the new package `formats/`, the file splits, the one-shot run with its run file and grid file, the test renames and the module READMEs. The folders `docs/` and `scripts/` and the root `conftest.py` are gone.
+**Applied and committed by 2026-12-11.** The table of section 2.3 gives every row with its commit. In short: the archive tag; the removal of three whole zoo tasks; the removal of old plans and notes; and every row of `src/lays`: the safe pass, the two package renames, the new package `formats/`, the file splits, the one-shot run with its run file and grid file, the test renames and the module READMEs. The folders `docs/` and `scripts/` and the root `conftest.py` are gone. After `src/lays`: the root README, the root files, the rename of `examples/cachesim/`, the rulebook file, and the eight zoo rows that need no decision (`zoo/common/`, Figure 3, Figure 5, the per-layer sensitivity figure, `cache_dse`, the two scaling studies, the two roofline tasks, the L2 prefetch demo).
 
 **The state of `src/lays` after these rows.** Each of the four modules has one `__main__.py` and no `cli.py`, and no module imports another: scheduler, tracer, `nocsim` and `cachesim` import only `lays.formats`, `lays.parser`, `lays.util` and themselves. The one-shot run is `python -m lays.pipeline`; it reads `examples/runs/loas_demo.yaml` and imports only `lays.formats` and `lays.util`.
 
-**Still to do.** The rest of the repo (the root files, `examples/`, the rulebook file, the final root README) and `zoo/` (Z rows). The owner asked for `src` first and `zoo/` later.
+**Still to do.** 14 rows. Four need a decision of the owner before they start (Z3 with the second half of R1, Z8, Z11, Z13); two wait because the owner keeps `zoo/archx/` for now (Z4, Z5); seven are held (section 2.2); the last is the final rewrite of the root README (R7).
 
 ### 2.2 Rows that are held
 
@@ -97,11 +97,11 @@ Each held row is described with its concrete file and its open decision in secti
 | R6 | Decide about the five-sample demo traces in `examples/input_trace/loas/` | Not decided. |
 | Z20 | Replace machine paths by environment variables | Cluster jobs would stop until the variables are set on each cluster. |
 
-Rows Z4 and Z5 (move the energy model to `zoo/snn_edp/`, find energy tables by name through `zoo/snn_edp/tables.yaml`) follow the choice the owner made for the preview after the archx trial failed: the model moves, the tables get names, and `zoo/archx/` stays as a copy in the repository. Whether the same choice holds for the real branch is assumed, not confirmed (session fact).
+Rows Z4 and Z5 (move the energy model to `zoo/snn_edp/`, find energy tables by name through `zoo/snn_edp/tables.yaml`) follow, in the preview, the choice the owner made after the archx trial failed: the model moves, the tables get names, and `zoo/archx/` stays as a copy in the repository. For the real branch the owner said on 2026-12-11 to keep `zoo/archx/` for now. The manager read this as: nothing under `zoo/archx/` moves yet, so Z4 and Z5 wait together with Z6 and Z7. That reading is the manager's and is open to the owner.
 
 ### 2.3 Status of every row
 
-State on 2026-12-10, evening. "Identical" means: the cluster job of section 2.4 at that commit gave a `results.csv` byte-identical to the reference and the same outcome for every test that exists on both sides. From F1 on the test list also holds the tests a row added, and from F1c on it no longer holds the three tests that left `tests/`; each such difference was read by hand. A commit without its own job is covered by the job of the next commit that has one, which is named. The ids T28 and so on are the team's own task ids, used where the plan has no row label.
+State on 2026-12-11. "Identical" means: the cluster job of section 2.4 at that commit gave a `results.csv` byte-identical to the reference and the same outcome for every test that exists on both sides. From F1 on the test list also holds the tests a row added, and from F1c on it no longer holds the three tests that left `tests/`; each such difference was read by hand. A commit without its own job is covered by the job of the next commit that has one, which is named. The ids T28 and so on are the team's own task ids, used where the plan has no row label.
 
 | Row | What | Commit | Cluster check |
 |---|---|---|---|
@@ -141,13 +141,25 @@ State on 2026-12-10, evening. "Identical" means: the cluster job of section 2.4 
 | F1c | `cachesim/grid.py` moves to `zoo/common/cache_grid.py` with its tests; the `grid` command leaves `python -m lays.cachesim` | `409a47f` | identical; three tests left `tests/` |
 | F2 | Tests renamed `test_<module>_<subject>.py`; the golden file moves to `tests/data/` | `b3ac2d2` | identical, ids mapped by the rename table |
 | F3 | One `README.md` per module; three documents leave `docs/` | `aff0b8a` | identical |
-| R2 | The root `README.md` absorbs `docs/REPRODUCE.md` and the data flow of `docs/atlas/pipeline.md`; `docs/` is gone | `4bec44c` | job running when this was written |
-| R5 | Root files: the tracked copy of an old task board leaves; one dead `.gitignore` line; `Makefile`, `pyproject.toml` and `requirements.txt` checked and unchanged | `0b59782` | no job of its own; covered by the next one |
-| R1 (first half) | `examples/cachesim/` renamed `examples/weight_trace/`; a dead link removed | in progress | |
+| R2 | The root `README.md` absorbs `docs/REPRODUCE.md` and the data flow of `docs/atlas/pipeline.md`; `docs/` is gone | `4bec44c` | identical |
+| R5 | Root files: the tracked copy of an old task board leaves; one dead `.gitignore` line; `Makefile`, `pyproject.toml` and `requirements.txt` checked and unchanged | `0b59782` | identical, at `2432146` |
+| R1 (first half) | `examples/cachesim/` renamed `examples/weight_trace/`; a dead link (`examples/input_trace/delta`) removed | `2432146` | identical |
+| R0 | The rulebook, frozen into the repository as `RULEBOOK.md` (the document's export, 102 rules in 16 sets, compared with the live document) | `0bcd9eb` | a document; no job |
+| Z2 | `zoo/common/` gains `make_configs.py`, `wt_gen_inputs_snapshot.py` and `fig12_roofline.py`, path lines only, and a `README.md` | `0679ec1` | identical |
+| Z15 | `zoo/fig5_reuse_distance/` made from `zoo/cache_dse/analysis/`; an outdated plan leaves | `2b723f0` | identical |
+| Z16 | `zoo/sensitivity_perlayer/` made from the per-layer script of `zoo/cache_dse/` | `aa40a8d` | identical |
+| Z17 | What remains of `zoo/cache_dse/` laid out: `plot.py`, `jobs/stokes/`, `results/`, `docs/` | `693580d` | identical |
+| Z14 | `zoo/fig3_design_space/` laid out: `inputs/`, `src/`, `results/`, a new `run.py` | `68c94ff` | identical |
+| Z18 | `zoo/eval_scaling/` split into `eval_scaling/` (scheduler only) and `eval_scaling_sim/` (simulation), each with a new `run.py` | `9a5e19e` | identical |
+| Z9 | `zoo/roofline/` split into `zoo/eval_roofline/` and `zoo/eval_spad_cache/`, each with a new `run.py` | `beb252d` | identical |
+| Z19 | `zoo/demo_l2pf/` laid out: `compare_l2pf.py` becomes `run.py`, the grid file goes to `inputs/` | `3d1ee84` | identical; the task's own full run gives a byte-identical `results.csv` (80 rows) at `7272bb2`, at `beb252d` and at `3d1ee84` |
 | R1 (second half) | The campaign's hardware file and map spaces move to `examples/` | not started; goes with the campaign's zoo row (Z3), because the campaign's stored schedules are compared against those paths | |
-| R0, R7 | The rulebook file; the final rewrite of the root README | not started | |
-| Z2 to Z5, Z8, Z9, Z11, Z13 to Z19 | `zoo/common/`, the energy model and its tables, one layout row per figure task | not started; they come after `src` | |
+| Z3, Z8, Z11, Z13 | The campaign rename, and the layouts of the Figure 12, Figure 1 and Figure 2 tasks | not started; each needs a decision of the owner first (section 4) | |
+| Z4, Z5 | The energy model and its tables | wait: the owner keeps `zoo/archx/` for now (section 2.2) | |
 | Z6, Z7, Z10, Z12, Z20, Z21, R6 | Held, see section 2.2 | held | |
+| R7 | The final rewrite of the root README | not started; last | |
+
+A cluster check of a zoo row shows only that the row broke nothing in `src/lays`, the tests and the demo: `make demo` and `tests/` do not run zoo tasks. What each zoo row itself was checked with is in its commit message, and section 2.9 gives the pattern.
 
 Nothing is pushed. The push waits for the owner's answer on the fingerprints of section 2.6.
 
@@ -166,6 +178,7 @@ The tools live outside the repository, under `/scratch/user/<account>/`. They wo
 | Tool | What it does |
 |---|---|
 | `nc/verify.sbatch` | The cluster job: build, tests, demo, and optionally a scheduler solve. It writes to `nc/out/<label>/`. |
+| `nc/l2pf.sbatch` | The cluster job for the full run of `zoo/demo_l2pf/` on one checkout; the login node has too little memory for it. It writes to `nc/out/<label>/`. |
 | `nc/tools/verify_commit.sh` | Clones the repository at one commit into scratch (without `zoo/archx/`, because scratch has a limit of 250,000 files) and submits the job. |
 | `nc/tools/compare.sh` | Compares a finished job with the reference: `results.csv` byte for byte, and the outcome of every test. |
 | `nc/tools/sched_ref.sh` | Writes the solver models of the default solve, the default enumeration, and `solve-trace` on the four tracked demo layers. No solve happens. |
@@ -227,6 +240,35 @@ None of these was caused by a row; each is behaviour, so Part 1 does not change 
 | One native check fails | `src/lays/cachesim/native/tests/` `test_config.cpp` opens `zoo/fig12_edp/configs/production_cache_b.json`, which is not in the tree | 1 of 370 checks of `test_config` fails in every native test run, before and after every row | Track the file or point the test at a tracked one; with the Figure 12 row |
 | `lays` is not installed in the conda environment | The environment `lays` holds no install of the package | Every command needs `PYTHONPATH=src` or `pip install -e .`; the README says so | Nothing to fix; stated for the reader |
 | Notes under `zoo/` cite documents that left | Four energy notes of `zoo/fig12_edp/docs/`, `zoo/cache_dse/docs/plan.md`, `zoo/sensitivity/docs/plan.md` (which also names the old `tracer/cli.py`) | They are dated plans and were left as written. Two citations point at measured numbers that no README carries; those are readable at the tag only | The owner decides when the rows of those tasks are reached |
+| A shared figure script needs Python 3.12 | `zoo/common/fig12_roofline.py` nests quotes of the same kind inside an f-string, near line 790 | Under Python 3.11 the file is a `SyntaxError`, and with it the two roofline tasks that import it; the root README says `python>=3.10` | Change the inner quotes, or state 3.12 for these two tasks |
+| A docstring that the code contradicts | `zoo/fig5_reuse_distance/plot.py`, line 7, says the plot has a min-max band | The code draws the mean alone, as its own comment says | One docstring line |
+| A second docstring that the code contradicts | `zoo/eval_spad_cache/plot.py` says cacheB is excluded | The code draws cacheB, hatched. The task's README describes the code | One docstring line, or the owner's word on which is meant |
+| A fallback path that points one level too high | `zoo/cache_dse/jobs/stokes/run_cache_case.py`: the fallback for the repository root resolves to `<repo>/zoo` | Used only when a manifest has no `repo` field; all three manifest writers set it | One path level |
+| The provenance note names one folder whatever it is told | `zoo/common/fig12_roofline.py` writes a list of generated files with a fixed folder (`zoo/eval_roofline/results/`), not the folder given by `--output-dir` | The note written by `zoo/eval_spad_cache/run.py` names the other task's folder | Build the list from the argument; with row Z10 |
+| A tracked result that a fresh run will not match | `zoo/demo_l2pf/results/loas/results.csv` | It uses the policy names `next_burst` and `next_tile` for what the code calls `next_access` and `distance_aware`, and it predates three cachesim commits that change prefetch behaviour (`05b9832`, `a7d0234`, `08f7369`). Measured: the full run at the untouched commit `7272bb2` already differs from the tracked file in all 80 rows. The NoC baseline cycles are 10% to 15% higher in every row, and the cache cycles are between 0.52 and 2.37 times the tracked value. The same run after row Z19 is byte-identical to the one at `7272bb2`, so no row of the reconstruction caused the difference | Regenerate the file and its `summary.md`, as its own commit; the owner decides. A fresh copy is kept outside the repository in `nc/out/l2pf_after/loas/` |
+| Figures cannot be reproduced byte for byte on the reconstruction cluster | The plot scripts ask for Gill Sans and fall back to DejaVu Sans here | A redraw differs from every tracked PNG and PDF. Rows compare a redraw before the move with a redraw after it, and leave the tracked figures as they are | Nothing to fix; stated for the reader |
+
+### 2.9 How a zoo row is checked
+
+A zoo row moves files with `git mv` and changes path lines only: a path constant, an import path, a default folder. A new `run.py` only starts the task's existing steps in the order the task already documents. Each row was checked on the login node, before and after, with what the task allows:
+
+- every Python file compiles, every shell file passes `bash -n`, and every script with a main guard imports;
+- the task's own tests give the same outcome per test id;
+- every moved data file has the same sha256;
+- where the task's inputs are tracked, the plot script is run on a scratch copy before and after the move: the printed text and the PNG are byte-identical, and the PDF differs only in its creation date;
+- every default folder of a moved script is listed before and after, and resolves to the same files.
+
+What no row could check here:
+
+| Task | Not checked | Why |
+|---|---|---|
+| `zoo/eval_roofline/`, `zoo/eval_spad_cache/` | Any redraw | The raw campaign rows are on another cluster, and no extract is tracked. In place of a redraw: both scripts stop at the same missing file before and after, and the EDP ratios over the 23 tracked Figure 12 files are identical |
+| `zoo/eval_scaling/` | The rewrite of `sched_scaling.csv` by `plot.py` | It needs the solved schedules, which need the Gurobi licence. In place of it: the redraw from the tracked CSV is byte-identical, and the CSV's normalized columns recomputed with `plot.py`'s formulas match on all 30 rows |
+| `zoo/fig3_design_space/` | `run.py` as a whole, the baselines, the consistency check | Gurobi licence. The first step (`enumerate.py`) was rerun and rewrites `schedules.csv` byte-identically |
+| `zoo/cache_dse/jobs/stokes/`, `zoo/eval_scaling_sim/jobs/` | Any job | Job code for other clusters: syntax and import checks only |
+| `zoo/fig5_reuse_distance/` | `run.py` | No trace on this cluster; the loop that made the 130 CSV files is recorded by no tracked script |
+
+Three choices the manager made in these rows, open to the owner: no root `.gitignore` line hides new files in `zoo/fig3_design_space/results/` (the folder holds tracked results); the notes `rq2_rewrite.md` and `scaling_mock.*` went with `zoo/eval_scaling_sim/`; hand-written captions and records of past runs keep their text, including old paths.
 
 ## 3. Part 2: the staged work
 
