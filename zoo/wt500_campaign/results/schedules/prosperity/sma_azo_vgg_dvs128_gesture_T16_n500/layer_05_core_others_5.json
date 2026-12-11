@@ -1,0 +1,184 @@
+{
+  "arch": "prosperity",
+  "arch_yaml_sha256": "f92339bfd9aeb2a2c1d0bb83d10a0842f242ee5c8195b5cb0cddfefaf2d76504",
+  "dram_num_steps": 512,
+  "layer_name": "layer_05_core_others_5",
+  "mapspace_yaml_sha256": "7e41d0ea37139f35d692a65bc17c6512e2f0e5dfe04866eb5bae6018d6c3bfdf",
+  "mode": "dram_oook",
+  "result": {
+    "configs": {
+      "arch": "/u/yyu9/projects/neuro_cache_wcache/zoo/wt500_fig3cfg/arch.yaml",
+      "dataflow": "/u/yyu9/projects/neuro_cache_wcache/zoo/wt500_fig3cfg/mapspaces/prosperity.yaml"
+    },
+    "has_solution": true,
+    "metrics": {
+      "capacity": {
+        "psum": 65536,
+        "vmem": 65536,
+        "weight": 2097152
+      },
+      "delay": 524288,
+      "spatial_cost": {
+        "psum": 1.0,
+        "vmem": 1.0,
+        "weight": 16.0
+      },
+      "temporal_traffic": {
+        "psum": 2.0,
+        "vmem": 2.0,
+        "weight": 2048.0
+      },
+      "util": {
+        "psum": 128.0,
+        "vmem": 16.0,
+        "weight": 4096.0
+      }
+    },
+    "mode_statuses": [
+      {
+        "mode": "base",
+        "status": "OPTIMAL"
+      },
+      {
+        "mode": "psum_dram_otok",
+        "status": "INFEASIBLE"
+      },
+      {
+        "mode": "psum_gb_otok",
+        "status": "OPTIMAL"
+      },
+      {
+        "mode": "vmem_dram_xxxt",
+        "status": "INFEASIBLE"
+      },
+      {
+        "mode": "vmem_gb_xxxt",
+        "status": "INFEASIBLE"
+      },
+      {
+        "mode": "dram_oooo",
+        "status": "OPTIMAL"
+      },
+      {
+        "mode": "dram_ooot",
+        "status": "INFEASIBLE"
+      },
+      {
+        "mode": "dram_oook",
+        "status": "OPTIMAL"
+      },
+      {
+        "mode": "both_dram_ootk",
+        "status": "INFEASIBLE"
+      },
+      {
+        "mode": "gb_oooo",
+        "status": "INFEASIBLE"
+      },
+      {
+        "mode": "gb_ooot",
+        "status": "INFEASIBLE"
+      },
+      {
+        "mode": "gb_oook",
+        "status": "OPTIMAL"
+      },
+      {
+        "mode": "gb_ootk",
+        "status": "INFEASIBLE"
+      }
+    ],
+    "objective": 156.34596430638962,
+    "status": "OPTIMAL",
+    "strategy": {
+      "DRAM": {
+        "temporal_permutation": {
+          "loops": [
+            {
+              "dim": "COUT",
+              "size": 256
+            },
+            {
+              "dim": "CIN",
+              "size": 2
+            }
+          ],
+          "order": "COUTx256 -> CINx2"
+        }
+      },
+      "NoCLevel": {
+        "spatial_splitting": {
+          "loops": [
+            {
+              "dim": "CIN",
+              "size": 16
+            },
+            {
+              "dim": "WO",
+              "size": 1
+            }
+          ],
+          "order": "CINx16 -> WOx1"
+        },
+        "temporal_permutation": {
+          "loops": [
+            {
+              "dim": "CIN",
+              "size": 4
+            }
+          ],
+          "order": "CINx4"
+        }
+      },
+      "NodeLevel": {
+        "spatial_split": {
+          "factors": [
+            {
+              "dim": "COUT",
+              "size": 4
+            }
+          ],
+          "note": "unordered factors assigned to NodeLevel; no loop permutation is modeled here"
+        },
+        "temporal_tile": {
+          "factors": [
+            {
+              "dim": "KH",
+              "size": 1
+            },
+            {
+              "dim": "KW",
+              "size": 1
+            },
+            {
+              "dim": "CIN",
+              "size": 16
+            },
+            {
+              "dim": "HO",
+              "size": 1
+            },
+            {
+              "dim": "T",
+              "size": 16
+            }
+          ],
+          "note": "unordered factors assigned to NodeLevel; no loop permutation is modeled here"
+        }
+      }
+    }
+  },
+  "trace_dir": "sma_azo_vgg_dvs128_gesture_T16_n500",
+  "workload": {
+    "problem": {
+      "CIN": 2048,
+      "COUT": 1024,
+      "HO": 1,
+      "KH": 1,
+      "KW": 1,
+      "T": 16,
+      "WO": 1,
+      "shape": "snn-layer"
+    }
+  }
+}

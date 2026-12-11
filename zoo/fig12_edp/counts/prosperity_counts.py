@@ -98,8 +98,8 @@ def digest_anchors(path):
 def main(argv=None):
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("--record-counts", type=Path, help="saved exact CSV: capture,layer,sample,R_p")
-    parser.add_argument("--digest", type=Path, default=spinal.ROOT / "zoo/wt500_fig3cfg/stokes/s3_digest.md")
-    parser.add_argument("--manifest", type=Path, default=spinal.ROOT / "zoo/wt500_fig3cfg/outputs/manifest.json")
+    parser.add_argument("--digest", type=Path, default=spinal.ROOT / "zoo/wt500_campaign/jobs/stokes/s3_digest.md")
+    parser.add_argument("--manifest", type=Path, default=spinal.ROOT / "zoo/wt500_campaign/results/manifest.json")
     extra, remaining = parser.parse_known_args(argv)
     records = digest_anchors(extra.digest)
     supplied = load_records(extra.record_counts)

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """S1 driver for eval_scaling: solve schedules for every sweep point.
 
-Thin wrapper over zoo/wt500_fig3cfg/gen_inputs.py restricted to the
+Thin wrapper over zoo/wt500_campaign/run.py restricted to the
 loas_vgg16 capture, looping over the 10 (side, multiplier) points from
 inputs/sweep_config.json. Each point gets its own output dir under
 results/s1/, fully separated from the wt500 campaign outputs.

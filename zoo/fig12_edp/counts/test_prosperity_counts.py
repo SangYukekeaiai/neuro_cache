@@ -30,7 +30,7 @@ def test_missing_3x3_records_are_not_replaced_by_mean():
 
 
 def test_actual_digest_anchors():
-    path = spinal.ROOT / "zoo/wt500_fig3cfg/stokes/s3_digest.md"
+    path = spinal.ROOT / "zoo/wt500_campaign/jobs/stokes/s3_digest.md"
     records = prosperity.digest_anchors(path)
     assert records[("spikinglm_t4_T4_n500", "layer_05_core_bert_encoder_layer_0_intermediate_dense", 0)] == 3909120
     assert records[("loas_resnet19_T4_n500", "layer_14_core_layer2_2_conv2", 0)] == 2606528

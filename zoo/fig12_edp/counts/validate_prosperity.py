@@ -26,7 +26,7 @@ def main():
     import numpy as np
     root = spinal.ROOT
     here = Path(__file__).resolve().parent
-    manifest_path = root / "zoo/wt500_fig3cfg/outputs/manifest.json"
+    manifest_path = root / "zoo/wt500_campaign/results/manifest.json"
     manifest = json.loads(manifest_path.read_text())
     rows = [r for r in manifest["schedules"] if r["arch"] == "prosperity"
             and r["solver_status"] != "INFEASIBLE" and r["workload"]["problem"]["KH"] == 3]
@@ -34,13 +34,13 @@ def main():
     rows.sort(key=lambda r: -np.prod([r["workload"]["problem"][k] for k in ("CIN", "HO", "WO", "T")]))
     output = here / "prosperity_sample0_records.csv"
     completed = prosperity.load_records(output) if output.exists() else {}
-    anchors = prosperity.digest_anchors(root / "zoo/wt500_fig3cfg/stokes/s3_digest.md")
+    anchors = prosperity.digest_anchors(root / "zoo/wt500_campaign/jobs/stokes/s3_digest.md")
     bounds = {}
-    for line in (root / "zoo/wt500_fig3cfg/stokes/s3_digest.md").read_text().splitlines():
+    for line in (root / "zoo/wt500_campaign/jobs/stokes/s3_digest.md").read_text().splitlines():
         cells = [c.strip() for c in line.strip("|").split("|")]
         if len(cells) == 14 and cells[1] == "prosperity":
             bounds[(cells[2], cells[3])] = (int(cells[11].replace(",", "")), int(cells[12].replace(",", "")))
-    source = root / "zoo/wt500_fig3cfg/stokes/prosperity_count.cpp"
+    source = root / "zoo/wt500_campaign/jobs/stokes/prosperity_count.cpp"
     binary = Path(tempfile.gettempdir()) / "fig12_prosperity_count"
     if not binary.exists() or binary.stat().st_mtime < source.stat().st_mtime:
         subprocess.run(["g++", "-O3", "-std=c++17", str(source), "-o", str(binary)], check=True)

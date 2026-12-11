@@ -44,7 +44,7 @@ Sans, and prints which one it used.
   (23 samples), the whole-model results repriced with ASAP7 at 1 GHz, from
   which `plot.py` takes the energy-delay product. These are results of the
   campaign, read in place.
-- `zoo/wt500_fig3cfg/arch.yaml`, `zoo/wt500_fig3cfg/mapspaces/` and
+- `examples/arch/campaign.yaml`, `examples/node_mapspace/campaign/` and
   `zoo/archx/zoo/snn_edp/characterization/`, from which the shared code
   derives the roofs when `run.py` runs.
 

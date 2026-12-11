@@ -64,7 +64,7 @@ def load(path):
         raise ValueError('durable output and scratch must be separate directory trees')
     protected = [Path(cfg['capture_root']), Path(cfg['manifest']).parent,
                  Path(cfg['repo_root'])/'src', HERE.parent/'demo',
-                 Path(cfg['repo_root'])/'zoo/wt500_fig3cfg/stokes']
+                 Path(cfg['repo_root'])/'zoo/wt500_campaign/jobs/stokes']
     for destination in (scratch, output):
         if any(destination == p or destination.is_relative_to(p) or p.is_relative_to(destination) for p in protected):
             raise ValueError(f'output/scratch overlaps a protected input: {destination}')

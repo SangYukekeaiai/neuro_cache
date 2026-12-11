@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from lays.formats.sched_to_tracer_noc_schedule import ScheduleArtifact
-from zoo.wt500_fig3cfg.gen_inputs import check_bridge_compatibility
+from zoo.common.bridge_check import check_bridge_compatibility
 from check_schedule_contract import main as check_contract
 from schedule_spec import ROOT, TRACE, PES, SIZES
 

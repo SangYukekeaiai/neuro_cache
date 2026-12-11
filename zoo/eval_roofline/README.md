@@ -42,7 +42,7 @@ per point.
 
 - The raw rows of the EDP campaign, kept outside the repository and read only
   by `run.py`.
-- `zoo/wt500_fig3cfg/arch.yaml`, `zoo/wt500_fig3cfg/mapspaces/` and
+- `examples/arch/campaign.yaml`, `examples/node_mapspace/campaign/` and
   `zoo/archx/zoo/snn_edp/characterization/`, from which the shared code
   derives the roofs, for `run.py` and `plot.py` alike.
 

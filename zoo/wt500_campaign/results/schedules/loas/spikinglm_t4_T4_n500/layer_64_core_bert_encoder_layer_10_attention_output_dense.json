@@ -1,0 +1,180 @@
+{
+  "arch": "loas",
+  "arch_yaml_sha256": "f92339bfd9aeb2a2c1d0bb83d10a0842f242ee5c8195b5cb0cddfefaf2d76504",
+  "dram_num_steps": 768,
+  "layer_name": "layer_64_core_bert_encoder_layer_10_attention_output_dense",
+  "mapspace_yaml_sha256": "a6d5fade0dd633b2bd8d0cc032c1fbee80360d4f4f361b068b16b998258540d6",
+  "mode": "gb_oooo",
+  "result": {
+    "configs": {
+      "arch": "/u/yyu9/projects/neuro_cache_wcache/zoo/wt500_fig3cfg/arch.yaml",
+      "dataflow": "/u/yyu9/projects/neuro_cache_wcache/zoo/wt500_fig3cfg/mapspaces/loas.yaml"
+    },
+    "has_solution": true,
+    "metrics": {
+      "capacity": {
+        "psum": 65536,
+        "vmem": 65536,
+        "weight": 2097152
+      },
+      "delay": 4718592,
+      "spatial_cost": {
+        "psum": 16.0,
+        "vmem": 16.0,
+        "weight": 16.0
+      },
+      "temporal_traffic": {
+        "psum": 0.0,
+        "vmem": 0.0,
+        "weight": 12.0
+      },
+      "util": {
+        "psum": 1024.0,
+        "vmem": 512.0,
+        "weight": 49152.0
+      }
+    },
+    "mode_statuses": [
+      {
+        "mode": "base",
+        "status": "OPTIMAL"
+      },
+      {
+        "mode": "psum_dram_otok",
+        "status": "INFEASIBLE"
+      },
+      {
+        "mode": "psum_gb_otok",
+        "status": "INFEASIBLE"
+      },
+      {
+        "mode": "vmem_dram_xxxt",
+        "status": "INFEASIBLE"
+      },
+      {
+        "mode": "vmem_gb_xxxt",
+        "status": "INFEASIBLE"
+      },
+      {
+        "mode": "dram_oooo",
+        "status": "INFEASIBLE"
+      },
+      {
+        "mode": "dram_ooot",
+        "status": "INFEASIBLE"
+      },
+      {
+        "mode": "dram_oook",
+        "status": "INFEASIBLE"
+      },
+      {
+        "mode": "both_dram_ootk",
+        "status": "INFEASIBLE"
+      },
+      {
+        "mode": "gb_oooo",
+        "status": "OPTIMAL"
+      },
+      {
+        "mode": "gb_ooot",
+        "status": "INFEASIBLE"
+      },
+      {
+        "mode": "gb_oook",
+        "status": "INFEASIBLE"
+      },
+      {
+        "mode": "gb_ootk",
+        "status": "INFEASIBLE"
+      }
+    ],
+    "objective": 166.27347038089988,
+    "status": "OPTIMAL",
+    "strategy": {
+      "DRAM": {
+        "temporal_permutation": {
+          "loops": [
+            {
+              "dim": "COUT",
+              "size": 12
+            },
+            {
+              "dim": "HO",
+              "size": 64
+            }
+          ],
+          "order": "COUTx12 -> HOx64"
+        }
+      },
+      "NoCLevel": {
+        "spatial_splitting": {
+          "loops": [
+            {
+              "dim": "WO",
+              "size": 1
+            },
+            {
+              "dim": "COUT",
+              "size": 16
+            }
+          ],
+          "order": "WOx1 -> COUTx16"
+        },
+        "temporal_permutation": {
+          "loops": [
+            {
+              "dim": "HO",
+              "size": 2
+            }
+          ],
+          "order": "HOx2"
+        }
+      },
+      "NodeLevel": {
+        "spatial_split": {
+          "factors": [
+            {
+              "dim": "COUT",
+              "size": 4
+            }
+          ],
+          "note": "unordered factors assigned to NodeLevel; no loop permutation is modeled here"
+        },
+        "temporal_tile": {
+          "factors": [
+            {
+              "dim": "KH",
+              "size": 1
+            },
+            {
+              "dim": "KW",
+              "size": 1
+            },
+            {
+              "dim": "CIN",
+              "size": 768
+            },
+            {
+              "dim": "T",
+              "size": 4
+            }
+          ],
+          "note": "unordered factors assigned to NodeLevel; no loop permutation is modeled here"
+        }
+      }
+    }
+  },
+  "trace_dir": "spikinglm_t4_T4_n500",
+  "workload": {
+    "problem": {
+      "CIN": 768,
+      "COUT": 768,
+      "HO": 128,
+      "KH": 1,
+      "KW": 1,
+      "T": 4,
+      "WO": 1,
+      "shape": "snn-layer"
+    }
+  }
+}

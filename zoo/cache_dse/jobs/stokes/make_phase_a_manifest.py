@@ -234,8 +234,8 @@ def main() -> None:
     args.schedule_dir = args.schedule_dir or str(
         stage_root / "schedules/schedules/loas/loas_vgg16_T4_n500"
     )
-    args.arch_yaml = args.arch_yaml or str(repo / "zoo/wt500_fig3cfg/arch.yaml")
-    args.mapspace_yaml = args.mapspace_yaml or str(repo / "zoo/wt500_fig3cfg/mapspaces/loas.yaml")
+    args.arch_yaml = args.arch_yaml or str(repo / "examples/arch/campaign.yaml")
+    args.mapspace_yaml = args.mapspace_yaml or str(repo / "examples/node_mapspace/campaign/loas.yaml")
     args.output_root = args.output_root or str(stage_root / "cache_dse_stokes_phase_a")
     manifest = build_manifest(args)
     atomic_json(Path(args.manifest), manifest)

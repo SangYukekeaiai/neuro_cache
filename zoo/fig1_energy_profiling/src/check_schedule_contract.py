@@ -13,7 +13,7 @@ from lays.parser.bitwidths import SNNBitwidths
 from lays.parser.layer import SNNProb
 from lays.formats.input_to_sched_tracer_workload import build_workload_from_trace
 from zoo.fig12_edp.demo.all_bench.layer_scope import kept, SCOPE_PATH
-from zoo.wt500_fig3cfg.gen_inputs import _bridge_tile_violations
+from zoo.common.bridge_check import _bridge_tile_violations
 from schedule_spec import PES, SIZES, ROOT, TRACE, resident, strategy as pinned_strategy
 
 REPO = ROOT.parents[1]
@@ -88,7 +88,7 @@ def main():
                REPO / 'src/lays/formats/sched_to_tracer_noc_steps.py',
                REPO / 'src/lays/scheduler/objectives/utilization.py',
                REPO / 'src/lays/formats/shared_constants.py',
-               REPO / 'zoo/wt500_fig3cfg/gen_inputs.py']
+               REPO / 'zoo/common/bridge_check.py']
     report = {'status': 'PASS' if not any(r['capacity_violations'] for r in rows) else 'POP_OUT_LOCAL_BUFFER_CONFLICT',
               'scope': 'Analytic candidates and shared decoder/bridge checks; no production schedules or native runs',
               'kept_layers': layers, 'excluded_layers': [n for n in meta['layers'] if not kept(n)],

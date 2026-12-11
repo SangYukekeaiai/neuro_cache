@@ -37,13 +37,13 @@ ARCHES = ("gustavsnn", "loas", "prosperity", "ptb", "spinalflow")
 ARMS = ("spad", "cacheA", "cacheB")
 SAMPLE_RE = re.compile(r"sample_(\d+)$")
 DRAM_PACKET_BYTES = 32.0
-DEFAULT_ARCH_CONFIG = Path(__file__).resolve().parents[1] / "wt500_fig3cfg" / "arch.yaml"
+DEFAULT_ARCH_CONFIG = Path(__file__).resolve().parents[2] / "examples" / "arch" / "campaign.yaml"
 DEFAULT_ROWS_DIR = Path(
     "/work/hdd/bebv/yyu9/neuro_cache_figs_20261116/fig12_edp/stokes/"
     "full500_rows_fetch_20261116/rows"
 )
 DEFAULT_ARCHX_DIR = Path(__file__).resolve().parents[1] / "archx" / "zoo" / "snn_edp" / "characterization"
-DEFAULT_MAPSPACE_DIR = Path(__file__).resolve().parents[1] / "wt500_fig3cfg" / "mapspaces"
+DEFAULT_MAPSPACE_DIR = Path(__file__).resolve().parents[2] / "examples" / "node_mapspace" / "campaign"
 
 EXTRACT_FIELDS = [
     "record_type", "sample", "arch", "arm", "workload", "layer",

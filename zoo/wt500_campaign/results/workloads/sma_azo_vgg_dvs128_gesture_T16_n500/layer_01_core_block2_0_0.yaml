@@ -1,0 +1,9 @@
+problem:
+  KH: 3
+  KW: 3
+  CIN: 64
+  COUT: 128
+  HO: 64
+  WO: 64
+  T: 16
+  shape: snn-layer

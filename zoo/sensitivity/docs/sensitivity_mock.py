@@ -18,7 +18,7 @@ normalized, it is an inverse cycle ratio).
 These ship as TWO SEPARATE single-column floats; they are drawn into one
 image here for review convenience only (plan, "Figure form").
 
-REAL: layer names and shapes (zoo/wt500_fig3cfg/layer_shapes.md:217-231),
+REAL: layer names and shapes (zoo/wt500_campaign/docs/layer_shapes.md:217-231),
 the L1/L2 capacity rules in lines (16384/64 = 256, 524288/64 = 8192), the
 nine-point density grid, and the measured real input densities.
 FAKE: every performance number, every CDF, every cycle count.

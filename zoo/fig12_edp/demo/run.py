@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from energy_driver import CACHE_CONFIGS, ENERGY_TABLE, scientific_files, archx_aggregate_case, check_cache_configs
-MANIFEST = ROOT / 'zoo/wt500_fig3cfg/outputs/manifest.json'
+MANIFEST = ROOT / 'zoo/wt500_campaign/results/manifest.json'
 CACHESIM = HERE / 'native_build/cachesim_run'
 TRACE_ROOT = Path('/work/nvme/bebv/yyu9/input_trace_delta')
 ARCHES = ('spinalflow', 'ptb', 'loas', 'gustavsnn', 'prosperity')
@@ -52,7 +52,7 @@ def save(path, value):
 def select_cases(smoke=False):
     rows = json.loads(MANIFEST.read_text())['schedules']
     feasible = [r for r in rows if r['solver_status'] != 'INFEASIBLE']
-    shards=json.loads((ROOT/'zoo/wt500_fig3cfg/stokes/shards/shards.json').read_text())
+    shards=json.loads((ROOT/'zoo/wt500_campaign/jobs/stokes/shards/shards.json').read_text())
     estimates={(r['arch'],r['benchmark'],r['layer']):r['estimated_records_per_sample']
                for shard in shards['shards'] for r in shard['pairs']}
     for r in feasible:

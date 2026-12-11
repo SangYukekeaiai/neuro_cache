@@ -10,7 +10,7 @@ from lays.formats.input_to_sched_tracer_workload import build_workload_from_trac
 from zoo.fig12_edp.demo.all_bench.layer_scope import kept
 from schedule_spec import PES, SIZES, ROOT, TRACE, STATE_MARGIN, resident
 
-SOURCE = ROOT.parent / 'wt500_fig3cfg/arch.yaml'
+SOURCE = ROOT.parents[1] / 'examples/arch/campaign.yaml'
 
 
 def sha(path):

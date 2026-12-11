@@ -27,7 +27,7 @@ SIDES = ("single", "multi")
 MULTIPLIERS = (1, 2, 4)
 CAPTURE = "B09/loas_vgg16_T4_n500"
 CAPTURE_META = Path("/work/nvme/bebv/yyu9/input_trace_delta") / CAPTURE / "meta.json"
-SOURCE_MAPSPACE_DIR = REPO / "zoo" / "wt500_fig3cfg" / "mapspaces"
+SOURCE_MAPSPACE_DIR = REPO / "examples" / "node_mapspace" / "campaign"
 CACHE_BASE = REPO / "examples" / "cache" / "base.json"
 
 HEADER = (

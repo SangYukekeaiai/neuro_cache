@@ -46,7 +46,7 @@ def test_exactly_one_next_tier_retry(outcome):
 
 def test_full_559_scope_and_explicit_mini(tmp_path):
     from demo.all_bench.layer_scope import kept
-    manifest = REPO/'zoo/wt500_fig3cfg/outputs/manifest.json'
+    manifest = REPO/'zoo/wt500_campaign/results/manifest.json'
     rows = w.load(manifest)['schedules']
     selected = [{'key': w.identity(c), 'record_memory_proxy_gib': 0} for c in rows
                 if kept(c['layer']) and c['solver_status'] != 'INFEASIBLE']
