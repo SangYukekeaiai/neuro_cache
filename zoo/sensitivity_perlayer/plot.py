@@ -14,7 +14,7 @@ cachesim. All share the trace captures and the ASAP7-derived 500 MHz clock.
 Per layer: mean over the samples common to all arms, band = 95% CI
 (t-interval).
 
-Run: conda run -n base python zoo/cache_dse/fig_perlayer_v0_vs_spad.py
+Run: conda run -n base python zoo/sensitivity_perlayer/plot.py
 """
 
 from __future__ import annotations
