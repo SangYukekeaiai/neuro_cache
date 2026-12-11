@@ -280,8 +280,8 @@ def main():
     parser.add_argument("--sample-count", type=int, default=5)
     parser.add_argument("--jobs", type=int, default=pipeline.DEFAULT_JOBS)
     parser.add_argument("--out", help="default $NEURO_CACHE_DATA/demo_l2pf/<bench>")
-    parser.add_argument("--grid", default=str(pathlib.Path(__file__).with_name("l2pf_demo.json")),
-                        help="sweep JSON (default: zoo/demo_l2pf/l2pf_demo.json)")
+    parser.add_argument("--grid", default=str(pathlib.Path(__file__).parent / "inputs" / "l2pf_demo.json"),
+                        help="sweep JSON (default: zoo/demo_l2pf/inputs/l2pf_demo.json)")
     args = parser.parse_args()
     if args.sample_count < 1 or args.jobs < 1:
         parser.error("--sample-count and --jobs must be at least 1")

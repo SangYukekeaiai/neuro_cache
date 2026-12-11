@@ -322,7 +322,7 @@ Anything else (other layers, accelerators or axes) is a task under `zoo/`: a fol
 its script, its config and its results. A script there imports `run_all`,
 `join_results`, `resolve_layers` and `write_grid` from `lays.pipeline`, and the grid
 builder from `zoo/common/cache_grid.py` (`load_base`, `load_sweep`, `full_grid`), or
-calls the four commands directly; `zoo/demo_l2pf/compare_l2pf.py` is one. A minimal one,
+calls the four commands directly; `zoo/demo_l2pf/run.py` is one. A minimal one,
 sweeping the L2 size on one stream (argv: the stream, an output folder):
 
 ```python

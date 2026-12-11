@@ -51,7 +51,7 @@ than running against a different revision.
 Confirm both files exist before going further:
 
 ```
-ls zoo/demo_l2pf/compare_l2pf.py src/lays/cachesim/native/src/prefetch/distance_aware.cpp
+ls zoo/demo_l2pf/run.py src/lays/cachesim/native/src/prefetch/distance_aware.cpp
 ```
 
 If either is missing you are on the wrong revision; stop and report that rather
@@ -91,19 +91,19 @@ It exits 0 when the input contract holds (`docs/REPRODUCE.md:56-59`).
 ### 3. The run
 
 ```
-python zoo/demo_l2pf/compare_l2pf.py
+python zoo/demo_l2pf/run.py
 ```
 
 Defaults are already the intended configuration, so pass no flags:
 benchmark `loas`; layers `V8 V9 R9 R16` (the four with tracked schedules,
 `examples/runs/loas_demo.yaml:11`); samples 5 starting at 0; grid
-`zoo/demo_l2pf/l2pf_demo.json` (`zoo/demo_l2pf/compare_l2pf.py:279-287`).
+`zoo/demo_l2pf/inputs/l2pf_demo.json` (`zoo/demo_l2pf/run.py:279-287`).
 
 The grid is 2 x 2 x 1 = 4 configs — L1 prefetch `none/0` vs `next_access/1`,
 crossed with L2 prefetch `none` vs `distance_aware/1`, L2 banks pinned to 1, line
-size 64 B only (`zoo/demo_l2pf/l2pf_demo.json`). Config names are assigned in
+size 64 B only (`zoo/demo_l2pf/inputs/l2pf_demo.json`). Config names are assigned in
 grid order as `l2pf_demo_00 .. l2pf_demo_03`
-(`zoo/demo_l2pf/compare_l2pf.py:214`), expanded banks-slowest then L2 prefetch then
+(`zoo/demo_l2pf/run.py:214`), expanded banks-slowest then L2 prefetch then
 L1 prefetch (`zoo/common/cache_grid.py:36-41`):
 
 | config | L2 prefetch | L1 prefetch | role |
@@ -121,7 +121,7 @@ from the grid code alone.
 `zoo/demo_l2pf/results/loas/results.csv` — one row per (trace_dir, layer, sample,
 config), so **exactly 80 data rows** plus the header: 4 layers x 5 samples x 4
 configs. The driver prints the row count and the path when it finishes
-(`zoo/demo_l2pf/compare_l2pf.py:273`).
+(`zoo/demo_l2pf/run.py:273`).
 
 **Policy names in this data predate the rename.** The committed results were
 produced before the prefetch policies were renamed, so the `prefetch_policy`
@@ -132,7 +132,7 @@ and `l2_prefetch_policy` columns of `results.csv`, and every policy name in
 writes the NEW names, so a diff against the committed CSV shows those two
 columns changing even when every number matches.
 
-Its 32 columns, in order (`zoo/demo_l2pf/compare_l2pf.py:28-37`):
+Its 32 columns, in order (`zoo/demo_l2pf/run.py:28-37`):
 
 | Group | Columns |
 |---|---|
@@ -145,7 +145,7 @@ Its 32 columns, in order (`zoo/demo_l2pf/compare_l2pf.py:28-37`):
 Alongside it, `zoo/demo_l2pf/results/loas/summary.md` holds a per-(layer, L1 prefetch,
 banks) table: baseline vs enhanced cycles, the cycle delta, both L2 hit rates
 and their delta, and both speedups vs nocsim as geomeans
-(`zoo/demo_l2pf/compare_l2pf.py:97-129`).
+(`zoo/demo_l2pf/run.py:97-129`).
 
 ### 5. Validity gates
 
@@ -225,7 +225,7 @@ expect, not as values to reproduce.
   columns as percentages of issued that add to 100.
 - **The invariant is not checkable on `results.csv`.** Its 32 columns carry
   `l2_pf_issued`, `l2_pf_timely`, `l2_pf_late`, `l2_pf_wasted` and
-  `l2_pf_coverage` only (`zoo/demo_l2pf/compare_l2pf.py:28-37`); the four
+  `l2_pf_coverage` only (`zoo/demo_l2pf/run.py:28-37`); the four
   `l2_pf_dropped_*` columns exist in the simulator's own per-run CSV
   (`src/lays/cachesim/native/src/instrument/stats.cpp:201-203`), not here. If you
   want to state that outcomes plus drops stay within issued, say which surface
