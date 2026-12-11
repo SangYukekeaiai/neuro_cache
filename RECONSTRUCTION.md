@@ -77,9 +77,11 @@ Where a source does not say something, this file writes "not decided" or "not re
 
 The row lists are in `srclays_rows.md`, `rest.md` and `zoo.md` in `/scratch/user/<account>/nc/team/`. The condensed file `srclays_rows.md` lists 33 rows (B1 to F3); rows A1 and A2 are in the plan document only and edit no file.
 
-**Applied and committed by 2026-12-10.** The table of section 2.3 gives every row with its commit. In short: the archive tag; the removal of three whole zoo tasks; the removal of old plans and notes from `docs/` and `scripts/`; the safe pass over the five packages; the two package renames and the move of the accelerator models; and the whole of the new package `src/lays/formats/` (nine files and the list `ARCH_NAMES`).
+**Applied and committed by 2026-12-10.** The table of section 2.3 gives every row with its commit. In short: the archive tag; the removal of three whole zoo tasks; the removal of old plans and notes; and every row of `src/lays`: the safe pass, the two package renames, the new package `formats/`, the file splits, the one-shot run with its run file and grid file, the test renames and the module READMEs. The folders `docs/` and `scripts/` and the root `conftest.py` are gone.
 
-**Still to do in `src/lays`.** One extra row that the plan missed (T28 in section 2.3); seven file splits, with one `__main__.py` per module and no `cli.py` (E1 to E7); the one-shot run as `python -m lays.pipeline` reading a run file (F1, F1a, F1b, F1c); the test renames (F2); the module READMEs (F3). After that come the rest of the repo (R rows) and `zoo/` (Z rows). The owner asked for `src` first and `zoo/` later.
+**The state of `src/lays` after these rows.** Each of the four modules has one `__main__.py` and no `cli.py`, and no module imports another: scheduler, tracer, `nocsim` and `cachesim` import only `lays.formats`, `lays.parser`, `lays.util` and themselves. The one-shot run is `python -m lays.pipeline`; it reads `examples/runs/loas_demo.yaml` and imports only `lays.formats` and `lays.util`.
+
+**Still to do.** The rest of the repo (the root files, `examples/`, the rulebook file, the final root README) and `zoo/` (Z rows). The owner asked for `src` first and `zoo/` later.
 
 ### 2.2 Rows that are held
 
@@ -99,7 +101,7 @@ Rows Z4 and Z5 (move the energy model to `zoo/snn_edp/`, find energy tables by n
 
 ### 2.3 Status of every row
 
-State on 2026-12-10, 12:30. "Identical" means: the cluster job of section 2.4 at that commit gave a `results.csv` byte-identical to the reference and the same outcome for every test. A commit without its own job is covered by the job of the next commit that has one, which is named.
+State on 2026-12-10, evening. "Identical" means: the cluster job of section 2.4 at that commit gave a `results.csv` byte-identical to the reference and the same outcome for every test that exists on both sides. From F1 on the test list also holds the tests a row added, and from F1c on it no longer holds the three tests that left `tests/`; each such difference was read by hand. A commit without its own job is covered by the job of the next commit that has one, which is named. The ids T28 and so on are the team's own task ids, used where the plan has no row label.
 
 | Row | What | Commit | Cluster check |
 |---|---|---|---|
@@ -124,11 +126,26 @@ State on 2026-12-10, 12:30. "Identical" means: the cluster job of section 2.4 at
 | D7 | The four weight-trace data classes to `formats/tracer_to_noc_cache_weight_trace.py` | `ad1832b` | identical |
 | D8 | `nocsim/step_cycles.py` becomes `formats/tracer_to_noc_step_cycles.py` | `f3575bd` | identical |
 | D9 | `cachesim/stream.py` becomes `formats/tracer_to_cache_weight_stream.py` | `8bb763f` | identical |
-| D10 | `ARCH_NAMES` in `formats/shared_constants.py` | `33bb5cf` | job submitted, not finished when this was written |
-| T28 (not in the plan) | `_prob_from_workload` and `_dump_workload_path` move from `scheduler/artifact.py` to `formats/sched_to_tracer_noc_schedule.py`, which removes the last import of the scheduler by the tracer | in progress | |
-| E1 to E7 | The file splits | not started | |
-| F1, F1a, F1b, F1c, F2, F3 | The one-shot run, the grid file, test renames, READMEs | not started | |
-| R0, R1, R2, R5, R7 | The rulebook file, `examples/`, `docs/`, the root files, the root README | not started | |
+| D10 | `ARCH_NAMES` in `formats/shared_constants.py` | `33bb5cf` | identical |
+| T28 (not in the plan) | `_prob_from_workload` and `_dump_workload_path` move from `scheduler/artifact.py` to `formats/sched_to_tracer_noc_schedule.py`, which removes the last import of the scheduler by the tracer | `7b11d11` | identical |
+| E1 | `util.py` keeps the path helpers (`data_root`, new `repo_root`, new `trace_root`); the strategy formatter moves to `scheduler/strategy.py` | `c00d67f` | identical |
+| E2 | `nocsim/sim.py` splits into `sim.py`, `eventsim.py`, `__main__.py`; `tracer/dense.py` becomes `nocsim/dense_model.py`; `nocsim/schedule/` is gone | `99524c6` | identical |
+| E3 | `tracer/cli.py` splits into `__main__.py`, `generate.py`, `stream.py` | `842693f` | identical |
+| E4 | `scheduler/cli.py` splits into `__main__.py` and `report.py` | `69b1f38` | identical |
+| E5 | `scheduler/schedule.py` renamed `schedule_vars.py` | `2590a55` | identical |
+| E6 | Default output places move under the data folder (the one decided change of behaviour in `src/lays`) | `52c4ca9` | identical |
+| E7 | `cachesim/cli.py` becomes `cachesim/__main__.py` | `a32a196` | identical |
+| F1 | `scripts/pipeline.py` becomes `src/lays/pipeline.py`, started as `python -m lays.pipeline`, and reads `examples/runs/loas_demo.yaml`; `scripts/` and the root `conftest.py` are gone | `5afd53d` | identical; two new tests pass |
+| F1a | `examples/cache/khkw_grid.json`, the 48 cache configurations of the demo, with a test | `9703e02` | identical, at `f6f5206` |
+| F1b | The one-shot run reads its configurations from that file; new run-file key `grid_name` | `f6f5206` | identical; five new tests pass |
+| F1c | `cachesim/grid.py` moves to `zoo/common/cache_grid.py` with its tests; the `grid` command leaves `python -m lays.cachesim` | `409a47f` | identical; three tests left `tests/` |
+| F2 | Tests renamed `test_<module>_<subject>.py`; the golden file moves to `tests/data/` | `b3ac2d2` | identical, ids mapped by the rename table |
+| F3 | One `README.md` per module; three documents leave `docs/` | `aff0b8a` | identical |
+| R2 | The root `README.md` absorbs `docs/REPRODUCE.md` and the data flow of `docs/atlas/pipeline.md`; `docs/` is gone | `4bec44c` | job running when this was written |
+| R5 | Root files: the tracked copy of an old task board leaves; one dead `.gitignore` line; `Makefile`, `pyproject.toml` and `requirements.txt` checked and unchanged | `0b59782` | no job of its own; covered by the next one |
+| R1 (first half) | `examples/cachesim/` renamed `examples/weight_trace/`; a dead link removed | in progress | |
+| R1 (second half) | The campaign's hardware file and map spaces move to `examples/` | not started; goes with the campaign's zoo row (Z3), because the campaign's stored schedules are compared against those paths | |
+| R0, R7 | The rulebook file; the final rewrite of the root README | not started | |
 | Z2 to Z5, Z8, Z9, Z11, Z13 to Z19 | `zoo/common/`, the energy model and its tables, one layout row per figure task | not started; they come after `src` | |
 | Z6, Z7, Z10, Z12, Z20, Z21, R6 | Held, see section 2.2 | held | |
 
@@ -140,7 +157,7 @@ Every row was done by one agent and reviewed by a second one before its commit. 
 
 Every commit must give the same results as a reference run of the untouched commit.
 
-- **The reference.** Commit `7272bb2` was run on a compute node of the reconstruction cluster: the build, the test suite, and the demo (`make demo`) twice. The test suite gives 124 passed, 11 skipped and 3 failed; the 3 fail before any edit. They are `tests/test_weight_trace_gen_cli.py::test_worker_initializer_receives_a_parent_resident_trace` and two tests of `tests/test_wt500_gen_inputs.py` (`test_schedule_cache_uses_config_content_hashes`, `test_solve_pair_caches_unchanged_configs_and_resolves_after_edit`), as listed in `nc/out/ref/test_outcomes.txt`. The two demo runs wrote a byte-identical `results.csv` of 960 rows (4 layers, 5 samples, 48 cache configurations).
+- **The reference.** Commit `7272bb2` was run on a compute node of the reconstruction cluster: the build, the test suite, and the demo (`make demo`) twice. The test suite gives 124 passed, 11 skipped and 3 failed; the 3 fail before any edit. They are `tests/test_tracer_cli.py::test_worker_initializer_receives_a_parent_resident_trace` (the file was `tests/test_weight_trace_gen_cli.py` before row F2) and two tests of `tests/test_wt500_gen_inputs.py` (`test_schedule_cache_uses_config_content_hashes`, `test_solve_pair_caches_unchanged_configs_and_resolves_after_edit`), as listed in `nc/out/ref/test_outcomes.txt`. The two demo runs wrote a byte-identical `results.csv` of 960 rows (4 layers, 5 samples, 48 cache configurations).
 - **After every commit.** A cluster job repeats the build, the tests and the demo, and compares `results.csv` and the outcome of every single test with the reference. Every commit so far is identical (session fact).
 - **The scheduler.** The scheduler cannot be solved again, because the Gurobi licence has expired. Rows that touch the scheduler are therefore checked by writing out the model that the scheduler would hand to the solver and comparing it byte for byte with the reference. This covers 18 models: 1 of the default solve, 13 of the enumeration and 4 of the demo layers.
 
@@ -188,9 +205,28 @@ Four rows changed something beyond import lines and paths. None changes a result
 | D4 (`45c694d`) | Four identical copies of one function became one public `dim_totals` | The four bodies were compared and were the same; the scheduler models and `results.csv` are identical |
 | D7 (`ad1832b`) | `examples/cachesim/to_stream.py` lost a stand-in module that let it run without numpy. After the move nothing it imports reaches numpy, so the stand-in could no longer be reached and its comment had become false | The script was run on the four tracked example traces before and after, with numpy available and with numpy blocked: the four streams per trace are byte-identical |
 | D9 (`8bb763f`) | The C++ stream reader's error for an unsupported format version names the Python file that defines the format, so the message text now gives the new path. The unit test that asserts the message changed with it | No valid stream reaches that message. The native test suite gives the outcome it gave before any edit (1 of 370 checks in `test_config` fails before and after; `test_stream_format` passes 66 of 66) |
-| T28 (in progress) | A row the plan did not have. After D10, one import still crossed from the tracer to the scheduler: `tracer/weight_trace.py` line 22 imports the private helper `_prob_from_workload` from `scheduler/artifact.py`. Rule 9 decides it: the helper and the one it calls move text-identical to `formats/` | A move of two functions, with the same proof as the other D rows and the scheduler model check |
+| T28 (`7b11d11`) | A row the plan did not have. After D10, one import still crossed from the tracer to the scheduler: `tracer/weight_trace.py` line 22 imports the private helper `_prob_from_workload` from `scheduler/artifact.py`. Rule 9 decides it: the helper and the one it calls move text-identical to `formats/` | A move of two functions, with the same proof as the other D rows and the scheduler model check |
 
-After T28, one import between the four modules is left: `nocsim/combine.py` line 75 imports the default compute model from `tracer/dense.py`. Row E2 removes it by moving that file into `nocsim`.
+| E6 (`52c4ca9`) | The one decided change of behaviour: a command run without its output flag writes under the data folder (`$NEURO_CACHE_DATA`, default `<repo>/data`) and no longer under `./outputs`: `scheduler/schedule.json`, `scheduler/enumeration.json`, `tracer/weight_traces/`, `nocsim/tc.csv` | A command given its output flag writes where it did before, and no caller in the repository relied on an old default: the one-shot run, the tests, the examples and every zoo runner pass the flag or use stream mode |
+| F1 (`5afd53d`), F1b (`f6f5206`) | The demo's settings moved from code into the run file `examples/runs/loas_demo.yaml`, and its 48 cache configurations into `examples/cache/khkw_grid.json`. A run file is strict: an unknown key, a missing key or an unset variable in a path stops the run. The key `grid_name: khkw` exists because the file's stem would otherwise have renamed every configuration to `khkw_grid_NN` | With only the command starter patched, the run with no argument starts the same 107 commands with the same arguments in the same order and writes the same files, before and after. The cluster job then ran the real demo: `results.csv` is identical |
+| F1c (`409a47f`) | The one planned removal of a command: `python -m lays.cachesim grid` is gone. The builder is a zoo tool now (`zoo/common/cache_grid.py`) | The demo reads the grid file; a test in `zoo/common/` pins the file to the builder's output. `make test` runs `tests/` only and so no longer runs that test: `PYTHONPATH=src python -m pytest zoo/common` does |
+| F2 (`b3ac2d2`) | Where the rulebook's table under rule 1 and the plan's target tree give different names for three test files, the target tree's names were used (`test_formats_step_cycles.py`, `test_formats_weight_stream.py`, `test_nocsim_flits_per_packet.py`), because those files test code that now lives in `formats/`. This was the manager's choice and is open to the owner | Mapped by the rename table, all 139 test ids have the same outcome |
+| F3 (`aff0b8a`), R2 (`4bec44c`) | The READMEs replace five documents of `docs/`. Audit findings, open questions and numbers measured in past runs were not carried over; they stay readable at the tag (`git show archive-2026-12:docs/atlas/nocsim.md` and so on). Ten statements of the old documents that the code contradicts were corrected to the code. One help sentence of `gen --help` and three message texts of the one-shot run (which named `docs/REPRODUCE.md`) changed | Documents and message texts only |
+
+After row E2 no import crosses between the four modules.
+
+### 2.8 Found on the way, present before the reconstruction and left unchanged
+
+None of these was caused by a row; each is behaviour, so Part 1 does not change it. Each is stated as a known limit in the README of its module.
+
+| What | Where | Effect | What would fix it |
+|---|---|---|---|
+| `gen --all-layers` stops with an error | `_run_pass` in `src/lays/tracer/generate.py` unpacks 7 names from tasks that have had 8 fields since `chunk_size` was added | `python -m lays.tracer gen --all-layers` raises `ValueError: too many values to unpack (expected 7)` when the first layer finishes. The pool still writes every layer of the first pass; no per-layer line is printed, the second pass never runs, and the exit code is 1. If any result came from this command, its second pass did not run | One more name in the unpack, with a test. Proposed to the owner as its own commit after Part 1; not decided |
+| `gen --all-layers` cannot run on the demo traces | The command draws the canonical 100 of 10,000 samples; the tracked demo traces hold 5 | `ValueError: Sample larger than population` | Not a bug of the demo; stated in the tracer README |
+| No scheduler command runs without a Gurobi licence, not even on the tracked layers | The four tracked schedules in `examples/schedules/loas/` carry no digest of the hardware file or the map space, so `solve-trace` cannot recognise them as up to date and solves them again | A reader without a licence can run the whole demo (the one-shot run reads the schedule files directly and checks only that they exist) but cannot run `solve`, `enumerate` or `solve-trace` | Regenerating the tracked schedules with digests needs the licence (section 3.6) |
+| One native check fails | `src/lays/cachesim/native/tests/` `test_config.cpp` opens `zoo/fig12_edp/configs/production_cache_b.json`, which is not in the tree | 1 of 370 checks of `test_config` fails in every native test run, before and after every row | Track the file or point the test at a tracked one; with the Figure 12 row |
+| `lays` is not installed in the conda environment | The environment `lays` holds no install of the package | Every command needs `PYTHONPATH=src` or `pip install -e .`; the README says so | Nothing to fix; stated for the reader |
+| Notes under `zoo/` cite documents that left | Four energy notes of `zoo/fig12_edp/docs/`, `zoo/cache_dse/docs/plan.md`, `zoo/sensitivity/docs/plan.md` (which also names the old `tracer/cli.py`) | They are dated plans and were left as written. Two citations point at measured numbers that no README carries; those are readable at the tag only | The owner decides when the rows of those tasks are reached |
 
 ## 3. Part 2: the staged work
 
@@ -946,7 +982,7 @@ These are smaller. Each is a line someone has to settle when the row is applied.
 
 The sources give these constraints on the order. Where two items have no recorded order between them, the list says so.
 
-1. **Finish Part 1.** First the rest of `src/lays` (T28, E1 to E7, F1 to F3), then the rest of the repo (R rows), then `zoo/` (Z rows). Inside `zoo/`: Z0 first; Z1 to Z7 before the figure tasks, because they move what the figure tasks read; Z21 last. The held rows of section 4.1 wait for their decisions.
+1. **Finish Part 1.** `src/lays` is done; next the rest of the repo (R rows), then `zoo/` (Z rows). Inside `zoo/`: Z0 first; Z1 to Z7 before the figure tasks, because they move what the figure tasks read; Z21 last. The held rows of section 4.1 wait for their decisions.
 2. **Decide what happens to the branch.** Part 1 is on `ISCA_artifact`. The owner said Part 2 is done "on a different branch". The name of that branch and the commit it starts from are not decided. Rule 6.1 says branches are joined only when the owner says so.
 3. **Renew the Gurobi licence and take the re-solve reference** (section 3.6). Nothing in Part 2 that needs a new schedule can start before this. The NoC timing work does not need it, because the cache engine and `make demo` do not solve (my inference from rule 13).
 4. **The NoC timing of `cachesim`** (section 3.1). The plan places it as the first new work after the reconstruction and before the 500-sample runs. Steps 1 and 2 can be built before decisions 1 and 3 are answered.
