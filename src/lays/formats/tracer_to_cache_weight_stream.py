@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 # The in-flight sibling of save_step_cycles: it carries the weight
 # addresses that file leaves out, as a stream, so a producer can feed the cache simulator down a
 # pipe with nothing materialized in between.
-# docs/atlas/cachesim_native.md section 1.7 describes the format; the C++
+# src/lays/cachesim/README.md, section "WCTS stream", describes the format; the C++
 # reader (src/lays/cachesim/native/include/cachesim/trace/stream_format.h) decodes exactly
 # these bytes. `burst_span` sits beside burst_dim and burst_stride per
 # coordinator ruling Q-D, a later addition to the format -- that is the one

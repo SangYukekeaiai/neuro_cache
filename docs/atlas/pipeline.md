@@ -38,8 +38,8 @@ Scope: `src/lays/util.py`, `src/lays/parser/`, `src/lays/scheduler/`,
 CLI wrapper (`zoo/common/cache_grid.py`, `src/lays/cachesim/__main__.py`), the one-shot run `src/lays/pipeline.py` and `examples/runs/`,
 `examples/`, `examples/input_trace/`, `tests/`, and the build files (`Makefile`,
 `pyproject.toml`, `requirements.txt`). The simulator internals
-are in `docs/atlas/nocsim.md` (NoC simulator) and
-`docs/atlas/cachesim_native.md` (C++ cache simulator, including the WCTS
+are in `src/lays/nocsim/README.md` (NoC simulator) and
+`src/lays/cachesim/README.md` (C++ cache simulator, including the WCTS
 reader); here only how the pipeline calls them.
 
 ---------------------------------------------------------------------------
@@ -75,8 +75,8 @@ from any cwd.
 | `python -m lays.scheduler enumerate` | Solve all 13 TrafficModes, report the best, write JSON plus a `.txt` summary | as `solve`, `--out` (`$NEURO_CACHE_DATA/scheduler/enumeration.json`, :77), `--w-u 0.1 --w-tr 1.0 --w-dl 10.0` (:86-97) |
 | `python -m lays.scheduler solve-trace` (`_run_solve_trace` `src/lays/scheduler/__main__.py:191`) | Solve and cache the schedule of every valid layer (or of `--layers`) of captured trace dirs; skip cached ones; write `summary.csv` | `--arch` (required, one of the 5 bridges, :102), `--arch-yaml` (`examples/arch/loas_inst16_node32kb.yaml` for loas, else `examples/arch/<arch>.yaml`; `src/lays/scheduler/__main__.py:182-188`), `--node-mapspace` (`examples/node_mapspace/<arch>.yaml`, :198), `--trace-root` (`<repo>/examples/input_trace/loas`, :115), `--trace-dirs` (`vgg16_T4_n5 resnet19_T4_n5`, :116), `--layers` (each name applies only to the dirs whose meta.json has it, `src/lays/scheduler/__main__.py:215-216`; a name in no dir exits 2, :207-211), `--cache-dir` (required), `--force` |
 | `python -m lays.tracer gen` (`main` `src/lays/tracer/__main__.py:134`; file mode in `generate.py`, `--stream` in `stream.py`) | Load a cached schedule, reconstruct samples through the native bridge; three modes: one combo (step-cycles files), `--all-layers`, `--stream` (one WCTS stream on stdout) | `--arch` (required), `--trace-dir`, `--layer`, `--trace-dirs` (`resnet19_T4_n5 vgg16_T4_n5`, `--all-layers` only), `--trace-root` (`<repo>/examples/input_trace/loas`), `--schedule-cache` (`<repo>/examples/schedules`), `--out-dir` (`$NEURO_CACHE_DATA/tracer/weight_traces`, :68), `--combo-tag` (`""`), `--sample-start` (0), `--sample-count`, `--n-samples` (100), `--seed` (0), `--workers` (1), `--force`, `--all-layers`, `--stream`, `--dump-trace PATH`, `--dump-trace-tiles N` (`src/lays/tracer/__main__.py:54-97`) |
-| `python -m lays.nocsim` (`main` `src/lays/nocsim/__main__.py:86`) | NoC simulation of one schedule; with `--weight-trace` it charges each step the step-cycles file's MAC cycles, with `--simulate` it runs eventsim and prints `total_cycles` | see `docs/atlas/nocsim.md` |
-| `python -m lays.cachesim sweep` / `run` | Run the native `cachesim_sweep` / `cachesim_run` with every later argument passed through, building them first if missing (`src/lays/cachesim/__main__.py:18-23`, dispatch :30-31) | native flags; see `docs/atlas/cachesim_native.md` |
+| `python -m lays.nocsim` (`main` `src/lays/nocsim/__main__.py:86`) | NoC simulation of one schedule; with `--weight-trace` it charges each step the step-cycles file's MAC cycles, with `--simulate` it runs eventsim and prints `total_cycles` | see `src/lays/nocsim/README.md` |
+| `python -m lays.cachesim sweep` / `run` | Run the native `cachesim_sweep` / `cachesim_run` with every later argument passed through, building them first if missing (`src/lays/cachesim/__main__.py:18-23`, dispatch :30-31) | native flags; see `src/lays/cachesim/README.md` |
 | `src/lays/pipeline.py` `main` :451 | End to end for one benchmark (1.5); or `--verify-baseline [DIR]`; or `--check-bench BENCH` | `--bench` (`loas`), `--layers` (`V8 V9 R9 R16`; also `trace_dir/layer` or `all`), `--sample-start` (0), `--sample-count` (5), `--out` (`$NEURO_CACHE_DATA/demo/<bench>`), `--grid` (the khkw grid), `--jobs` (`min(8, cpu_count)`), `--verify-baseline` (`<repo>/.baseline/after`), `--check-bench` (`src/lays/pipeline.py:452-466`) |
 | `make build` / `demo` / `test` (`Makefile:5-14`) | build the cache simulator apps, eventsim and `loasgen`; `src/lays/pipeline.py` with defaults; `pytest tests -q` | `PYTHON` (`.baseline/venv/bin/python` when present, else `python3`, `Makefile:2`) |
 | Native `src/lays/tracer/include/archmodels/<arch>/<arch>gen` | `<bin> <trace.bin> <task.bin> <out.bin or ->` (`src/lays/tracer/include/archmodels/loas/main.cpp:3-4`) | built by each arch's `Makefile` |
@@ -200,7 +200,7 @@ Formats crossing each boundary:
    The version is not a caller argument: `stream_weight_trace` picks v3 when
    `trace.arch == "gustavsnn"` and v2 otherwise (:219), threading it to the
    header (:230) and every tile frame (:236). The C++ reader is described in
-   `docs/atlas/cachesim_native.md` section 1.7.
+   `src/lays/cachesim/README.md` section "WCTS stream".
 7. **Simulator outputs.** `cachesim_sweep` prints CSV to stdout (or `--out`),
    with the header on by default
    (`src/lays/cachesim/native/apps/cachesim_sweep.cpp:47-48`, :88); the pipeline
@@ -456,7 +456,7 @@ second; each line number below is in the file its name is in.
   (:20-22); `main` :26 dispatches `sweep`/`run` before argparse sees the
   native flags (:30-31); argparse (:38) then only prints the help or an error; the guard :42-43.
 - `examples/cachesim/to_stream.py` (57 lines): a checked-in fixture -> WCTS on stdout
-  with `n_cores` 8 (:25); see `docs/atlas/cachesim_native.md`.
+  with `n_cores` 8 (:25); see `src/lays/cachesim/README.md`.
 
 ### 2.5 `src/lays/util.py` (36 lines) and `src/lays/scheduler/strategy.py` (141 lines)
 
@@ -598,8 +598,8 @@ C++ (each `Makefile`: `g++ -O2 -std=c++17 -Wall -Wextra`,
   `reconstruct_samples` :188 -- the dispatcher, which resolves the per-arch
   `reconstruct_samples_native` bridge at :217 -- refuses a `wave_width` for any
   other arch (:215-216) and passes it only for gustavsnn (:222-223). The per-arch
-  wave semantics are in `docs/weight_trace_gen_archs.md` (wave grouping :165-168,
-  the v3 tick rule :276-279, the task record :281).
+  wave semantics are in `src/lays/tracer/README.md` (section "GustavSNN" for the
+  wave grouping and the v3 tick rule, "How one sample is replayed" for the task record).
 
 ### 2.8 `src/lays/scheduler/` (the rest)
 
@@ -790,7 +790,7 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
 - `tests/test_nocsim_weight_resend.py`: a weight tile is resent only on a reload, on the
   four tracked schedules (:55) and on a synthetic nest (:81).
 - `tests/test_nocsim_flits_per_packet.py`, `tests/test_nocsim_eventsim_deps.py`: eventsim checks that
-  skip without the binary; see `docs/atlas/nocsim.md`.
+  skip without the binary; see `src/lays/nocsim/README.md`.
 
 ### 2.13 Build and packaging
 

@@ -27,8 +27,8 @@ Two modes:
 Neither mode contains any native-bridge dispatch of its own -- both call
 lays.tracer.weight_trace.reconstruct_samples, the single consolidated
 dispatcher, and lays.formats.tracer_to_noc_step_cycles.save_step_cycles for persistence. This
-module owns only CLI parsing, which combos/samples to iterate, and worker-pool
-setup.
+module owns only the arguments of gen and the choice of mode; generate.py picks
+the combos and samples and sets up the worker pools, stream.py runs --stream.
 """
 
 from __future__ import annotations
