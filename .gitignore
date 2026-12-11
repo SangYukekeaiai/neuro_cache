@@ -39,11 +39,11 @@ examples/input_trace/
 !examples/runs/
 !examples/runs/*.yaml
 
-# examples/cachesim/ holds committed example traces: source-controlled
+# examples/weight_trace/ holds committed example traces: source-controlled
 # fixtures, not captured data, so the *.json rule above does not apply to them
 # either. Scoped to the fixture extension rather than to `**`, which would also
 # re-include the __pycache__/ that line 2 ignores.
-!examples/cachesim/*.json
+!examples/weight_trace/*.json
 
 # examples/input_trace/ is ignored above as captured data, but the loas subset under it
 # is a deliberate 13.6 MB fold of 5 samples (of 10,000) cut from the full

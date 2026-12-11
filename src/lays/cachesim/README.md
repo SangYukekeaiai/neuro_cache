@@ -55,12 +55,12 @@ file flag is a usage error):
 | `--l2-oracle PATH` | like `--oracle` but only the L2 records; for `l2_policy = belady`; not together with `--oracle` |
 | `--oracle-only` | run no engine; the row has `total_cycles == tick_base_total` and empty result columns |
 
-Example for `run`, on the fixture slice tracked in `examples/cachesim/` (2 tiles, 8
+Example for `run`, on the fixture slice tracked in `examples/weight_trace/` (2 tiles, 8
 cores; `to_stream.py` writes it as a WCTS stream):
 
 ```bash
-PYTHONPATH=src python examples/cachesim/to_stream.py \
-    examples/cachesim/loas_vgg16_layer01_v2.json > data/fixture.wcts
+PYTHONPATH=src python examples/weight_trace/to_stream.py \
+    examples/weight_trace/loas_vgg16_layer01_v2.json > data/fixture.wcts
 PYTHONPATH=src python -m lays.cachesim run --config examples/cache/base.json \
     --trace data/fixture.wcts --run-id demo
 ```
@@ -323,7 +323,7 @@ PYTHONPATH=src python -m pytest tests/test_formats_weight_stream.py tests/test_t
 under `native/tests/`, all of them even after one fails; `make test-run` runs the binaries
 alone. `make test-cli` runs `tests/run_cli.sh`, `tests/sweep_cli.sh`, `tests/v1_pipe.sh`
 and `tests/cout_golden.sh` on the two programs; they make their streams with
-`examples/cachesim/to_stream.py`, so they need Python (`PYTHON` picks it, default
+`examples/weight_trace/to_stream.py`, so they need Python (`PYTHON` picks it, default
 `python3`). `tests/mutation_check.sh` is run by hand: it breaks library files one at a
 time and expects `make test` to fail.
 

@@ -27,7 +27,7 @@ src/lays/formats/     what the modules hand to each other: definitions, writers,
 src/lays/parser/      readers of the layer, arch and node mapspace YAML files
 src/lays/util.py      repo_root, data_root, trace_root
 examples/             arch/ node_mapspace/ cache/ schedules/ workloads/ runs/
-examples/cachesim/    WCTS fixtures + to_stream.py
+examples/weight_trace/ WCTS fixtures + to_stream.py
 examples/input_trace/loas/   5-sample spike captures: meta.json + one .npy per layer
 zoo/                  the experiments built on lays, one folder per task; zoo/common/ is shared
 tests/                pytest suite

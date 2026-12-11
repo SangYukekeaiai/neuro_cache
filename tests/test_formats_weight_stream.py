@@ -18,7 +18,7 @@ from lays.formats.tracer_to_noc_cache_weight_trace import (CoreEntry, LayerWeigh
                                                          TickEntry, TileWeightTrace)
 
 FIXED_HEADER_BYTES = 56
-EXAMPLES = REPO / "examples" / "cachesim"
+EXAMPLES = REPO / "examples" / "weight_trace"
 
 
 def tiny_trace():
