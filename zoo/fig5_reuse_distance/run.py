@@ -11,7 +11,7 @@ Output: one CSV `layer,sample,kind,bin_lo,count` where kind is "reuse"
 (log2 bin: bin_lo <= d < 2*bin_lo, with bin_lo=0 meaning d==0) or "cold"
 (bin_lo=-1). Distances are in units of 64-byte lines.
 
-Stdlib only. Usage: python reuse_distance.py TRACE.wcts LAYER SAMPLE OUT.csv
+Stdlib only. Usage: python run.py TRACE.wcts LAYER SAMPLE OUT.csv
 """
 import struct
 import sys

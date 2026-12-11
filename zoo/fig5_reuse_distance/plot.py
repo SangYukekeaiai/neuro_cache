@@ -1,7 +1,7 @@
 """Figure: PDF of weight-line LRU reuse distance per vgg16 layer (loas_vgg16, T=4).
 
-Input: data/*.csv from reuse_distance.py (130 files: 13 layers x 10 samples).
-Output: fig_reuse_pdf.pdf (vector) + fig_reuse_pdf.png (300 dpi).
+Input: results/*.csv from run.py (130 files: 13 layers x 10 samples).
+Output: results/fig_reuse_pdf.pdf (vector) + results/fig_reuse_pdf.png (300 dpi).
 
 Per layer: the probability mass over log2-binned reuse distances (units: 64-byte
 weight lines), mean across the 10 input samples with a min-max band. Cold
@@ -22,7 +22,7 @@ import numpy as np
 from matplotlib import font_manager as fm
 
 HERE = Path(__file__).resolve().parent
-DATA = HERE / "data"
+DATA = HERE / "results"
 
 # --- fonts per skill recipe: Gill Sans if present, else nearest humanist sans
 WANTED = ["Gill Sans", "Gill Sans MT", "Lato", "Source Sans Pro", "DejaVu Sans"]
@@ -117,7 +117,7 @@ ax.grid(alpha=0.25, lw=0.4)
 ax.set_axisbelow(True)
 ax.spines[["top", "right"]].set_visible(False)
 
-fig.savefig(HERE / "fig_reuse_pdf.pdf", bbox_inches="tight", pad_inches=0.02)
-fig.savefig(HERE / "fig_reuse_pdf.png", bbox_inches="tight", pad_inches=0.02, dpi=300)
+fig.savefig(DATA / "fig_reuse_pdf.pdf", bbox_inches="tight", pad_inches=0.02)
+fig.savefig(DATA / "fig_reuse_pdf.png", bbox_inches="tight", pad_inches=0.02, dpi=300)
 print("font family used:", family)
 print("wrote fig_reuse_pdf.pdf / .png")
