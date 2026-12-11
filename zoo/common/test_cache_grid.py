@@ -1,16 +1,17 @@
-"""python -m lays.cachesim grid: the khkw grid built from examples/cache/*.json writes
-the files the demo writes."""
+"""cache_grid.py: the khkw grid built from examples/cache/*.json writes the files the
+demo writes, and equals examples/cache/khkw_grid.json."""
 import json
 import pathlib
-import subprocess
 import sys
 
 import pytest
 
-from lays.cachesim.grid import full_grid
 from lays.pipeline import write_grid
 
-REPO = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from cache_grid import full_grid  # noqa: E402
+
+REPO = pathlib.Path(__file__).resolve().parents[2]
 DEMO_GRID = REPO / "data/demo/loas/grid"
 # Same bytes as DEMO_GRID/khkw_{0,1,2}.json, for checkouts without data/demo.
 BASELINE_GRID = {"khkw_0.json": "khkw_16b.json", "khkw_1.json": "khkw_32b.json",
@@ -50,12 +51,3 @@ def test_khkw_grid_file_equals_builder_output():
     assert len(loaded) == 48
     assert [list(p.items()) for p in loaded] == [list(p.items()) for p in built]
     assert KHKW_GRID_JSON.read_text() == json.dumps(built, indent=2) + "\n"
-
-
-def test_cli_grid_writes_three_files(tmp_path):
-    r = subprocess.run([sys.executable, "-m", "lays.cachesim", "grid", "--out", str(tmp_path)],
-                       capture_output=True, text=True, cwd="/")
-    assert r.returncode == 0, r.stderr
-    names = ["khkw_0.json", "khkw_1.json", "khkw_2.json"]
-    assert sorted(p.name for p in tmp_path.iterdir()) == names
-    assert r.stdout.split() == [str(tmp_path / n) for n in names]

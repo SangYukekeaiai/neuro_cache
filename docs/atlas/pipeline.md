@@ -35,7 +35,7 @@ here. Paths are relative to the repo root.
 Scope: `src/lays/util.py`, `src/lays/parser/`, `src/lays/scheduler/`,
 `src/lays/tracer/`, the two files the pipeline writes for the simulators
 (`src/lays/formats/tracer_to_noc_step_cycles.py`, `src/lays/formats/tracer_to_cache_weight_stream.py`), the cache grid and
-CLI wrapper (`src/lays/cachesim/grid.py`, `src/lays/cachesim/__main__.py`), the one-shot run `src/lays/pipeline.py` and `examples/runs/`,
+CLI wrapper (`zoo/common/cache_grid.py`, `src/lays/cachesim/__main__.py`), the one-shot run `src/lays/pipeline.py` and `examples/runs/`,
 `examples/`, `examples/input_trace/`, `tests/`, and the build files (`Makefile`,
 `pyproject.toml`, `requirements.txt`). The simulator internals
 are in `docs/atlas/nocsim.md` (NoC simulator) and
@@ -76,8 +76,7 @@ from any cwd.
 | `python -m lays.scheduler solve-trace` (`_run_solve_trace` `src/lays/scheduler/__main__.py:191`) | Solve and cache the schedule of every valid layer (or of `--layers`) of captured trace dirs; skip cached ones; write `summary.csv` | `--arch` (required, one of the 5 bridges, :102), `--arch-yaml` (`examples/arch/loas_inst16_node32kb.yaml` for loas, else `examples/arch/<arch>.yaml`; `src/lays/scheduler/__main__.py:182-188`), `--node-mapspace` (`examples/node_mapspace/<arch>.yaml`, :198), `--trace-root` (`<repo>/examples/input_trace/loas`, :115), `--trace-dirs` (`vgg16_T4_n5 resnet19_T4_n5`, :116), `--layers` (each name applies only to the dirs whose meta.json has it, `src/lays/scheduler/__main__.py:215-216`; a name in no dir exits 2, :207-211), `--cache-dir` (required), `--force` |
 | `python -m lays.tracer gen` (`main` `src/lays/tracer/__main__.py:134`; file mode in `generate.py`, `--stream` in `stream.py`) | Load a cached schedule, reconstruct samples through the native bridge; three modes: one combo (step-cycles files), `--all-layers`, `--stream` (one WCTS stream on stdout) | `--arch` (required), `--trace-dir`, `--layer`, `--trace-dirs` (`resnet19_T4_n5 vgg16_T4_n5`, `--all-layers` only), `--trace-root` (`<repo>/examples/input_trace/loas`), `--schedule-cache` (`<repo>/examples/schedules`), `--out-dir` (`$NEURO_CACHE_DATA/tracer/weight_traces`, :68), `--combo-tag` (`""`), `--sample-start` (0), `--sample-count`, `--n-samples` (100), `--seed` (0), `--workers` (1), `--force`, `--all-layers`, `--stream`, `--dump-trace PATH`, `--dump-trace-tiles N` (`src/lays/tracer/__main__.py:54-97`) |
 | `python -m lays.nocsim` (`main` `src/lays/nocsim/__main__.py:86`) | NoC simulation of one schedule; with `--weight-trace` it charges each step the step-cycles file's MAC cycles, with `--simulate` it runs eventsim and prints `total_cycles` | see `docs/atlas/nocsim.md` |
-| `python -m lays.cachesim grid` (`src/lays/cachesim/__main__.py:28`) | Write the khkw grid (`examples/cache/base.json` x `examples/cache/khkw_sweep.json`) as one JSON file per `cin_block`, print the paths | `--out` (required), `--base`, `--sweep` (`src/lays/cachesim/__main__.py:38-41`) |
-| `python -m lays.cachesim sweep` / `run` | Run the native `cachesim_sweep` / `cachesim_run` with every later argument passed through, building them first if missing (`src/lays/cachesim/__main__.py:20-25`, dispatch :32-33) | native flags; see `docs/atlas/cachesim_native.md` |
+| `python -m lays.cachesim sweep` / `run` | Run the native `cachesim_sweep` / `cachesim_run` with every later argument passed through, building them first if missing (`src/lays/cachesim/__main__.py:18-23`, dispatch :30-31) | native flags; see `docs/atlas/cachesim_native.md` |
 | `src/lays/pipeline.py` `main` :451 | End to end for one benchmark (1.5); or `--verify-baseline [DIR]`; or `--check-bench BENCH` | `--bench` (`loas`), `--layers` (`V8 V9 R9 R16`; also `trace_dir/layer` or `all`), `--sample-start` (0), `--sample-count` (5), `--out` (`$NEURO_CACHE_DATA/demo/<bench>`), `--grid` (the khkw grid), `--jobs` (`min(8, cpu_count)`), `--verify-baseline` (`<repo>/.baseline/after`), `--check-bench` (`src/lays/pipeline.py:452-466`) |
 | `make build` / `demo` / `test` (`Makefile:5-14`) | build the cache simulator apps, eventsim and `loasgen`; `src/lays/pipeline.py` with defaults; `pytest tests -q` | `PYTHON` (`.baseline/venv/bin/python` when present, else `python3`, `Makefile:2`) |
 | Native `src/lays/tracer/include/archmodels/<arch>/<arch>gen` | `<bin> <trace.bin> <task.bin> <out.bin or ->` (`src/lays/tracer/include/archmodels/loas/main.cpp:3-4`) | built by each arch's `Makefile` |
@@ -338,7 +337,7 @@ python -m lays.nocsim --schedule examples/schedules/loas/resnet19_T4_n5/layer_09
     --out $OUT/nocsim/resnet19_T4_n5/layer_09_layer2_0_conv2_s00000.csv --simulate
 
 # 4. cache simulator
-python -m lays.cachesim grid --out $OUT/grid
+python -c "import json; from lays.pipeline import write_grid; write_grid('$OUT/grid', json.load(open('examples/cache/khkw_grid.json')), 'khkw')"
 python -m lays.cachesim sweep --config-grid $OUT/grid/khkw_0.json \
     --trace $OUT/streams/resnet19_T4_n5/layer_09_layer2_0_conv2_s00000.wcts --out $OUT/R9_s0_khkw_0.csv
 ```
@@ -346,7 +345,7 @@ python -m lays.cachesim sweep --config-grid $OUT/grid/khkw_0.json \
 All four module CLIs and `src/lays/pipeline.py` resolve their repo-relative
 defaults from the repo folder: `lays.util.repo_root()` (`src/lays/util.py:10`, worked out
 from its own `__file__`) in `src/lays/scheduler/__main__.py:20`, `src/lays/tracer/__main__.py:39`
-and `src/lays/cachesim/grid.py:7`, and `__file__` in `src/lays/pipeline.py:39`, except
+and `src/lays/cachesim/__main__.py`, and `__file__` in `src/lays/pipeline.py:39`, except
 the `solve`/`enumerate` defaults, which are cwd-relative (`src/lays/scheduler/__main__.py:21-24`).
 The input paths in the commands above are repo-relative, so run them from the repo root.
 
@@ -444,18 +443,18 @@ second; each line number below is in the file its name is in.
     (:230) and every frame (:236). A non-COUT stream has to be
     written with `write_stream_header` + `write_tile_frame` directly (only
     `tests/test_stream_writer.py` does).
-- `src/lays/cachesim/grid.py` (49 lines): `BASE_JSON` :8, `SWEEP_JSON` :9; `grid_for(line_bytes)`
+- `zoo/common/cache_grid.py` (49 lines): `BASE_JSON` :8, `SWEEP_JSON` :9; `grid_for(line_bytes)`
   :20 sets `cin_block = line_bytes // (cout_block * weight_bytes)` (:30) and
   then branches on the sweep's optional `l2_prefetch` key (:31): absent, it
   crosses `l2_banks` with `(prefetch_policy, prefetch_distance)` and each point
   carries the base config's L2 settings (:32-35); present, it crosses an
   L2-prefetch axis in between the two (:36-41). `full_grid` :44 loops line sizes
-  slowest. `write_grid(out_dir, grid, name)`, now in `src/lays/pipeline.py`, writes one `<name>_<k>.json`
+  slowest. `write_grid(out_dir, grid, name)`, in `src/lays/pipeline.py`, writes one `<name>_<k>.json`
   per `cin_block`, because one `cachesim_sweep` call takes one mapper.
-- `src/lays/cachesim/__main__.py` (51 lines): `NATIVE`, `BINS` :15-17; `native` :20 runs
+- `src/lays/cachesim/__main__.py` (43 lines): `NATIVE`, `BINS` :13-15; `native` :18 runs
   `make -C src/lays/cachesim/native MODE=release apps` when the binary is missing
-  (:22-24); `main` :28 dispatches `sweep`/`run` before argparse sees the
-  native flags (:32-33); `grid` :38-46; the guard :50-51.
+  (:20-22); `main` :26 dispatches `sweep`/`run` before argparse sees the
+  native flags (:30-31); argparse (:38) then only prints the help or an error; the guard :42-43.
 - `examples/cachesim/to_stream.py` (57 lines): a checked-in fixture -> WCTS on stdout
   with `n_cores` 8 (:25); see `docs/atlas/cachesim_native.md`.
 
@@ -463,7 +462,7 @@ second; each line number below is in the file its name is in.
 
 - `repo_root()` `src/lays/util.py:10`: the repo folder, `parents[2]` of the resolved `util.py`
   (:12). Read by `ROOT` in `src/lays/scheduler/__main__.py:20`, `src/lays/tracer/__main__.py:39` and
-  `src/lays/cachesim/grid.py:7`, and by `data_root` (:24).
+  `zoo/common/cache_grid.py:7`, by `NATIVE` in `src/lays/cachesim/__main__.py`, and by `data_root` (:24).
 - `data_root()` :15: `Path($NEURO_CACHE_DATA)` when set and non-empty, else
   `<repo>/data` (:23-24), with no log of the fallback. Layout in the
   docstring (:18-21): the default outputs, `demo/<bench>/` of `src/lays/pipeline.py`, and
@@ -780,9 +779,9 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
   short stream when truncated (:26, :36).
 - `tests/test_nocsim_cli.py`: `python -m lays.nocsim --help` runs (:18); an unknown
   step-cycles `format` is refused (:24) and makes the CLI exit 2 (:34).
-- `tests/test_cachesim_grid.py`: `write_grid` equals the demo's grid files
+- `zoo/common/test_cache_grid.py`: `write_grid` equals the demo's grid files
   (:19; reference `data/demo/loas/grid`, else `.baseline/wcache/_khkw_grid`,
-  else skip, :12-25) and `python -m lays.cachesim grid` writes three files (:32).
+  else skip, :12-25) and `examples/cache/khkw_grid.json` equals `full_grid()`.
 - `tests/test_pipeline.py` (33 test functions): `speedup`, `geomean`, `join_results`,
   `summarize` (:21-43), `resolve_layers` (:71-80), `check_inputs` (:85-124),
   `load_grid` (:130), `schedules_for` without a solver (:145-163), `main`
@@ -857,7 +856,7 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
   (`src/lays/scheduler/solve.py:169-172`).
 - `--verify-baseline` defaults to `<repo>/.baseline/after`
   (`src/lays/pipeline.py:463`), a git-ignored local directory (`.gitignore:88`).
-- `tests/test_cachesim_grid.py:12-16` reads its reference from `data/demo` or
+- `zoo/common/test_cache_grid.py:12-16` reads its reference from `data/demo` or
   `.baseline/`, both outside git.
 
 ### 3.4 Environment assumptions
@@ -874,7 +873,7 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
 - Memory: one pipeline command can hold several GB, so `--jobs` defaults to
   at most 8 (`src/lays/pipeline.py:55-57`).
 - `python -m lays.cachesim sweep/run` runs `make` on first use
-  (`src/lays/cachesim/__main__.py:22-24`), so the first call needs g++ and make.
+  (`src/lays/cachesim/__main__.py:20-22`), so the first call needs g++ and make.
 
 ### 3.5 Scattered config literals
 
@@ -888,7 +887,7 @@ full `_all` captures are on Delta (path in `examples/input_trace/README.md`).
   `src/lays/pipeline.py:41`, :49; the two CLIs list the dirs in opposite order.
 - Scoring weights 0.1/1.0/10.0 in four places (3.2).
 - The cache base config has one source, `examples/cache/base.json`, read only
-  through `src/lays/cachesim/grid.py:8`, :12.
+  through `zoo/common/cache_grid.py:8`, :12.
 
 ### 3.6 Inconsistent conventions and wrong comments
 

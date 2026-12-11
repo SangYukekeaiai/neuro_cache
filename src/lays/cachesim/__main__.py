@@ -1,7 +1,5 @@
-"""python -m lays.cachesim {grid, sweep, run}.
+"""python -m lays.cachesim {sweep, run}.
 
-  grid   write the khkw config grid (examples/cache/base.json x khkw_sweep.json)
-         as one JSON file per cin_block and print their paths
   sweep  run the native cachesim_sweep with every later argument passed as is
   run    run the native cachesim_run the same way
 
@@ -10,9 +8,9 @@ import argparse
 import subprocess
 import sys
 
-from lays.cachesim import grid
+from lays.util import repo_root
 
-NATIVE = grid.ROOT / "src/lays/cachesim/native"
+NATIVE = repo_root() / "src/lays/cachesim/native"
 BINS = {"sweep": NATIVE / "build/release/cachesim_sweep",
         "run": NATIVE / "build/release/cachesim_run"}
 
@@ -35,17 +33,10 @@ def main(argv=None):
                                 description=__doc__.split("\n\n")[1],
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
-    g = sub.add_parser("grid", help="write the khkw grid files")
-    g.add_argument("--out", required=True, help="directory for <name>_<k>.json")
-    g.add_argument("--base", default=str(grid.BASE_JSON), help="base config (default %(default)s)")
-    g.add_argument("--sweep", default=str(grid.SWEEP_JSON), help="sweep axes (default %(default)s)")
     for name in BINS:
         sub.add_parser(name, help=f"run cachesim_{name}; every later argument goes to it")
-    a = p.parse_args(argv)
-    from lays.pipeline import write_grid  # imported here, so sweep and run do not read the run file
-    paths = write_grid(a.out, grid.full_grid(grid.load_base(a.base), grid.load_sweep(a.sweep)), "khkw")
-    print("\n".join(str(path) for path in paths.values()))
-    return 0
+    p.parse_args(argv)  # sweep and run were dispatched above: this prints the help or an error and exits
+    return 2
 
 
 if __name__ == "__main__":

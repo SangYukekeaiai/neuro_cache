@@ -156,7 +156,7 @@ grid and is not this figure's number.
   `configs/cache_x{m}.json`.
 - **Components:** `lays.tracer gen --stream`
   (`src/lays/tracer/stream.py:48-101`) piped into `cachesim_run` via
-  `lays.cachesim run` (`src/lays/cachesim/__main__.py:15-17, 22-24`). One stream is
+  `lays.cachesim run` (`src/lays/cachesim/__main__.py:13-15, 20-22`). One stream is
   one sample (`stream.py:54-56`), so a task walks its `S` samples serially.
 - **Output:** `outputs/s4c/{arch}_cache_x{m}_{layer}.csv`, one native-schema
   cachesim row per sample. `total_cycles` and `dram_bytes` are the two columns

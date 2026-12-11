@@ -104,7 +104,7 @@ crossed with L2 prefetch `none` vs `distance_aware/1`, L2 banks pinned to 1, lin
 size 64 B only (`zoo/demo_l2pf/l2pf_demo.json`). Config names are assigned in
 grid order as `l2pf_demo_00 .. l2pf_demo_03`
 (`zoo/demo_l2pf/compare_l2pf.py:214`), expanded banks-slowest then L2 prefetch then
-L1 prefetch (`src/lays/cachesim/grid.py:36-41`):
+L1 prefetch (`zoo/common/cache_grid.py:36-41`):
 
 | config | L2 prefetch | L1 prefetch | role |
 |---|---|---|---|

@@ -513,7 +513,7 @@ none of which the scratchpad arms need:
 3. **A built native binary**: `cachesim_run`, built by
    `make -C src/lays/cachesim/native MODE=release apps` - which
    `lays.cachesim` does automatically on first use
-   (`src/lays/cachesim/__main__.py:22-24`).
+   (`src/lays/cachesim/__main__.py:20-22`).
 
 **The cache arm needs no new schedules.** It reuses the multi-node side's,
 which is what makes it a comparison of memory *organization* at a fixed
@@ -662,7 +662,7 @@ the second half of **Q12**.
 | S3 traces | `lays.tracer` | `run_case.py:391-414`; LoAS/PTB/... native bridge per `--arch` |
 | S4 simulation, spad arms | `lays.nocsim` | `run_case.py:435-452`, `--simulate` |
 | S3c streams, cache arm | `lays.tracer gen --stream` | `stream.py:48-101`, one sample per stream, piped |
-| S4c simulation, cache arm | `lays.cachesim run` -> native `cachesim_run` | `src/lays/cachesim/__main__.py:15-17, 22-24`; config JSON + WCTS on stdin, CSV row out |
+| S4c simulation, cache arm | `lays.cachesim run` -> native `cachesim_run` | `src/lays/cachesim/__main__.py:13-15, 20-22`; config JSON + WCTS on stdin, CSV row out |
 | S5 aggregate | `zoo/eval_scaling/aggregate.py` | **row 1 is performance** (A6), and the two arms' column names differ; re-expand deduped scratchpad rows only |
 | S6 plot | `zoo/eval_scaling/plot.py`, styled from `docs/scaling_mock.py` | 2 x 5 panels |
 | harness | `zoo/eval_scaling/run_array.sbatch`, `run_case.py` | one array task per (point, layer) |

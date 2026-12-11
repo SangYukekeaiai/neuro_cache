@@ -18,7 +18,7 @@ make build
   `src/lays/nocsim/eventsim/eventsim`, and the loas replay binary (`Makefile:5-8`).
   `src/lays/pipeline.py` runs the same makes itself, for the benchmark it runs
   (`src/lays/pipeline.py:333-337`), and `python -m lays.cachesim sweep|run` builds the cache
-  simulator when its binary is missing (`src/lays/cachesim/__main__.py:20-25`).
+  simulator when its binary is missing (`src/lays/cachesim/__main__.py:18-23`).
 - Gurobi (`gurobipy` in `requirements.txt:1`) is needed only to solve a schedule. Set
   `GRB_LICENSE_FILE` to the path of your license file; never copy the file into the repo.
   `solve-trace` imports gurobipy only when it has a layer to solve
@@ -139,22 +139,23 @@ python -m lays.nocsim --schedule examples/schedules/loas/resnet19_T4_n5/layer_09
   (`src/lays/nocsim/__main__.py:167-172`). The pipeline reads `total_cycles`
   (`src/lays/pipeline.py:378-383`).
 
-### 4. Cache simulator: `python -m lays.cachesim grid | sweep | run`
+### 4. Cache simulator: `python -m lays.cachesim sweep | run`
 
 ```
-python -m lays.cachesim grid --out $OUT/grid
+python -c "import json; from lays.pipeline import write_grid; write_grid('$OUT/grid', json.load(open('examples/cache/khkw_grid.json')), 'khkw')"
 python -m lays.cachesim sweep --config-grid $OUT/grid/khkw_0.json --trace $OUT/streams/resnet19_T4_n5/layer_09_layer2_0_conv2_s00000.wcts --out $OUT/cachesim/R9_s0_khkw_0.csv
 ```
 
-- `grid` crosses `examples/cache/base.json` with the axes in `examples/cache/khkw_sweep.json`
+- The configs: `examples/cache/khkw_grid.json` holds the 48 configs that `zoo/common/cache_grid.py` builds
+  by crossing `examples/cache/base.json` with the axes in `examples/cache/khkw_sweep.json`
   (line size x L2 banks x prefetch, 3 x 4 x 4 = 48 configs,
-  `examples/cache/khkw_sweep.json:2-4`, `src/lays/cachesim/grid.py:20-36`). It writes one file
-  per `cin_block` = line bytes / (`cout_block` x `weight_bytes`), because one sweep uses
+  `examples/cache/khkw_sweep.json:2-4`, `zoo/common/cache_grid.py:20-36`). It writes one file
+  per `cin_block` = line bytes / (`cout_block` x `weight_bytes`) with `write_grid`, because one sweep uses
   one mapper: `khkw_0.json`, `khkw_1.json`, `khkw_2.json` for 16, 32 and 64-byte lines
-  (`src/lays/cachesim/grid.py:26`, `write_grid` in `src/lays/pipeline.py`). `--base` and `--sweep` take
-  other files (`src/lays/cachesim/__main__.py:38-46`).
+  (`zoo/common/cache_grid.py:26`, `write_grid` in `src/lays/pipeline.py`). Another base or sweep: `full_grid(base, sweep)` of
+  `zoo/common/cache_grid.py`, then `write_grid`.
 - `sweep` and `run` pass every later argument to the native `cachesim_sweep` /
-  `cachesim_run` (`src/lays/cachesim/__main__.py:15-33`); `python -m lays.cachesim sweep --help` prints
+  `cachesim_run` (`src/lays/cachesim/__main__.py:13-31`); `python -m lays.cachesim sweep --help` prints
   the native usage. The `--out` directory must exist.
 - Output: a CSV with one row per config, including `total_cycles`, `l1_hits`, `l2_hits`,
   `dram_bytes` (`src/lays/cachesim/native/src/instrument/stats.cpp:187-189`).

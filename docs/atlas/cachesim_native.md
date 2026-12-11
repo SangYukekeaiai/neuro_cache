@@ -178,17 +178,18 @@ its next burst at `max(trace gap, core_accept_ii)` after its previous burst was 
 
 ### 1.2 Entry points
 
-**`python -m lays.cachesim {grid, sweep, run}`** (`main` in
-`src/lays/cachesim/__main__.py`, run by its guard :50-51):
-- `grid --out DIR [--base PATH] [--sweep PATH]`: crosses the base config `examples/cache/base.json`
+**`python -m lays.cachesim {sweep, run}`** (`main` in
+`src/lays/cachesim/__main__.py`, run by its guard :42-43):
+- The configs: `examples/cache/khkw_grid.json` holds what `zoo/common/cache_grid.py`
+  builds by crossing the base config `examples/cache/base.json`
   with the sweep axes `examples/cache/khkw_sweep.json` (`BASE_JSON`, `SWEEP_JSON`,
-  `src/lays/cachesim/grid.py:8-9`) and writes one JSON array per `cin_block` to `DIR/khkw_<k>.json`
-  (`write_grid` in `src/lays/pipeline.py`), printing the paths. Each line size
+  `zoo/common/cache_grid.py:8-9`) and writes one JSON array per `cin_block` to `DIR/khkw_<k>.json`
+  (`write_grid` in `src/lays/pipeline.py`). Each line size
   `line_bytes` sets `cin_block = line_bytes // (cout_block * weight_bytes)`
-  (`src/lays/cachesim/grid.py:30`); a sweep without an `l2_prefetch` key gives points at one line size
+  (`zoo/common/cache_grid.py:30`); a sweep without an `l2_prefetch` key gives points at one line size
   of `l2_banks x prefetch`, banks slowest, each carrying the base config's L2 settings
-  (`src/lays/cachesim/grid.py:32-35`); a sweep that declares that key crosses in an L2-prefetch axis as
-  well, between the two (`src/lays/cachesim/grid.py:36-41`). With the committed files that is 3 line sizes x 4 banks x 4
+  (`zoo/common/cache_grid.py:32-35`); a sweep that declares that key crosses in an L2-prefetch axis as
+  well, between the two (`zoo/common/cache_grid.py:36-41`). With the committed files that is 3 line sizes x 4 banks x 4
   prefetch settings: three files of 16 points (`examples/cache/khkw_sweep.json:2-4`).
 - `sweep ARGS...` / `run ARGS...`: runs `src/lays/cachesim/native/build/release/cachesim_sweep` /
   `cachesim_run` with every later argument passed unchanged (`--help` included) and returns its exit
@@ -239,8 +240,8 @@ runs; `make clean`.
 
 ### 1.3 Data flow (one `cachesim_run`)
 
-Inputs come from two Python producers. The configs: `python -m lays.cachesim grid` turns
-`examples/cache/base.json` and `examples/cache/khkw_sweep.json` into grid files (1.2); `cachesim_run`
+Inputs come from two Python producers. The configs: `write_grid` of `src/lays/pipeline.py` splits
+`examples/cache/khkw_grid.json` (built from `examples/cache/base.json` and `examples/cache/khkw_sweep.json`) into grid files (1.2); `cachesim_run`
 takes one object, `cachesim_sweep` a whole file. The trace: `python -m lays.tracer gen --stream`
 writes one layer-sample as a WCTS stream on stdout (`--stream` flag
 `src/lays/tracer/__main__.py:88`, `emit_stream` `src/lays/tracer/stream.py:27`, which calls
@@ -1107,9 +1108,9 @@ Drivers:
 ### 2.5 `src/lays/cachesim/*.py`, its WCTS writer `src/lays/formats/tracer_to_cache_weight_stream.py`, and `examples/cachesim/`
 
 - `src/lays/cachesim/__init__.py`: docstring only (`src/lays/cachesim/__init__.py:1`).
-- `src/lays/cachesim/__main__.py`: the `grid` / `sweep` / `run` dispatcher of 1.2, run by `python -m lays.cachesim` (guard :50-51). `sweep` and `run` are dispatched before
+- `src/lays/cachesim/__main__.py`: the `sweep` / `run` dispatcher of 1.2, run by `python -m lays.cachesim` (guard :42-43). `sweep` and `run` are dispatched before
   argparse sees the arguments, so every native flag (and `--help`) reaches the binary unchanged.
-- `src/lays/cachesim/grid.py`: `ROOT` = repo root, `lays.util.repo_root()` (`src/lays/cachesim/grid.py:7`), `BASE_JSON` /
+- `zoo/common/cache_grid.py` (zoo code, not part of `lays`): `ROOT` = repo root, `lays.util.repo_root()` (`zoo/common/cache_grid.py:7`), `BASE_JSON` /
   `SWEEP_JSON` (`:8-9`); `load_base` `:12`, `load_sweep` `:16`; `grid_for(line_bytes, base, sweep)`
   `:20` (the points at one line size; keys stay in `base.json` order); `full_grid` `:44` (line size
   slowest). `write_grid(out_dir, grid, name)` is in `src/lays/pipeline.py` (one file per `cin_block` in order of first
@@ -1290,7 +1291,7 @@ Drivers:
   the file is missing (`native` in `src/lays/cachesim/__main__.py`), so a binary older than the sources is run
   as is.
 - The grid defaults are fixed files: `examples/cache/base.json` and `examples/cache/khkw_sweep.json`
-  (`src/lays/cachesim/grid.py:8-9`), found from the repo root `ROOT` (`src/lays/cachesim/grid.py:7`).
+  (`zoo/common/cache_grid.py:8-9`), found from the repo root `ROOT` (`zoo/common/cache_grid.py:7`).
 - Magic numbers in code: `kPosLoRadix = 8` (`include/cachesim/layout/khkw_split.h:89`); RRIP width cap 8 twice
   (`src/replacement/rrip.cpp:11`, `src/config.cpp:633`); `--max-engines` 256
   (`apps/cachesim_sweep.cpp:87`); AccessLog record limits 32-bit line / 8-bit core
@@ -1344,7 +1345,7 @@ What the code needs:
   (`include/cachesim/instrument/access_log.h:129-130`), unlike WCTS, which is explicitly little-endian. The WCTS magic did not
   change across v1, v2 and v3 (`trace/stream_format.h:41`); only the version field tells them apart.
 - **Paths**: `src/lays/cachesim/__main__.py` and `src/lays/pipeline.py` locate the binaries and configs from the
-  repo root (`ROOT`, `src/lays/cachesim/grid.py:7`), not through absolute paths.
+  repo root (`lays.util.repo_root()`), not through absolute paths.
 
 ---
 
@@ -1375,5 +1376,5 @@ What the code needs:
 - `src/lays/tracer`, which builds the `LayerWeightTrace` that `src/lays/formats/tracer_to_cache_weight_stream.py` writes, is covered in
   `docs/atlas/pipeline.md`.
 - `src/lays/cachesim/__main__.py` is described without line numbers.
-- `python -m lays.cachesim grid`, `sweep` and `run` were run once on one stream (resnet19 layer 9,
+- `python -m lays.cachesim sweep` and `run` were run once on one stream (resnet19 layer 9,
   sample 0) to check 1.2; every other behaviour claim comes from reading the code.
