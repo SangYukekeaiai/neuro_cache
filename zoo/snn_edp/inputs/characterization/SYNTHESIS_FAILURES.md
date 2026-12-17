@@ -8,6 +8,8 @@ With the two-line overlay then in force (verified TT libs + clock gating off), G
 
 Cause of the kill: the vlsi host enforces a root-owned cgroup cap, `MemoryMax=10G` per user slice (`/etc/systemd/system/user-.slice.d/50-memory.conf`); shell ulimits are unlimited. The import cost is fixed by the technology data, independent of design size, so a one-gate module hits it identically. Whether >10 GiB is Innovus 21's legitimate ASAP7 footprint or a degenerate parse of an enablement validated only on Innovus 19.10 is unresolved; distinguishing requires one run on an uncapped machine. The cap also forbids any parallel fan-out even if a single run fit. Evidence: `asap7_500mhz/QRC_DIAGNOSIS.md`, RSS curves in the T91 snapshot area.
 
+The folder `asap7_500mhz/` is not kept on this branch; it is readable at the tag `archive-2026-12` under `zoo/archx/zoo/snn_edp/characterization/asap7_500mhz/`.
+
 ## Current failure: Genus clock gating (mandatory default round)
 
 Rerun with the exact unmodified default project (default mixed libs, `lp_insert_clock_gating true` as shipped): Genus fails at `POPT-78: Cannot find any usable integrated clock-gating cell` (project.log:742) before netlisting; the script then still launches Innovus with no netlist (flow robustness gap; the orphan was killed, no reports accepted).

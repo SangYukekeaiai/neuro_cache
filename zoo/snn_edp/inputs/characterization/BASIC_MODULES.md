@@ -2,7 +2,9 @@
 
 **Nine middle-design jobs; all other widths use archx csv_cmos linear interpolation through the origin.** Source: UnaryLab/verilog_modules at `3e6135c9cb8c735439e2968cd3446dbd10fe55b3`. The 24 flat sources remain staged references; only the nine tops below are scheduled. The 13 whole tops are unsynthesized references. Every active flat source exposes `i_clk`/`i_rst_n`, unused on combinational logic.
 
-The project is `~/auto_syn_pnr` at `d60655d3be4f2efee81402ff8becf2b4b6f34580`, with `CLK_PERIOD_NS=2` and the sole authorized clock-gating-off line. Libraries are the shipped mixed set: AO/INVBUF/OA/SEQ nominal 0.77 V/0 C, SIMPLE 0.70 V/25 C. No uniform TT corner is claimed. CPU, I/O, utilization and activity remain project defaults, without VCD. [Genus results](asap7_500mhz/midbit_genus/README.md) are banked; P&R on vlsi is held; both 21.x probes stopped at technology import. [INNOVUS211 bound evidence](asap7_500mhz/adder16_innovus211/README.md). [Synthesis failure context](SYNTHESIS_FAILURES.md).
+The project is `~/auto_syn_pnr` at `d60655d3be4f2efee81402ff8becf2b4b6f34580`, with `CLK_PERIOD_NS=2` and the sole authorized clock-gating-off line. Libraries are the shipped mixed set: AO/INVBUF/OA/SEQ nominal 0.77 V/0 C, SIMPLE 0.70 V/25 C. No uniform TT corner is claimed. CPU, I/O, utilization and activity remain project defaults, without VCD. Genus results (`asap7_500mhz/midbit_genus/README.md`) are banked; P&R on vlsi is held; both 21.x probes stopped at technology import. INNOVUS211 bound evidence: `asap7_500mhz/adder16_innovus211/README.md`. [Synthesis failure context](SYNTHESIS_FAILURES.md).
+
+The folder `asap7_500mhz/` is not kept on this branch; it is readable at the tag `archive-2026-12` under `zoo/archx/zoo/snn_edp/characterization/asap7_500mhz/`.
 
 ## Nine-job catalog and interpolation
 

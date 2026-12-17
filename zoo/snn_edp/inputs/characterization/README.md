@@ -195,3 +195,21 @@ the retained reports is recorded in each report's `execution.json`.
 ## Logic price lineage
 
 No retired library class or characterized logic price is active. Included logic rows await our own500MHz ASAP7 synthesis; their default metrics are null. The nine prefetch-control operations in [pricing_policy.json](pricing_policy.json) instead carry explicit zero metrics and the exclusion marker; their counted events remain present. The optional dummy table uses finite uncharacterized magnitudes and marks retired-library magnitudes explicitly as DUMMY historical provenance. Source CSV paths from that library are retained only under historical provenance, never as active class/source_csv fields. The per-row retirement audit is `inputs/provenance/retired_logic.json` at the model root.
+
+## Not kept on this branch
+
+These files are not kept on this branch. They are readable at the tag
+`archive-2026-12` under their old path there, `zoo/archx/zoo/snn_edp/characterization/`:
+- `asap7_500mhz/`, the ASAP7 pilot evidence: the adder16 pilot and INNOVUS211 runs,
+  the and_gate pilot status, the banked Genus results, the QRC diagnosis, the extractor
+  and the run manifest. No check reads it.
+  [BASIC_MODULES.md](BASIC_MODULES.md), [SYNTHESIS_FAILURES.md](SYNTHESIS_FAILURES.md)
+  and [flow/README.md](flow/README.md) name files in it. Two files keep their bytes:
+  `auto_syn_pnr_worklist.json` gives `asap7_500mhz/midbit_genus/results.json` as each
+  row's measurement catalog, and Figure 1's `asap7_genus/library_provenance.json` holds
+  the hash of `asap7_500mhz/manifest.json`.
+- In `nangate45_memory/`, each query folder's `query.cfg.out` and `tech_params` link,
+  and the folder `probe/`. CACTI writes `query.cfg.out` beside `report.txt`, and
+  `nangate45_memory.py` makes the `tech_params` link when it runs a query; neither is
+  read when the retained reports are checked. `probe/report.txt` has the same bytes as
+  `reports/3a617736606b1219/report.txt`, which is kept.
