@@ -1,7 +1,13 @@
-"""Reprice included memories with bundled CACTI7; never edit the source tree.
+"""Reprice included memories with CACTI 7 at 45nm, from the cacti7 folder registered into archx.
 
-Run: conda run -n fig12-archx python -B inputs/characterization/nangate45_memory.py
-Check retained evidence: append --check. Independently rerun queries: --recheck.
+Run from the repository root:
+  python -B zoo/snn_edp/inputs/characterization/nangate45_memory.py [--check | --recheck]
+The default run writes the record into --output, by default the record folder nangate45_memory/,
+which it rewrites; a fresh characterization goes to a new --output. The default run and --recheck
+build the CACTI 7 binary from source when it is missing; --recheck reruns every query with it and
+compares the metrics. --check runs no CACTI and needs no binary: it reparses the retained reports
+and compares every number and every source file hash with the record. It proves numbers and
+sources, not the binary.
 Prices describe CACTI's 45nm ITRS LOP model, not a Nangate SRAM macro library.
 """
 import argparse
@@ -33,15 +39,39 @@ def dump(path, value):
     path.write_text(json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n")
 
 
-def source_manifest():
+def cacti_binary(build):
+    """This host's CACTI 7 binary; with build, made from source when missing, as cacti7.py does."""
     native = CACTI / "include/cacti7"
     binary = native / f"cacti-{platform.system()}-{platform.machine()}"
-    if not binary.is_file():
-        raise FileNotFoundError(f"Bundled executable required; no build permitted: {binary}")
-    files = [CACTI / "sram.cfg", CACTI / "cacti7.py", binary]
+    if build and not binary.is_file():
+        subprocess.run(["make", "all"], cwd=native, check=True)
+        if not binary.is_file():
+            os.replace(native / "cacti", binary)
+    return binary
+
+
+def source_manifest():
+    """Source files only, keyed by their path in the cacti7 folder; the binary differs per build."""
+    native = CACTI / "include/cacti7"
+    files = [CACTI / "sram.cfg", CACTI / "cacti7.py"]
     files += sorted(p for p in native.iterdir() if p.suffix in (".cc", ".h"))
     files += sorted((native / "tech_params").glob("*.dat"))
-    return {str(p): sha(p) for p in files}, binary
+    return {str(p.relative_to(CACTI)): sha(p) for p in files}
+
+
+def comparable(record):
+    """The retained record was written on the original machine, with absolute source keys and a
+    prebuilt binary among the sources: compare source hashes by path in the cacti7 folder, without
+    the binary, and leave out the helper hash and backend text, which describe this script."""
+    def relative(hashes):
+        return {key.split("interface/cacti7/", 1)[-1]: value for key, value in hashes.items()
+                if not re.search(r"(^|/)include/cacti7/cacti-[^/]+$", key)}
+    operations = {key: {**row, "provenance": {**row["provenance"],
+                      "source_sha256": relative(row["provenance"]["source_sha256"])}}
+                  for key, row in record["operations"].items()}
+    manifest = {key: value for key, value in record["manifest"].items()
+                if key not in ("helper_sha256", "backend")}
+    return {**record, "operations": operations, "sources": relative(record["sources"]), "manifest": manifest}
 
 
 def selected_rows(table, policy):
@@ -207,7 +237,7 @@ def wire_price(table, source_hashes, voltage_report):
             "vertical_capacitance_F_per_um": vertical, "sidewall_capacitance_F_per_um": sidewall,
             "fringe_capacitance_F_per_um": fringe, "capacitance_F_per_um": cap,
             "formula_nJ": "0.5 * capacitance_F_per_um * length_mm * 1000 * voltage_V**2 * packet_bits * 1e9",
-            "source_sha256": {str(p): source_hashes[str(p)] for p in
+            "source_sha256": {str(p.relative_to(CACTI)): source_hashes[str(p.relative_to(CACTI))] for p in
                 (tech, native / "parameter.cc", native / "basic_circuit.cc", native / "const.h")},
             "physical_instances": original["physical_instances"], "scaling": "none; native45nm data"}}
 
@@ -254,13 +284,17 @@ def main():
     parser.add_argument("--table", type=Path, default=ROOT / "energy_table.json")
     parser.add_argument("--policy", type=Path, default=HERE / "pricing_policy.json")
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--check", action="store_true", help="Reparse/hash retained evidence; no CACTI execution")
+    mode.add_argument("--check", action="store_true", help="Reparse retained reports, compare numbers and source hashes; no CACTI, no binary needed")
     mode.add_argument("--recheck", action="store_true", help="Rerun every geometry serially and compare metrics")
     args = parser.parse_args()
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     deadline = time.monotonic() + 1500  # single CPU, serial; below the30-minute CPU scope
-    sources, binary = source_manifest()
+    binary = cacti_binary(build=not args.check)
+    if args.check:
+        print(f"CACTI 7 binary present: {binary} sha256 {sha(binary)} (not compared)" if binary.is_file()
+              else "no CACTI 7 binary (not needed by --check)", flush=True)
+    sources = source_manifest()
     base = (CACTI / "sram.cfg").read_text()
     for source, name in ((args.table, "source_table.json"), (args.policy, "source_policy.json")):
         snapshot = output / name
@@ -287,12 +321,12 @@ def main():
             "config": str((directory / "query.cfg").relative_to(output)), "config_sha256": sha(directory / "query.cfg"),
             "report": str((directory / "report.txt").relative_to(output)), "report_sha256": sha(directory / "report.txt")}
         print(ident, g, "fmax_MHz", metrics["fmax_MHz"], flush=True)
-    assert source_manifest()[0] == sources, "Bundled CACTI changed during characterization"
+    assert source_manifest() == sources, "CACTI 7 sources changed during characterization"
     operations = assemble(table, policy, queries, sources)
     assert not set(operations) & set(policy["excluded_operations"])
     assert not any("ddr4" in k for k in operations)
     result = {"operations": operations, "sources": sources, "manifest": {
-        "characterization_technology_nm": 45, "backend": "bundled standard CACTI7 native executable",
+        "characterization_technology_nm": 45, "backend": "standard CACTI 7 executable built from the registered cacti7 sources",
         "model": "45nm ITRS LOP0.7V/360K; not Nangate SRAM macro characterization",
         "memory_operation_count": len(rows), "unique_memory_queries": len(queries),
         "total_operation_count": len(operations), "excluded_operations_skipped": policy["excluded_operations"],
@@ -302,7 +336,7 @@ def main():
         "helper_sha256": sha(__file__), "cpu_scope": "serial, one CPU affinity,120s per query,1500s total wall budget per invocation",
         "all_geometries_exact": True, "all_reported_fmax_meet_500MHz": all(q["metrics"]["fmax_MHz"] >= 500 for q in queries.values())}}
     if args.check or args.recheck:
-        assert json.loads((output / "memory_prices.json").read_text()) == result
+        assert comparable(json.loads((output / "memory_prices.json").read_text())) == comparable(result)
         dump(output / ("recheck_verification.json" if args.recheck else "verification.json"),
              {"passed": True, "mode": "native rerun" if args.recheck else "retained report/hash check",
               "operations": len(operations), "queries": len(queries), "memory_prices_sha256": sha(output / "memory_prices.json")})

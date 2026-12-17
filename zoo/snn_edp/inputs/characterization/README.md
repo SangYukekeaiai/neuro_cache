@@ -176,6 +176,18 @@ preserve that generated file before the run and restore its exact bytes afterwar
 pricing path, which never invokes CACTI. Do not run characterization concurrently
 against the same checkout if that scratch report is being used for auditing.
 
+## NanGate45 memory prices
+
+`nangate45_memory.py` prices the memory and link rows of the interim NanGate45
+table ([NANGATE45.md](NANGATE45.md)) with CACTI 7 at 45nm, from the `cacti7` folder
+registered into the installed archx; its record is `nangate45_memory/`. The default
+run and `--recheck` build the CACTI 7 binary from source when it is missing;
+`--recheck` reruns every query and compares the metrics. `--check` runs no CACTI and
+needs no binary: it reparses the retained reports and compares every number and every
+source file hash (`sram.cfg`, `cacti7.py`, the `.cc` and `.h` files, `tech_params/*.dat`)
+with the record. It proves numbers and sources, not the binary; the binary that made
+the retained reports is recorded in each report's `execution.json`.
+
 ## Own-RTL characterization
 
 [ASAP7_SYNTHESIS_PLAN.md](ASAP7_SYNTHESIS_PLAN.md) defines the24-basic TT500MHz native-project characterization scope. All48 logic rows use composition vectors;41 rows retain physical models and9 are excluded by decision. Four glue leaves are present;13 authored whole tops are [unsynthesized references only](rtl_tops/README.md). Native I/O/activity defaults remain, with no replacement TCL or SDC. The first and_gate pilot failed POPT-78/no ICG; clock-gating disable is authorized and the parent owns the retry. No accepted primitive result or new composition-priced table is claimed here.
