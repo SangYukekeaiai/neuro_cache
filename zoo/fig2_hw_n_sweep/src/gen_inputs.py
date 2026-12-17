@@ -7,6 +7,7 @@ from lays.parser.layer import DIM_COUT, DIM_HO, DIM_WO
 from lays.formats.sched_to_tracer_noc_schedule import check_schedule_matches_trace
 from lays.formats.input_to_sched_tracer_workload import build_workload_from_trace, exclusion_reason, valid_layer_names
 from lays.tracer.weight_trace import load_schedule, sample_indices
+from lays.util import trace_root
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parents[1]
@@ -16,14 +17,21 @@ SAMPLE_SEED = 0
 SAMPLE_TOTAL = 500
 SAMPLE_INDICES = tuple(sample_indices(n=SAMPLE_COUNT, seed=SAMPLE_SEED, n_total=SAMPLE_TOTAL))
 SAMPLES = SAMPLE_INDICES
-TRACE_ROOT = Path("/lustre/fs1/home/ya867177/data/input_trace_delta")
-NETWORKS = {
-    "resnet19": TRACE_ROOT / "B09/loas_resnet19_T4_n500",
-    "vgg16": TRACE_ROOT / "B09/loas_vgg16_T4_n500",
-    "sdt": TRACE_ROOT / "A04/sdt_2_512_T4_n500",
-    "vgg8dvs": TRACE_ROOT / "C01/sma_azo_vgg_cifar10_dvs_T10_n500",
+CAPTURES = {
+    "resnet19": "B09/loas_resnet19_T4_n500",
+    "vgg16": "B09/loas_vgg16_T4_n500",
+    "sdt": "A04/sdt_2_512_T4_n500",
+    "vgg8dvs": "C01/sma_azo_vgg_cifar10_dvs_T10_n500",
 }
 FEASIBILITY_ROOT = ROOT / "outputs/feasibility"
+
+
+def network_trace(network):
+    return trace_root() / CAPTURES[network]
+
+
+def capture_name(network):
+    return Path(CAPTURES[network]).name
 
 
 def feasibility_path(network):
@@ -33,10 +41,10 @@ def feasibility_path(network):
 
 
 def workloads(networks=None):
-    selected = NETWORKS if networks is None else {network: NETWORKS[network] for network in networks}
+    selected = CAPTURES if networks is None else networks
     result = {}
-    for network, trace in selected.items():
-        meta = json.loads((trace / "meta.json").read_text())
+    for network in selected:
+        meta = json.loads((network_trace(network) / "meta.json").read_text())
         result[network] = {layer: build_workload_from_trace(meta, layer)
                            for layer in valid_layer_names(meta)}
     return result
@@ -51,7 +59,7 @@ def schedule_cache(n):
 
 
 def schedule_path(network, layer, n):
-    return schedule_cache(n) / "spinalflow" / NETWORKS[network].name / f"{layer}.json"
+    return schedule_cache(n) / "spinalflow" / capture_name(network) / f"{layer}.json"
 
 
 def main():
@@ -65,7 +73,8 @@ def main():
         "networks": {},
     }
     all_workloads = workloads()
-    for network, trace in NETWORKS.items():
+    for network in CAPTURES:
+        trace = network_trace(network)
         report_path = feasibility_path(network)
         feasibility = json.loads(report_path.read_text())
         meta = json.loads((trace / "meta.json").read_text())
@@ -133,7 +142,7 @@ def main():
                     }},
                 }
                 schedule = {
-                    "arch": "spinalflow", "trace_dir": NETWORKS[network].name, "layer_name": layer,
+                    "arch": "spinalflow", "trace_dir": capture_name(network), "layer_name": layer,
                     "workload": workload,
                     "result": {"status": "MANUAL", "has_solution": True, "strategy": strategy},
                     "dram_num_steps": problem["HO"] * problem["WO"] * problem["COUT"] // active,
@@ -142,7 +151,7 @@ def main():
                 target = schedule_path(network, layer, n)
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(json.dumps(schedule, indent=2) + "\n")
-                check_schedule_matches_trace(target, NETWORKS[network], layer)
+                check_schedule_matches_trace(target, network_trace(network), layer)
                 artifact, _, tiles = load_schedule(target)
                 assert len(tiles) == artifact.dram_num_steps
                 assert all(tile.core_id == tile.noc_i == 0 and tile.node_bound[DIM_COUT] == active

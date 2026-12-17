@@ -128,3 +128,12 @@ Cache configs are independently byte-pinned by literal SHA256 values in
 `../../src/energy_driver.py`; both this runner and the local campaign enforce them.
 `provenance/preserved_receipts.json` under the fig12 directory is a historical
 archive index, not a set of live files or a resume allowlist.
+
+## What these jobs assume
+
+- **Checkout:** the copy staged on the rented host (STAGING.md); no Slurm.
+- **Traces:** the `capture_root` of the run's config file, a copy of the Delta trace set made on the rented host (STAGING.md).
+- **Outputs:** the output folder of the run's config file.
+- **Variables read today:** none; `mini.sh` and `t86_scope.sh` use the conda environment `fig12-archx`. Neither `NEURO_CACHE_TRACES` nor `NEURO_CACHE_DATA` is read.
+
+These job files are unchanged on this branch. They are reworked later, with rule 8 (paths from the repository and the two variables `NEURO_CACHE_TRACES` and `NEURO_CACHE_DATA`).

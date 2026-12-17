@@ -58,3 +58,12 @@ Use only the authenticated `cm-deltaai.sock` ControlMaster for transfers and
 operations. A dead socket requires renewed authentication by the owner; do not
 retry password logins. The manager owns the cross-site ledger and lowers the
 Stokes ownership boundary before assigning another descending block.
+
+## What these jobs assume
+
+- **Checkout:** the sbatch files and `job.sh` run in the second checkout `/u/<account>/projects/neuro_cache_wcache`, fixed in the files, and write their Slurm logs into its `zoo/fig12_edp/jobs/deltaai/full500/logs/`. A job runs that checkout's code, not the code of the checkout it was submitted from.
+- **Traces:** none; `run_node.py` reads the tracked fixtures.
+- **Outputs:** under `/work/<disk>/<project>/<account>/fig12_full500_deltaai`, fixed in `job.sh`, `setup_env.sh` and `budget.py`; the conda environment lives there too (`env/`).
+- **Variables read today:** none besides Slurm's own. Neither `NEURO_CACHE_TRACES` nor `NEURO_CACHE_DATA` is read.
+
+These job files are unchanged on this branch. They are reworked later, with rule 8 (paths from the repository and the two variables `NEURO_CACHE_TRACES` and `NEURO_CACHE_DATA`).

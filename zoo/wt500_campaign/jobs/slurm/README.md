@@ -110,3 +110,12 @@ the Stokes filesystem), avoiding a second full WCTS copy:
 campaign-wide set for exact once-only coverage. It writes `results.csv` and a
 machine-readable `coverage.json` only after all `500 * combos` cases have both
 compressed artifacts.
+
+## What these jobs assume
+
+- **Checkout:** `REPO`, default the submission folder (`$PWD`), or `--repo`; no cluster path is built in.
+- **Traces:** `--trace-root` is required and passed to the harness.
+- **Outputs:** `--case-dir` and `--shard-root`, both required.
+- **Variables read today:** `REPO` and `PYTHON` (default `python`), each overridden by its option. Neither `NEURO_CACHE_TRACES` nor `NEURO_CACHE_DATA` is read.
+
+These job files are unchanged on this branch. They are reworked later, with rule 8 (paths from the repository and the two variables `NEURO_CACHE_TRACES` and `NEURO_CACHE_DATA`).

@@ -140,3 +140,12 @@ mixed-technology caveat and table SHA. Latency remains count-derived and
 unchanged. [Pricing sources and substitutions](../../../snn_edp/inputs/characterization/NANGATE45.md)
 document the interim assumptions. All pricing profiles preserve missing-group
 hatches and prohibit partial whole-model bars.
+
+## What these jobs assume
+
+- **Checkout:** `stage1.sbatch` and `full500_batch.sbatch` run in the staged checkout `$HOME/snn_edp_stokes_20261114/neuro_cache_wcache`, fixed in the files, with the environment `$HOME/snn_edp_stokes_20261114/env`. A job runs that checkout's code, not the code of the checkout it was submitted from. The stage folder `$HOME/snn_edp_stokes_20261114` holds the staged checkout, the environment, outputs and one trace set; where it goes under rule 8 is not decided yet.
+- **Traces:** `full500.py` derives the capture folder from the output root (`<output root>/../input_trace_full500`), so the trace set sits beside the outputs in the stage folder. Stokes holds three trace sets with the same layout: `/lustre/fs1/home/<account>/data/input_trace_delta` (fig2_hw_n_sweep, eval_scaling_sim, wt500_campaign), `$HOME/snn_edp_stokes_20261114/input_trace_full500` (fig1_energy_profiling, cache_dse phase A, fig12_edp) and `$HOME/loas10_20261116` (the cache_dse sweep). One value of `NEURO_CACHE_TRACES` serves one set, so it is set per submission, not once per login.
+- **Outputs:** under the stage folder (`stage1/`, `stage2/`, `full500/`). `asap7_reprice.py` reads rows from `/work/<disk>/<project>/<account>/neuro_cache_figs_20261116/...`, a Delta path fixed in the file.
+- **Variables read today:** `T97_ATTEMPT` (`stage1.sbatch`, default 0). Neither `NEURO_CACHE_TRACES` nor `NEURO_CACHE_DATA` is read.
+
+These job files are unchanged on this branch. They are reworked later, with rule 8 (paths from the repository and the two variables `NEURO_CACHE_TRACES` and `NEURO_CACHE_DATA`).

@@ -157,3 +157,12 @@ and (for V4) oracle SHA256s. A failed task leaves a `.part` output and log;
 re-submit the same array after fixing the cause. Do not run the aggregate
 until all 1,200 receipts exist and the full four-geometry CACTI harvest has
 completed.
+
+## What these jobs assume
+
+- **Checkout:** the jobs run the staged checkout `$STAGE/neuro_cache_wcache` (`REPO`), with `STAGE` defaulting to `$HOME/snn_edp_stokes_20261114`, and its environment `$STAGE/env` (`ENV_PATH`). A job runs that checkout's code, not the code of the checkout it was submitted from. The stage folder `$HOME/snn_edp_stokes_20261114` holds the staged checkout, the environment, outputs and one trace set; where it goes under rule 8 is not decided yet.
+- **Traces:** `make_sweep_manifest.py` defaults `--trace-root` to `$HOME/loas10_20261116`; `make_phase_a_manifest.py` defaults the capture root to `<stage>/input_trace_full500`. Stokes holds three trace sets with the same layout: `/lustre/fs1/home/<account>/data/input_trace_delta` (fig2_hw_n_sweep, eval_scaling_sim, wt500_campaign), `$HOME/snn_edp_stokes_20261114/input_trace_full500` (fig1_energy_profiling, cache_dse phase A, fig12_edp) and `$HOME/loas10_20261116` (the cache_dse sweep). One value of `NEURO_CACHE_TRACES` serves one set, so it is set per submission, not once per login.
+- **Outputs inside the trace folder:** the commands above set `OUT="$TRACE_ROOT/cache_dse"`, and `spikinglm_v0_manifest.py` writes to `<trace root>/cache_dse_v0` when `--output-root` is not given. Phase A writes to `$STAGE/cache_dse_stokes_phase_a`.
+- **Variables read today:** `STAGE`, `REPO`, `KIT`, `MANIFEST`, `CONDA` and `ENV_PATH`, each with a default in the sbatch files; `CASE_OFFSET` (`phase_b.sbatch`); `TMPDIR` (default `/dev/shm`). Neither `NEURO_CACHE_TRACES` nor `NEURO_CACHE_DATA` is read.
+
+These job files are unchanged on this branch. They are reworked later, with rule 8 (paths from the repository and the two variables `NEURO_CACHE_TRACES` and `NEURO_CACHE_DATA`).

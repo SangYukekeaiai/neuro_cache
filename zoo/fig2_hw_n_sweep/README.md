@@ -31,10 +31,11 @@ reason recorded per layer. Each network has its own feasibility report, and
 input. It compares the report's `valid_layers` against the layer set derived
 from the capture's `meta.json`, so a stale report cannot silently change the
 included set. It compares the report's `trace` against the capture path
-configured for that network in `NETWORKS`, so a report cannot be paired with
-the wrong capture. And it asserts that `stride2_supported` is false outright,
-rather than comparing it with anything: a report claiming stride-2 support
-stops the run until the public loader is reassessed.
+of that network (`$NEURO_CACHE_TRACES` joined with its entry in `CAPTURES`), so
+a report cannot be paired with the wrong capture. And it asserts that
+`stride2_supported` is false outright, rather than comparing it with anything:
+a report claiming stride-2 support stops the run until the public loader is
+reassessed.
 
 | Capture | Feasibility report | Included captured layers |
 |---|---|---|
@@ -130,7 +131,12 @@ Run from the repository root. The Python environment needs NumPy, PyYAML,
 and Matplotlib; a Gurobi solve or license is not needed. The validated Python
 interpreter is `/lustre/fs1/home/ya867177/.venvs/neuro_cache_wcache/bin/python`.
 
+`src/gen_inputs.py`, and through it `src/check_replay.py`, `run.py` and the job's case
+lists, reads the captures under `$NEURO_CACHE_TRACES` and stops with a message
+naming the variable when it is unset.
+
 ```bash
+export NEURO_CACHE_TRACES=/lustre/fs1/home/<account>/data/input_trace_delta
 PY=/lustre/fs1/home/ya867177/.venvs/neuro_cache_wcache/bin/python
 make -C src/lays/tracer/include/archmodels/spinalflow
 make -C src/lays/nocsim/eventsim

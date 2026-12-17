@@ -61,3 +61,12 @@ Unrelated failures do not enter this recovery path.
 The per-sample lock prevents two jobs from owning the same sample. Native build
 receipts pin source hashes, binary hashes and the host ISA; later tasks reuse
 only an exact match. Every task executes the fixture gate before campaign work.
+
+## What these jobs assume
+
+- **Checkout:** `pilot.sbatch` and `production.sbatch` run in the second checkout `/u/<account>/projects/neuro_cache_wcache`, fixed in the files, and write their Slurm logs into its `zoo/fig12_edp/jobs/delta/full500/logs/`. A job runs that checkout's code, not the code of the checkout it was submitted from. `run_counts.sbatch` runs the checkout it is submitted from (`SLURM_SUBMIT_DIR`, the repository root).
+- **Traces:** the campaign reads the captures named in `base_config.json` under its output root. `run_counts.sbatch` passes `--trace-root /work/<disk>/<project>/<account>/input_trace_delta`. None of these jobs runs `zoo/fig12_edp/run.py`.
+- **Outputs:** the campaign writes under `/work/<disk>/<project>/<account>/fig12_full500_delta`, fixed in the files. `run_counts.sbatch` writes its log to `zoo/fig12_edp/src/counts/slurm-%j.log` and its rows to `zoo/fig12_edp/src/counts/spinalflow_counts.csv`; that CSV is tracked, and `--resume` continues the tracked file.
+- **Variables read today:** none besides Slurm's own; the conda executable is `/u/<account>/miniconda3/bin/conda`. Neither `NEURO_CACHE_TRACES` nor `NEURO_CACHE_DATA` is read.
+
+These job files are unchanged on this branch. They are reworked later, with rule 8 (paths from the repository and the two variables `NEURO_CACHE_TRACES` and `NEURO_CACHE_DATA`).

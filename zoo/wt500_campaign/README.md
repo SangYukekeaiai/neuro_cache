@@ -53,11 +53,13 @@ and the full sweep to make again. Every schedule can be checked against the
 ## How to run
 
 ```
-python zoo/wt500_campaign/run.py --dry-run
-python zoo/wt500_campaign/run.py --output-dir <folder>
+export NEURO_CACHE_TRACES=/work/<disk>/<project>/<account>/input_trace_delta
+PYTHONPATH=src python zoo/wt500_campaign/run.py --dry-run
+PYTHONPATH=src python zoo/wt500_campaign/run.py --output-dir <folder>
 ```
 
-`run.py` needs the captures under `--trace-root` (default: a path on Delta)
+`run.py` needs the captures under `--trace-root` (default: `$NEURO_CACHE_TRACES`; with neither,
+it stops with a message naming the variable)
 and, to solve, the Gurobi licence in the conda environment `--conda-env`
 (default `gurobi`). `--dry-run` writes the inventory and the planned pairs
 without solving, `--smoke` solves one layer per architecture, and `--arch`

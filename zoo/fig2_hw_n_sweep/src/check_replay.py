@@ -11,7 +11,7 @@ from lays.parser.layer import DIM_CIN, DIM_COUT, DIM_HO, DIM_KH, DIM_KW, DIM_T, 
 from lays.formats.shared_tiles import NodeTileSpec
 from lays.tracer.include.archmodels.spinalflow.native_bridge import reconstruct_samples_native
 from lays.formats.input_to_sched_tracer_workload import exclusion_reason, valid_layer_names
-from gen_inputs import NETWORKS
+from gen_inputs import CAPTURES, network_trace
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -98,7 +98,8 @@ def checked_layers(meta):
 def main():
     out = ROOT / "outputs/feasibility"
     out.mkdir(parents=True, exist_ok=True)
-    for network, trace in NETWORKS.items():
+    for network in CAPTURES:
+        trace = network_trace(network)
         meta = json.loads((trace / "meta.json").read_text())
         valid, excluded, names = checked_layers(meta)
         network_out = out if network == "resnet19" else out / network

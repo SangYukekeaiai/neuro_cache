@@ -37,7 +37,7 @@ from lays.formats.input_to_sched_tracer_workload import (
     exclusion_reason,
     valid_layer_names,
 )
-from lays.util import data_root
+from lays.util import data_root, trace_root
 
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -45,7 +45,6 @@ REPO = HERE.parents[1]
 sys.path.insert(0, str(REPO / "zoo" / "common"))
 from bridge_check import _bridge_tile_violations, check_bridge_compatibility  # noqa: E402,F401
 
-DEFAULT_TRACE_ROOT = pathlib.Path("/work/nvme/bebv/yyu9/input_trace_delta")
 DEFAULT_OUTPUT_DIR = data_root() / "wt500_campaign"
 DEFAULT_ARCH_YAML = REPO / "examples" / "arch" / "campaign.yaml"
 DEFAULT_MAPSPACE_DIR = REPO / "examples" / "node_mapspace" / "campaign"
@@ -534,8 +533,8 @@ def build_manifest_inventory(
 def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--trace-root", type=pathlib.Path, default=DEFAULT_TRACE_ROOT,
-        help=f"Delta capture root (default: {DEFAULT_TRACE_ROOT})",
+        "--trace-root", type=pathlib.Path, default=None,
+        help="Delta capture root (default: $NEURO_CACHE_TRACES)",
     )
     parser.add_argument(
         "--output-dir", type=pathlib.Path, default=DEFAULT_OUTPUT_DIR,
@@ -559,7 +558,10 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--mapspace-dir", type=pathlib.Path, default=DEFAULT_MAPSPACE_DIR)
     parser.add_argument("--manifest", type=pathlib.Path, default=None,
                         help="manifest path (default: <output-dir>/manifest.json)")
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if args.trace_root is None:
+        args.trace_root = trace_root()
+    return args
 
 
 def main(argv: Sequence[str] | None = None) -> int:

@@ -14,8 +14,8 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 from gen_inputs import (
-    HARDWARE_SIZES, NETWORKS, REPO, ROOT, SAMPLE_COUNT, SAMPLE_SEED, SAMPLE_TOTAL,
-    SAMPLES, arch_path, schedule_cache, schedule_path, workloads,
+    HARDWARE_SIZES, REPO, ROOT, SAMPLE_COUNT, SAMPLE_SEED, SAMPLE_TOTAL,
+    SAMPLES, arch_path, capture_name, network_trace, schedule_cache, schedule_path, workloads,
 )
 
 FIELDS = ("network", "layer", "N", "sample", "total_cycles", "count_cycles")
@@ -29,7 +29,7 @@ DRY_RUN_CASES = (
 
 def run_case(case, outputs, generate_weight=True):
     network, layer, n, sample = case
-    trace = NETWORKS[network]
+    name = capture_name(network)
     stem = f"{network}_n{n}_{layer}_s{sample:05d}"
     commands = []
 
@@ -46,7 +46,7 @@ def run_case(case, outputs, generate_weight=True):
     if generate_weight:
         invoke([
             sys.executable, "-m", "lays.tracer", "gen", "--arch", "spinalflow",
-            "--trace-root", str(trace.parent), "--trace-dir", trace.name, "--layer", layer,
+            "--trace-root", str(network_trace(network).parent), "--trace-dir", name, "--layer", layer,
             "--schedule-cache", str(schedule_cache(n)), "--sample-start", str(sample),
             "--sample-count", "1", "--out-dir", str(weight_root), "--force",
         ], "weight_trace")
@@ -54,7 +54,7 @@ def run_case(case, outputs, generate_weight=True):
         sys.executable, "-m", "lays.nocsim", "--schedule", str(schedule_path(network, layer, n)),
         "--layer", str(outputs / "layers" / network / f"{layer}.yaml"),
         "--arch", str(arch_path(n)),
-        "--weight-trace", str(weight_root / "spinalflow" / trace.name / layer / f"sample_{sample:05d}.json.gz"),
+        "--weight-trace", str(weight_root / "spinalflow" / name / layer / f"sample_{sample:05d}.json.gz"),
         "--out", str(outputs / "nocsim" / f"{stem}.csv"), "--simulate",
     ], "nocsim")
     row = dict(network=network, layer=layer, N=n, sample=sample)
@@ -74,7 +74,7 @@ def run_case(case, outputs, generate_weight=True):
 def run_weight_batch(group, outputs, workers=1):
     """Generate the selected sample set once for one (layer, N) group."""
     network, layer, n = group
-    trace = NETWORKS[network]
+    trace = network_trace(network)
     weight_root = outputs / "weight_traces" / f"n{n}"
     command = [
         sys.executable, "-m", "lays.tracer", "gen", "--arch", "spinalflow",
