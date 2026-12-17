@@ -160,7 +160,7 @@ def main() -> None:
         "    \\endgroup",
         "\\end{table}",
     ]
-    out = HERE / "results_asap7_20261116" / "table_power_area.tex"
+    out = HERE.parent / "results" / "results_asap7_20261116" / "table_power_area.tex"
     out.write_text("\n".join(tex) + "\n")
     print(f"\nwrote {out}")
 

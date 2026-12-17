@@ -6,7 +6,7 @@ Bottom panel: spikinglm (A07/spikinglm_t4_T4_n500, loas arch, layers present
 in all arms).
 
 All three arms come from the fig12 campaign results
-(zoo/fig12_edp/stokes/results_asap7_20261116/sample_*/results_asap7.csv):
+(zoo/fig12_edp/results/results_asap7_20261116/sample_*/results_asap7.csv):
 arm == "spad" is nocsim multi-node scratchpad; arm == "cacheA" (identical to
 the cache_dse V0 rows, verified bit-equal on T_s) and arm == "cacheB" are
 cachesim. All share the trace captures and the ASAP7-derived 500 MHz clock.
@@ -32,7 +32,7 @@ import matplotlib.pyplot as plt
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-FIG12 = REPO / "zoo" / "fig12_edp" / "stokes" / "results_asap7_20261116"
+FIG12 = REPO / "zoo" / "fig12_edp" / "results" / "results_asap7_20261116"
 
 WORKLOADS = {
     "vgg16": "B09/loas_vgg16_T4_n500",

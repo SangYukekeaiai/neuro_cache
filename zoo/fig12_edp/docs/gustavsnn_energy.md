@@ -111,7 +111,7 @@ resolved 2026-11-12: shift-leak, hard reset (benchmark scan).
 1. RESOLVED 2026-11-12 (user): the redundant fetch is real; energy counts
    both HO lanes' fetches with no dedup (faithful to the lays model).
    NR=2 merger scaling (row 3) also confirmed 2026-11-12.
-2. RESOLVED by the paper (zoo/fig12_edp/ref/gustavsnn_hpca26.pdf, Fig. 9):
+2. RESOLVED by the paper (zoo/fig12_edp/docs/papers/gustavsnn_hpca26.pdf, Fig. 9):
    LIF state is a per-PE potential register file ("Potential REG"), not
    vmem SRAM; the schedule's vmem footprint is the capacity accounting for
    it. No popcount exists; the sparsity hardware is the L-1D skipping

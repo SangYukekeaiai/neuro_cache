@@ -40,7 +40,7 @@ Sans, and prints which one it used.
 
 - The raw rows of the EDP campaign, kept outside the repository and read only
   by `run.py`.
-- `zoo/fig12_edp/stokes/results_asap7_20261116/sample_*/whole_model_asap7.csv`
+- `zoo/fig12_edp/results/results_asap7_20261116/sample_*/whole_model_asap7.csv`
   (23 samples), the whole-model results repriced with ASAP7 at 1 GHz, from
   which `plot.py` takes the energy-delay product. These are results of the
   campaign, read in place.

@@ -25,7 +25,7 @@ python zoo/sensitivity_perlayer/plot.py
 ```
 
 It reads the 23 files
-`zoo/fig12_edp/stokes/results_asap7_20261116/sample_*/results_asap7.csv` and
+`zoo/fig12_edp/results/results_asap7_20261116/sample_*/results_asap7.csv` and
 keeps the rows with `arch` loas, an `arm` among the three, and the captures
 `B09/loas_vgg16_T4_n500` (VGG16) and `A07/spikinglm_t4_T4_n500` (SpikingLM).
 Per layer it draws the mean of `T_s` over the samples common to all three arms,

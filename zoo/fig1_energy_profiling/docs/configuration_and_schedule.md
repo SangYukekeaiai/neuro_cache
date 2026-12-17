@@ -13,7 +13,7 @@ Companion to [plan.md](plan.md). Part A lists every ingredient and every open co
 | Hardware model | `zoo/archx/zoo/snn_edp/hardware.json` (SHA b640ca5a) | all non-SRAM parameters stay exactly as-is |
 | Energy table | `zoo/archx/zoo/snn_edp/characterization/energy_table_nangate45.json` (SHA 2d8e4ea0) | Stage-B pricing; ASAP7 replaces later by reprice only |
 | Stage-A/B machinery | `zoo/fig12_edp/` (run.py count/price, energy_driver) | unchanged code paths; fig1 only reuses readers/pricers |
-| Fetched campaign rows + receipts | `zoo/fig12_edp/stokes/full500_rows_fetch_20261116/` | Stage-0 ranking queries; no new compute needed for selection |
+| Fetched campaign rows + receipts | `zoo/fig12_edp/results/full500_rows_fetch_20261116/` | Stage-0 ranking queries; no new compute needed for selection |
 | Layer keep/skip rule | `zoo/fig12_edp/docs/input_trace_and_layers.md` (113 kept / 38 skipped) | same whole-model layer set as Fig 12 |
 | Figure generator | `docs/fig1_mock.py` (approved layout) | promoted to production renderer in the last step |
 | Native simulators | built per-venue from source (nocsim for spd arm) | baseline event counts |
