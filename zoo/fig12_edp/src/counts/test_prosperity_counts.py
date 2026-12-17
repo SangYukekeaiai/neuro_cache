@@ -1,3 +1,5 @@
+import os
+
 import pytest
 import prosperity_counts as prosperity
 import spinalflow_counts as spinal
@@ -39,10 +41,13 @@ def test_actual_digest_anchors():
 
 def test_real_exact_csv_join_and_provenance(tmp_path):
     import csv
+    if not os.environ.get("NEURO_CACHE_TRACES"):
+        pytest.skip("NEURO_CACHE_TRACES is not set: this test reads the input traces")
+    from lays.util import trace_root
     output = tmp_path / 'joined.csv'
     assert prosperity.main([
         '--record-counts', str(spinal.ROOT / 'zoo/fig12_edp/src/counts/prosperity_sample0_records.csv'),
-        '--trace-root', '/work/nvme/bebv/yyu9/input_trace_delta',
+        '--trace-root', str(trace_root()),
         '--capture', 'C01/sma_azo_vgg_dvs128_gesture_T16_n500',
         '--layer', 'layer_01_core_block2_0_0', '--sample-count', '1',
         '--threads', '1', '--output', str(output)]) == 0

@@ -24,6 +24,7 @@ def main():
     args = parser.parse_args()
     spinal.cap_threads(1)
     import numpy as np
+    from lays.util import trace_root  # imported where the trace root is needed; the README runs this with src on the path
     root = spinal.ROOT
     here = Path(__file__).resolve().parent
     manifest_path = root / "zoo/wt500_campaign/results/manifest.json"
@@ -58,7 +59,7 @@ def main():
             before = cpu_seconds()
             artifact = json.loads((manifest_path.parent / row["schedule_path"]).read_text())
             tile = prosperity.schedule_tile(row, artifact)
-            trace_path = Path("/work/nvme/bebv/yyu9/input_trace_delta") / row["trace_relative_dir"] / (row["layer"] + ".npy")
+            trace_path = trace_root() / row["trace_relative_dir"] / (row["layer"] + ".npy")
             trace = np.load(trace_path, mmap_mode="r")
             with tempfile.TemporaryDirectory(prefix="fig12_prosperity_s0_") as temporary:
                 sample_path = Path(temporary) / "sample0.npy"

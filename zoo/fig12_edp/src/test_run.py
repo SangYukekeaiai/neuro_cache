@@ -69,7 +69,7 @@ def test_trace_provenance_survives_durable_commit_and_trace_deletion(tmp_path,mo
     trace_root=tmp_path/'captures';source=trace_root/'B09/example/layer_01_conv.npy'
     source.parent.mkdir(parents=True);source.write_bytes(b'saved capture')
     manifest=tmp_path/'manifest.json';manifest.write_text('{}');manifest.with_name('schedule.json').write_text('{}')
-    monkeypatch.setattr(run,'TRACE_ROOT',trace_root);monkeypatch.setattr(run,'MANIFEST',manifest)
+    monkeypatch.setenv('NEURO_CACHE_TRACES',str(trace_root));monkeypatch.setattr(run,'MANIFEST',manifest)
     monkeypatch.setattr(run,'check_cachesim_fresh',lambda *a:None)
     monkeypatch.setattr(run,'code_digest',lambda:'test-source')
     monkeypatch.setattr(run,'count_case',lambda *a:{'A':1})

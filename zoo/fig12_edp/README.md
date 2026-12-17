@@ -12,6 +12,15 @@ selected by [workload_layer_scope.md](docs/workload_layer_scope.md).
 live in `configs/production_cache_{a,b}.json`. The native simulator is
 `demo/native_build/cachesim_run`; its source-staleness guard must pass.
 
+`run.py` reads the input captures under `$NEURO_CACHE_TRACES` (through `lays.util`) and stops
+with a message naming the variable when it is unset. Run it from the repository root with
+`src` on the import path; its default output folder is `demo/`:
+
+```bash
+export NEURO_CACHE_TRACES=/work/<disk>/<project>/<account>/input_trace_delta
+PYTHONPATH=src python zoo/fig12_edp/run.py --smoke
+```
+
 For a future authorized execution, use the bounded
 [all-benchmark driver](src/all_bench/README.md). Model-only verification and
 repricing need no traces or simulation; their commands and pinned fixtures

@@ -118,6 +118,9 @@ zoo/fig12_edp/results/full500_rows_fetch_20261116/rows/
 zoo/fig12_edp/figures/
 zoo/fig12_edp/demo/results.csv
 zoo/fig12_edp/demo/results.lock
+zoo/fig12_edp/demo/cases/
+zoo/fig12_edp/demo/selection_*.json
+zoo/fig12_edp/demo/results.csv.part
 zoo/fig12_edp/demo/all_bench/results.csv
 zoo/fig12_edp/demo/all_bench/whole_model.csv
 zoo/fig12_edp/demo/all_bench/results.lock

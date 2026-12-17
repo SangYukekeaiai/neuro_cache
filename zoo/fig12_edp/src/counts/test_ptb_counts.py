@@ -1,5 +1,6 @@
 import importlib
 import json
+import os
 import subprocess
 import sys
 
@@ -86,13 +87,15 @@ def test_real_ptb_wcts(tmp_path, layer):
 
 def test_s_sum_against_delivered_spinalflow_csv():
     import csv
-    from pathlib import Path
+    if not os.environ.get("NEURO_CACHE_TRACES"):
+        pytest.skip("NEURO_CACHE_TRACES is not set: this test reads the input traces")
+    from lays.util import trace_root
     with (spinal.ROOT / "zoo/fig12_edp/src/counts/spinalflow_counts.csv").open(newline="") as stream:
         rows = [r for r in csv.DictReader(stream) if r["capture"] == "B09/loas_vgg16_T4_n500"
                 and r["sample"] == "0" and r["layer"] in ("layer_04_core_features_14", "layer_07_core_features_24")]
     assert len(rows) == 2
     for row in rows:
-        trace = np.load(Path("/work/nvme/bebv/yyu9/input_trace_delta") / row["capture"] / (row["layer"] + ".npy"), mmap_mode="r")
+        trace = np.load(trace_root() / row["capture"] / (row["layer"] + ".npy"), mmap_mode="r")
         result = ptb.count_sample(trace, 0, cout=int(row["COUT"]), kernel=int(row["kernel"]), d_out=0.25)
         assert result["S_sum"] == int(row["S_win"])
         assert result["A"] == int(row["A"])

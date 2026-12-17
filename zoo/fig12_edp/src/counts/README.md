@@ -29,6 +29,18 @@ check; a subsequent run resumes the remaining pairs. It stages only sample
 rows in `prosperity_sample0_records.csv`. Inputs and the S3 source remain
 read-only. Paper-anchor validation waits for planned ASAP7 synthesis.
 
+`run_login.py` and `validate_prosperity.py` read the captures under `$NEURO_CACHE_TRACES`
+(through `lays.util`) and stop with a message naming the variable when it is unset; they run
+from the repository root with `src` on the import path. The count scripts that take
+`--trace-root` read the folder given there and need neither. `test_prosperity_counts.py` and
+`test_ptb_counts.py` each have one test that reads the captures; it is skipped when the
+variable is unset.
+
+```bash
+export NEURO_CACHE_TRACES=/work/<disk>/<project>/<account>/input_trace_delta
+PYTHONPATH=src python zoo/fig12_edp/src/counts/validate_prosperity.py --limit 1
+```
+
 `gustavsnn_counts.py` shares SpinalFlow's `S_win` and `A`, using the largest
 COUT divisor capped at two. `R_g/R_spinalflow` is two when SpinalFlow uses
 four lanes, and one for classifier COUT=10/11 where its divisor is two/one.
@@ -130,7 +142,7 @@ the per-row projection excludes that one-time environment startup.
 setsid -w systemd-run --user --scope -q -p OOMPolicy=continue \
   nice -n 10 env OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4 \
   NUMEXPR_NUM_THREADS=4 BLIS_NUM_THREADS=4 VECLIB_MAXIMUM_THREADS=4 \
-  conda run --no-capture-output -n base python zoo/fig12_edp/src/counts/run_login.py
+  PYTHONPATH=src conda run --no-capture-output -n base python zoo/fig12_edp/src/counts/run_login.py
 ```
 
 This driver covers the eight 500-sample captures in serial 50-sample chunks,

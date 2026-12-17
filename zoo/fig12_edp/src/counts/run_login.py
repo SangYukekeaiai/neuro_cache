@@ -9,7 +9,8 @@ import spinalflow_counts as counts
 
 
 def main():
-    root = Path("/work/nvme/bebv/yyu9/input_trace_delta")
+    from lays.util import trace_root  # imported where the trace root is needed; the README runs this with src on the path
+    root = trace_root()
     output = Path(__file__).with_name("spinalflow_counts.csv")
     started = time.monotonic()
     expected = set()

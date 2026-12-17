@@ -46,7 +46,7 @@ def current_inputs():
 
 
 def expected_fingerprint(case, inputs):
-    source = demo.TRACE_ROOT/case['trace_relative_dir']/(case['layer']+'.npy')
+    source = demo.trace_dir()/case['trace_relative_dir']/(case['layer']+'.npy')
     stat = source.stat()
     return {**{key: inputs[key] for key in ('table', 'configs', 'code', 'cachesim')},
             'schedule': demo.digest(demo.MANIFEST.parent/case['schedule_path']),

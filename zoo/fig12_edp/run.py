@@ -21,9 +21,14 @@ sys.path.insert(0, str(HERE / 'src'))
 from energy_driver import CACHE_CONFIGS, ENERGY_TABLE, scientific_files, archx_aggregate_case, check_cache_configs
 MANIFEST = ROOT / 'zoo/wt500_campaign/results/manifest.json'
 CACHESIM = HERE / 'demo/native_build/cachesim_run'
-TRACE_ROOT = Path('/work/nvme/bebv/yyu9/input_trace_delta')
 ARCHES = ('spinalflow', 'ptb', 'loas', 'gustavsnn', 'prosperity')
 THREAD_ENV = {key: '1' for key in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS', 'NUMEXPR_NUM_THREADS', 'RAYON_NUM_THREADS')}
+
+
+def trace_dir():
+    # lays is imported here, not at the top, so that src/all_bench/common.py loads this file before src is on the path.
+    from lays.util import trace_root
+    return trace_root()
 
 
 def digest(path):
@@ -57,7 +62,7 @@ def select_cases(smoke=False):
                for shard in shards['shards'] for r in shard['pairs']}
     for r in feasible:
         records=estimates.get((r['arch'],r['trace_dir'],r['layer']),0)
-        size=(TRACE_ROOT/r['trace_relative_dir']/(r['layer']+'.npy')).stat().st_size
+        size=(trace_dir()/r['trace_relative_dir']/(r['layer']+'.npy')).stat().st_size
         r['estimated_memory_gib']=(size+records*512)/1024**3+2
     if len(feasible) != 749:
         raise ValueError(f'expected749 feasible pairs, found{len(feasible)}')
@@ -97,7 +102,7 @@ def command(args, log, *, stdout=None, timeout=3600):
 def count_case(case, records):
     sys.path[:0] = [str(HERE / 'src/counts'), str(ROOT / 'src')]
     import numpy as np
-    directory = TRACE_ROOT / case['trace_relative_dir']
+    directory = trace_dir() / case['trace_relative_dir']
     meta = json.loads((directory / 'meta.json').read_text())
     layers = list(meta['layers']); position = layers.index(case['layer'])
     density_layer = layers[min(position + 1, len(layers)-1)]
@@ -136,7 +141,7 @@ def run_case(case, output, memory_gib, energy_table=None):
         fcntl.flock(lock, fcntl.LOCK_EX)
         if not (folder/'case.json').exists(): save(folder/'case.json', case)
         table = Path(energy_table) if energy_table is not None else ENERGY_TABLE
-        source = TRACE_ROOT / case['trace_relative_dir'] / (case['layer']+'.npy')
+        source = trace_dir() / case['trace_relative_dir'] / (case['layer']+'.npy')
         fingerprint = {'table': digest(table), 'schedule': digest(MANIFEST.parent / case['schedule_path']),
                        'configs': [digest(CACHE_CONFIGS / f'production_cache_{a}.json') for a in ('a','b')],
                        'capture_size': source.stat().st_size, 'capture_mtime': source.stat().st_mtime_ns,
@@ -145,7 +150,7 @@ def run_case(case, output, memory_gib, energy_table=None):
         if result.exists() and json.loads(result.read_text())['fingerprint'] == fingerprint:
             return {'status': 'resumed', 'folder': str(folder)}
         trace = folder / 'sample_00000.wcts'; generation = folder / 'generation.json'
-        directory = TRACE_ROOT / case['trace_relative_dir']
+        directory = trace_dir() / case['trace_relative_dir']
         args = [sys.executable, '-m', 'lays.tracer', 'gen', '--arch', case['arch'],
                 '--trace-root', str(directory.parent), '--trace-dir', directory.name,
                 '--layer', case['layer'], '--schedule-cache', str(MANIFEST.parent/'schedules'),
