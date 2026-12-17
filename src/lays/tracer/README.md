@@ -46,9 +46,9 @@ PYTHONPATH=src python -m lays.tracer gen --arch loas \
 ```
 
 **`--all-layers`.** Replays every valid layer of `--trace-dirs` (1x1 or 3x3 kernel,
-stride 1; `valid_layer_names`), one `(trace_dir, layer)` per worker. It is laid out as two
-passes, the first 10 samples of the selection for every layer and then the rest, but in
-the tree it stops after the first (see Known limits). `--sample-count` is
+stride 1; `valid_layer_names`), one `(trace_dir, layer)` per worker. It runs in two
+passes, the first 10 samples of the selection for every layer and then the rest; a layer
+that fails prints a `FAILED` line and the other layers go on. `--sample-count` is
 refused, so the samples come from `--n-samples`: this mode needs a capture with at least
 100 samples, and a schedule for every valid layer. The traces in the repo hold 5 samples
 and cannot be used here; `examples/input_trace/README.md` says where the full captures
@@ -299,11 +299,8 @@ hold two fetches each (row `ho=0` first), ticks 7 to 9 only row `ho=1`.
 - `check_schedule_matches_trace` compares the layer shape only. `StepCycles.check_against`
   can compare a step-cycles file's `arch`, `trace_dir`, `layer_name` and step counts with a
   schedule, but `python -m lays.nocsim` does not call it (see `src/lays/nocsim/README.md`).
-- `--all-layers` stops after the layers of pass 1 are written: `_run_pass` in
-  `generate.py` unpacks each 8-field task into 7 names, so the first layer to finish
-  raises `ValueError: too many values to unpack`. Pass 2 never runs, no per-layer or
-  `FAILED` line is printed, and the command exits 1 with a traceback. It ignores `--force`
-  and `--combo-tag`.
+- `--all-layers` ignores `--force` and `--combo-tag`: samples of a layer that are
+  already written are skipped.
 
 ## Tests
 

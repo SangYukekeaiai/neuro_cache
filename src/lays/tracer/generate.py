@@ -226,7 +226,7 @@ def _run_pass(arch_name, trace_root, schedule_cache, out_root, trace_dirs, indic
     with ProcessPoolExecutor(max_workers=max_workers) as pool:
         futures = {pool.submit(_regenerate_one_layer_task, task): task for task in tasks}
         for future in as_completed(futures):
-            _, task_trace_dir_name, task_layer_name, _, _, _, _ = futures[future]
+            _, _, _, _, task_trace_dir_name, task_layer_name, _, _ = futures[future]
             try:
                 trace_dir_name, layer_name, n, dt = future.result()
             except Exception as exc:  # noqa: BLE001 -- a real compute-node failure for one layer shouldn't sink the rest

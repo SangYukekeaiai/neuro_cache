@@ -1,6 +1,7 @@
 """python -m lays.tracer: the gen CLI, its schedule/trace consistency
 check, and its --stream output."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import dataclasses
 import gzip
 import hashlib
@@ -105,6 +106,25 @@ def test_all_layers_refuses_a_stale_schedule_even_when_outputs_exist(tmp_path, s
     cache, out = stale_with_outputs
     with pytest.raises(ValueError, match="stale schedule"):
         gwt._regenerate_layer("loas", tmp_path, cache, out, "t", "b", [0])
+
+
+def test_all_layers_names_each_finished_or_failed_layer(tmp_path, trace_dir, monkeypatch, capsys):
+    meta = json.loads((trace_dir / "meta.json").read_text())
+    meta["layers"]["c"] = meta["layers"]["b"]
+    meta["layer_params"]["c"] = meta["layer_params"]["b"]
+    (trace_dir / "meta.json").write_text(json.dumps(meta))
+
+    def regenerate(arch, trace_root, cache, out, trace_dir_name, layer_name, indices, chunk_size):
+        if layer_name == "c":
+            raise RuntimeError("worker failed")
+        return len(indices), 1.0
+
+    monkeypatch.setattr(gwt, "_regenerate_layer", regenerate)
+    monkeypatch.setattr(gwt, "ProcessPoolExecutor", ThreadPoolExecutor)
+    gwt._run_pass("loas", tmp_path, tmp_path / "cache", tmp_path / "out", ["t"], [0, 1], "pass 1", 1)
+    out = capsys.readouterr().out
+    assert "  t/b: 2 samples in 1.0s (0.50s/sample)" in out
+    assert "  t/c: FAILED (RuntimeError('worker failed'))" in out
 
 
 def test_worker_initializer_receives_a_parent_resident_trace(tmp_path):
