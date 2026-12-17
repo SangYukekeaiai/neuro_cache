@@ -3,7 +3,8 @@
 # Scripts outside the model package find a table through
 # zoo/common/energy_tables.py: table_path(name).
 #
-# asap7_partial  ASAP7, with 47 entries marked pending-ASAP7-synthesis; the
+# asap7_partial  ASAP7; of its 98 entries, 48 have placeholder
+#                pending-ASAP7-synthesis (47 of them also as source); the
 #                default of snn_edp and of fig12_edp/src/energy_driver.py
 # nangate45      NanGate 45 nm; the Figure 12 production runs and cache_dse
 # asap7_1ghz     ASAP7 at 1 GHz; fig12_edp/jobs/stokes/asap7_reprice.py
