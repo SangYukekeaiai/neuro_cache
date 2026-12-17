@@ -182,6 +182,8 @@ def main(argv=None):
     here = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--design", default="spinalflow")
+    if find_spec("archx") is None:
+        raise ModuleNotFoundError("archx is not installed: pip install -r zoo/snn_edp/requirements.txt, then archx -ireg -iname cacti7 -idir zoo/snn_edp/src/cacti7")
     parser.add_argument("--archx-root", type=Path, default=Path(find_spec("archx").origin).parent)
     parser.add_argument("--energy-root", type=Path, default=here)
     parser.add_argument("--output", type=Path, default=here.parent / "energy_table.json")

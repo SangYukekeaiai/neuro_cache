@@ -9,6 +9,8 @@ from zoo.fig12_edp.src.energy_driver import MODEL_ROOT, CACHE_CONFIGS
 ROOT = MODEL_ROOT / "inputs" / "characterization"
 sys.path.insert(0, str(ROOT))
 import energy_harvest as harvest
+if find_spec("archx") is None:
+    raise ModuleNotFoundError("archx is not installed: pip install -r zoo/snn_edp/requirements.txt, then archx -ireg -iname cacti7 -idir zoo/snn_edp/src/cacti7")
 ARCHX = Path(find_spec("archx").origin).parent
 
 
