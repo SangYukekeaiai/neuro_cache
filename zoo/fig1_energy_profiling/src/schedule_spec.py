@@ -1,11 +1,17 @@
 """Pinned Figure 1 residency and traversal, independent of prices or a solver."""
 from pathlib import Path
 
+from lays.util import trace_root
+
 ROOT = Path(__file__).resolve().parents[1]
-TRACE = Path('/work/nvme/bebv/yyu9/input_trace_delta/B09/loas_vgg16_T4_n500')
 PES = {'loas': 16, 'ptb': 8, 'gustavsnn': 8}
 SIZES = {'128k': 131072, '256k': 262144, '512k': 524288, '1m': 1048576}
 STATE_MARGIN = 1.25
+
+
+def trace():
+    """The capture folder of the pinned Figure 1 schedules."""
+    return trace_root() / 'B09/loas_vgg16_T4_n500'
 
 
 def resident(problem, arch, capacity, weight_bits):

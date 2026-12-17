@@ -1,7 +1,7 @@
 """Assemble the measured ASAP7 1 GHz logic price basis without changing counted hardware.
 
 Fills the 48 structural logic rows of the default energy table from the
-Genus synthesis-only reports in /work/hdd/bebv/yyu9/asap7_syn_1ghz_20261116
+Genus synthesis-only reports in $NEURO_CACHE_DATA/asap7_syn_1ghz_20261116
 (all 24 measured basics present at their exact widths: no neighbor or width
 scaling). The 48 rows include shared.router.hop, which is an audit vector
 and is therefore repriced from the ASAP7 basics (its baseline value was the
@@ -17,9 +17,10 @@ import math
 import re
 from pathlib import Path
 
+from lays.util import data_root
+
 HERE = Path(__file__).resolve().parent
 MODEL = HERE.parent
-DEFAULT_DROP = Path('/work/hdd/bebv/yyu9/asap7_syn_1ghz_20261116')
 CAVEAT = ('ASAP7 Genus synthesis-only at 1 GHz (CLK_PERIOD_NS=1.0), mixed shipped '
           'libraries (AO/INVBUF/OA/SEQ 0.77V/0C, SIMPLE 0.70V/25C), Joules power at '
           'the default 50% switching activity without VCD, no place-and-route '
@@ -171,5 +172,6 @@ def build(drop):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--drop', type=Path, default=DEFAULT_DROP)
-    build(parser.parse_args().drop)
+    parser.add_argument('--drop', type=Path)
+    drop = parser.parse_args().drop
+    build(drop if drop is not None else data_root() / 'asap7_syn_1ghz_20261116')

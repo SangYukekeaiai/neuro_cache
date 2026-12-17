@@ -14,7 +14,7 @@ from lays.parser.layer import SNNProb
 from lays.formats.input_to_sched_tracer_workload import build_workload_from_trace
 from zoo.fig12_edp.src.all_bench.layer_scope import kept, SCOPE_PATH
 from zoo.common.bridge_check import _bridge_tile_violations
-from schedule_spec import PES, SIZES, ROOT, TRACE, resident, strategy as pinned_strategy
+from schedule_spec import PES, SIZES, ROOT, trace, resident, strategy as pinned_strategy
 
 REPO = ROOT.parents[1]
 OUT = ROOT / 'outputs/self_checks/schedule_contract'
@@ -61,7 +61,7 @@ def inspect(arch_name, name, problem, arch_path, cout=None):
 
 def main():
     (OUT / 'workloads').mkdir(parents=True, exist_ok=True)
-    meta = json.loads((TRACE / 'meta.json').read_text())
+    meta = json.loads((trace() / 'meta.json').read_text())
     layers = [name for name in meta['layers'] if kept(name)]
     assert len(layers) == 12
     rows = []
@@ -83,7 +83,7 @@ def main():
     first = layers[0]
     gustav_minimum = inspect('gustavsnn', first, build_workload_from_trace(meta, first)['problem'],
                             ROOT / 'arch/gustavsnn_128k.yaml', cout=PES['gustavsnn'])
-    sources = [TRACE / 'meta.json', SCOPE_PATH, Path(__file__),
+    sources = [trace() / 'meta.json', SCOPE_PATH, Path(__file__),
                REPO / 'src/lays/formats/sched_to_tracer_noc_decode.py',
                REPO / 'src/lays/formats/sched_to_tracer_noc_steps.py',
                REPO / 'src/lays/scheduler/objectives/utilization.py',

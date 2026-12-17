@@ -17,12 +17,29 @@ Run from the repository root:
 
 ```bash
 PYTHONPATH=src python -m pytest zoo/common
-python zoo/common/make_configs.py
-python zoo/common/fig12_roofline.py <rows_dir>
+PYTHONPATH=src python zoo/common/make_configs.py
+PYTHONPATH=src python zoo/common/fig12_roofline.py <rows_dir>
 ```
 
 `make_configs.py` reads the campaign mapspaces in `examples/node_mapspace/campaign/` and the
 cache template `examples/cache/base.json`, and it needs the capture's `meta.json` under
-the trace root named in the file to write `provenance.json`. `fig12_roofline.py` needs
+the trace root to write `provenance.json`. `fig12_roofline.py` needs
 the raw campaign rows, which are kept outside the repository; the folder in its
 docstring holds the rows the figure is drawn from.
+
+The input traces and the campaign rows are found through two variables, read by
+`lays.util`:
+
+```bash
+export NEURO_CACHE_TRACES=/work/<disk>/<project>/<account>/input_trace_delta
+export NEURO_CACHE_DATA=/work/<disk>/<project>/<account>
+```
+
+- `make_configs.py` reads `$NEURO_CACHE_TRACES/B09/loas_vgg16_T4_n500/meta.json`.
+- `wt_gen_inputs_snapshot.py` reads its captures under `$NEURO_CACHE_TRACES`, unless
+  `--trace-root` names another folder.
+- `fig12_roofline.py` with no `rows_dir` reads
+  `$NEURO_CACHE_DATA/neuro_cache_figs_20261116/fig12_edp/stokes/full500_rows_fetch_20261116/rows`.
+
+A script that needs `NEURO_CACHE_TRACES` stops with a message naming it when it is unset.
+`NEURO_CACHE_DATA` unset means `<repo>/data`.

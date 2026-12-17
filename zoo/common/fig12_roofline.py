@@ -6,7 +6,7 @@ therefore reproducible with, for example::
 
     conda run --no-capture-output -n base python \
       zoo/common/fig12_roofline.py \
-      /work/hdd/bebv/yyu9/neuro_cache_figs_20261116/fig12_edp/stokes/\
+      "$NEURO_CACHE_DATA"/neuro_cache_figs_20261116/fig12_edp/stokes/\
       full500_rows_fetch_20261116/rows
 
 The input's ``sample_XXX`` directory is the sample identity.  The CSV sample
@@ -38,12 +38,16 @@ ARMS = ("spad", "cacheA", "cacheB")
 SAMPLE_RE = re.compile(r"sample_(\d+)$")
 DRAM_PACKET_BYTES = 32.0
 DEFAULT_ARCH_CONFIG = Path(__file__).resolve().parents[2] / "examples" / "arch" / "campaign.yaml"
-DEFAULT_ROWS_DIR = Path(
-    "/work/hdd/bebv/yyu9/neuro_cache_figs_20261116/fig12_edp/stokes/"
-    "full500_rows_fetch_20261116/rows"
-)
 DEFAULT_ARCHX_DIR = Path(__file__).resolve().parents[1] / "snn_edp" / "inputs" / "characterization"
 DEFAULT_MAPSPACE_DIR = Path(__file__).resolve().parents[2] / "examples" / "node_mapspace" / "campaign"
+
+
+def default_rows_dir() -> Path:
+    # lays is imported here, not at the top, so that plot.py imports this module without lays.
+    from lays.util import data_root
+    return (data_root() / "neuro_cache_figs_20261116" / "fig12_edp" / "stokes"
+            / "full500_rows_fetch_20261116" / "rows")
+
 
 EXTRACT_FIELDS = [
     "record_type", "sample", "arch", "arm", "workload", "layer",
@@ -877,8 +881,10 @@ per-second units, including `Performance [Operations/s]` and
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("rows_dir", type=Path, nargs="?", default=DEFAULT_ROWS_DIR,
-                        help=f"read-only directory containing sample_XXX rows (default: {DEFAULT_ROWS_DIR})")
+    parser.add_argument("rows_dir", type=Path, nargs="?", default=None,
+                        help="read-only directory containing sample_XXX rows (default: "
+                             "$NEURO_CACHE_DATA/neuro_cache_figs_20261116/fig12_edp/stokes/"
+                             "full500_rows_fetch_20261116/rows)")
     parser.add_argument("--arch-config", type=Path, default=DEFAULT_ARCH_CONFIG,
                         help=f"shared campaign arch YAML (default: {DEFAULT_ARCH_CONFIG})")
     parser.add_argument("--archx-dir", type=Path, default=DEFAULT_ARCHX_DIR,
@@ -893,7 +899,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="reparse raw rows into extract.csv before Stage 2")
     args = parser.parse_args(argv)
 
-    rows_dir = args.rows_dir.resolve()
+    rows_dir = (args.rows_dir if args.rows_dir is not None else default_rows_dir()).resolve()
     extract_path = args.output_dir / "extract.csv"
     if args.refresh or not extract_path.is_file():
         extract_rows(rows_dir, extract_path)

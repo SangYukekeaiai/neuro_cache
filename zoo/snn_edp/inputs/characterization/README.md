@@ -188,6 +188,19 @@ source file hash (`sram.cfg`, `cacti7.py`, the `.cc` and `.h` files, `tech_param
 with the record. It proves numbers and sources, not the binary; the binary that made
 the retained reports is recorded in each report's `execution.json`.
 
+## ASAP7 1 GHz table
+
+`build_asap7_1ghz.py` writes `energy_table_asap7_1ghz.json`, its manifest and
+`asap7_1ghz_substitutions.json` from the Genus synthesis-only reports of the 1 GHz ASAP7 runs.
+The reports are kept outside the repository, in the folder `asap7_syn_1ghz_20261116` under
+`$NEURO_CACHE_DATA` (read by `lays.util`; unset means `<repo>/data`); `--drop <folder>` names
+another folder. Run from the repository root with `src` on the import path:
+
+```bash
+export NEURO_CACHE_DATA=/work/<disk>/<project>/<account>
+PYTHONPATH=src python zoo/snn_edp/inputs/characterization/build_asap7_1ghz.py
+```
+
 ## Own-RTL characterization
 
 [ASAP7_SYNTHESIS_PLAN.md](ASAP7_SYNTHESIS_PLAN.md) defines the24-basic TT500MHz native-project characterization scope. All48 logic rows use composition vectors;41 rows retain physical models and9 are excluded by decision. Four glue leaves are present;13 authored whole tops are [unsynthesized references only](rtl_tops/README.md). Native I/O/activity defaults remain, with no replacement TCL or SDC. The first and_gate pilot failed POPT-78/no ICG; clock-gating disable is authorized and the parent owns the retry. No accepted primitive result or new composition-priced table is claimed here.

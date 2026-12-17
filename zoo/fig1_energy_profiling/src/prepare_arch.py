@@ -8,7 +8,7 @@ import math
 import yaml
 from lays.formats.input_to_sched_tracer_workload import build_workload_from_trace
 from zoo.fig12_edp.src.all_bench.layer_scope import kept
-from schedule_spec import PES, SIZES, ROOT, TRACE, STATE_MARGIN, resident
+from schedule_spec import PES, SIZES, ROOT, trace, STATE_MARGIN, resident
 
 SOURCE = ROOT.parents[1] / 'examples/arch/campaign.yaml'
 
@@ -37,7 +37,7 @@ def differences(old, new, prefix=''):
 
 def main():
     original = yaml.safe_load(SOURCE.read_text())
-    meta = json.loads((TRACE / 'meta.json').read_text())
+    meta = json.loads((trace() / 'meta.json').read_text())
     widths = original['arch']['bitwidths']
     state_max = {'psum': 0, 'vmem': 0}
     maxima_at = {}
@@ -61,7 +61,7 @@ def main():
                 'state_buffers': {'maximum_required_bytes': state_max, 'maximum_at': maxima_at,
                                   'margin_factor_before_power_of_two_rounding': STATE_MARGIN,
                                   'fixed_capacity_bytes': fixed_state,
-                                  'meta_sha256': sha(TRACE / 'meta.json'),
+                                  'meta_sha256': sha(trace() / 'meta.json'),
                                   'same_for_all_architectures_and_sizes': True},
                 'plan_wording_amendment': 'Capacity-only applies relative to each approved single-node base, not the 16-node/4-PE campaign YAML.',
                 'physical_hierarchy': 'DRAM <-> node-local buffers <-> PEs; no global buffer',

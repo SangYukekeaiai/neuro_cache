@@ -18,7 +18,7 @@ All twelve configurations have fixed 256 KiB psum and 512 KiB vmem capacity. The
 
 The schedule constructor enforces HO→WO→COUT for LoAS/PTB, with the complete T batch resident inside each visit; GustavSNN uses COUT→HO→WO→T with one pixel/timestep per visit and a resident weight tile across pixel/time steps. [The twelve manifests](outputs/manifest/index.json) contain 144 native-bridge-compatible schedules. [Schema and report checks](docs/schema_and_report_checks.md) record the exact contracts. The classifier is excluded; no convolution is dropped for state-buffer capacity.
 
-Inputs under `/work/nvme/bebv/yyu9/input_trace_delta/B09/loas_vgg16_T4_n500/` are read-only. All generated files are in this directory; the shared simulator and vendored archx are imported without edits. The retained PTB/LoAS counts come from `fig1-counts` arrays 1147750/1147751; GustavSNN counts come from array 1149283 with the decoded T-innermost traversal. T99 retained state is untouched. [Submission](jobs/stokes/submission.json), [preflight](jobs/stokes/preflight.json), [accounting](jobs/stokes/accounting.txt), and [fetch verification](outputs/count_fetch_verification.json) retain evidence. [The timestep recount](outputs/self_checks/temporal_order/REPORT.md) records all 480 cases, unique-weight and compulsory-traffic gates, and the measured segment deltas.
+Inputs under `$NEURO_CACHE_TRACES/B09/loas_vgg16_T4_n500/` are read-only. All generated files are in this directory; the shared simulator and vendored archx are imported without edits. The retained PTB/LoAS counts come from `fig1-counts` arrays 1147750/1147751; GustavSNN counts come from array 1149283 with the decoded T-innermost traversal. T99 retained state is untouched. [Submission](jobs/stokes/submission.json), [preflight](jobs/stokes/preflight.json), [accounting](jobs/stokes/accounting.txt), and [fetch verification](outputs/count_fetch_verification.json) retain evidence. [The timestep recount](outputs/self_checks/temporal_order/REPORT.md) records all 480 cases, unique-weight and compulsory-traffic gates, and the measured segment deltas.
 
 ## Reproduce from retained counts
 
@@ -58,6 +58,27 @@ PYTHONPATH=src:. conda run -n fig12-archx python -B -m pytest -q \
 - `src/resnet19_ext.py` builds the ResNet19 schedules, manifests and `inputs/configs/cases_resnet19.json` from the ResNet19 input capture, in the environment its docstring names. Its products are inputs of the ResNet19 count runs, not of the energy steps.
 - The ResNet19 count and ideal runs (`src/run_task.py` and `src/whole_run_ideal.py` over `inputs/configs/cases_resnet19.json`) are cluster array runs over input traces that are not on this machine. `stage_ab_resnet19.py` and `resnet19_collect.py` read their retained results in `outputs/counts_resnet19/` and `outputs/whole_run_ideal_resnet19/`.
 - The SpikingLM steps (`src/spikinglm_ext.py`, the three `*_spikinglm.sbatch` jobs in `jobs/stokes/` and `src/spikinglm_collect.py`) make the SpikingLM panel, which is set to leave the figure (RULEBOOK rule 15.11). `plot.py` draws that panel by default from the retained `outputs/spikinglm_fig1_numbers.csv` and `outputs/spikinglm_energy_validation.json`.
+
+## Scripts that read the input traces
+
+The input traces are kept outside the repository. These scripts find them under
+`$NEURO_CACHE_TRACES` (read by `lays.util`) and stop with a message naming the variable when
+it is unset:
+
+- `src/check_schedule_contract.py`, `src/prepare_arch.py` and `src/make_schedules.py`:
+  `B09/loas_vgg16_T4_n500`, through `trace()` in `src/schedule_spec.py`;
+- `src/audit_ideal.py`: the same capture;
+- `src/resnet19_ext.py`: `B09/loas_resnet19_T4_n500`, unless `--trace` names the capture folder;
+- `src/spikinglm_ext.py`: `A07/spikinglm_t4_T4_n500`, unless `--trace` names the capture folder.
+
+They run from the repository root with `src` and the root on the import path:
+
+```bash
+export NEURO_CACHE_TRACES=/work/<disk>/<project>/<account>/input_trace_delta
+PYTHONPATH=src:. conda run -n fig12-archx python -B zoo/fig1_energy_profiling/src/audit_ideal.py
+```
+
+The job files in `jobs/stokes/` pass `--trace-root` themselves and do not read the variable.
 
 ## Layout
 

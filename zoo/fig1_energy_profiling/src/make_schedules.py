@@ -8,7 +8,7 @@ from pathlib import Path
 from lays.formats.sched_to_tracer_noc_schedule import ScheduleArtifact
 from zoo.common.bridge_check import check_bridge_compatibility
 from check_schedule_contract import main as check_contract
-from schedule_spec import ROOT, TRACE, PES, SIZES
+from schedule_spec import ROOT, trace, PES, SIZES
 
 
 def sha(path):
@@ -54,7 +54,7 @@ def main():
                     continue
                 arch_path = ROOT / 'arch' / f'{arch}_{size}.yaml'
                 artifact = ScheduleArtifact(
-                    arch=arch, trace_dir=TRACE.name, layer_name=row['layer'],
+                    arch=arch, trace_dir=trace().name, layer_name=row['layer'],
                     workload={'problem': row['problem']},
                     result={'has_solution': True, 'status': 'ANALYTIC_VALIDATED',
                             'strategy': row['strategy'],
@@ -74,8 +74,8 @@ def main():
             assert len(rows) == len(evidence['kept_layers']) == 12
             manifest = {'arch': arch, 'size': size, 'weight_capacity_bytes': capacity,
                         'state_buffers': arch_manifest['state_buffers'],
-                        'capture_relative_dir': 'B09/' + TRACE.name,
-                        'meta_sha256': sha(TRACE / 'meta.json'), 'samples': list(range(10)),
+                        'capture_relative_dir': 'B09/' + trace().name,
+                        'meta_sha256': sha(trace() / 'meta.json'), 'samples': list(range(10)),
                         'kept_layers': evidence['kept_layers'], 'excluded_layers': evidence['excluded_layers'],
                         'construction': contract['construction'], 'schedule_contract_sha256': sha(contract_path),
                         'arch_path': str(arch_path.relative_to(ROOT)), 'arch_sha256': sha(arch_path),

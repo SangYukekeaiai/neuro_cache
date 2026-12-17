@@ -16,6 +16,8 @@ from typing import Any
 
 import yaml
 
+from lays.util import trace_root
+
 
 REPO = Path(__file__).resolve().parents[2]
 # The task this script writes for: its inputs/ and the paths recorded relative to it.
@@ -26,7 +28,6 @@ ARCHES = ("spinalflow", "ptb", "loas", "prosperity", "gustavsnn")
 SIDES = ("single", "multi")
 MULTIPLIERS = (1, 2, 4)
 CAPTURE = "B09/loas_vgg16_T4_n500"
-CAPTURE_META = Path("/work/nvme/bebv/yyu9/input_trace_delta") / CAPTURE / "meta.json"
 SOURCE_MAPSPACE_DIR = REPO / "examples" / "node_mapspace" / "campaign"
 CACHE_BASE = REPO / "examples" / "cache" / "base.json"
 
@@ -258,8 +259,9 @@ def _write_cache_configs() -> list[Path]:
 
 
 def _write_provenance() -> Path:
-    if not CAPTURE_META.is_file():
-        raise FileNotFoundError(f"missing capture metadata: {CAPTURE_META}")
+    capture_meta = trace_root() / CAPTURE / "meta.json"
+    if not capture_meta.is_file():
+        raise FileNotFoundError(f"missing capture metadata: {capture_meta}")
     if not CACHE_BASE.is_file():
         raise FileNotFoundError(f"missing cache template: {CACHE_BASE}")
     sources = {}
@@ -275,8 +277,8 @@ def _write_provenance() -> Path:
     provenance = {
         "capture": {
             "name": CAPTURE,
-            "meta_json": str(CAPTURE_META),
-            "sha256": _sha256(CAPTURE_META),
+            "meta_json": str(capture_meta),
+            "sha256": _sha256(capture_meta),
         },
         "source_mapspaces": sources,
         "generated": {

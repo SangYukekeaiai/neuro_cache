@@ -7,8 +7,10 @@ import tarfile
 
 import numpy as np
 
+from lays.util import trace_root
+
 ROOT=Path(__file__).resolve().parents[1]
-INPUT=Path('/work/nvme/bebv/yyu9/input_trace_delta/B09/loas_vgg16_T4_n500')
+CAPTURE='B09/loas_vgg16_T4_n500'
 OUTPUT=ROOT/'outputs/self_checks/ideal_dedup_audit'
 ARCHES=('ptb','loas','gustavsnn')
 
@@ -43,8 +45,9 @@ def main():
         (OUTPUT/'before_sha256.json').write_text(json.dumps({str(p.relative_to(ROOT)):sha(p) for p in paths},indent=2,sort_keys=True)+'\n')
     manifest=load(ROOT/'outputs/manifest/gustavsnn_256k/manifest.json')
     records=[];sums={arch:{'unique_words':0,'stream_words':0,'baseline_dram_bytes':0,'ideal_weight_energy_nJ':0} for arch in ARCHES}
+    traces=trace_root()/CAPTURE
     for layer_row in manifest['layers']:
-        layer=layer_row['layer'];capture=np.load(INPUT/(layer+'.npy'),mmap_mode='r')
+        layer=layer_row['layer'];capture=np.load(traces/(layer+'.npy'),mmap_mode='r')
         for sample in range(10):
             ref=ROOT/f'outputs/counts/gustavsnn/256k/sample_{sample:03d}'/layer
             raw=load(ref/'counts.json');selected=capture[:,sample]
