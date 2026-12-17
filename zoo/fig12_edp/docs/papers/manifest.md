@@ -4,6 +4,7 @@
 
 - Citation: Hwang, Lee, Koo, Kung, "GustavSNN: Unleashing the Power of Gustavson's Algorithm on SNN Acceleration with Column-Parallel Tick-Batch Dataflow", HPCA 2026.
 - Link: not recorded in the repository.
+- PDF: not kept on this branch; readable at the tag `archive-2026-12` under `zoo/fig12_edp/ref/gustavsnn_hpca26.pdf`.
 - SHA-256: `a6fcf549cbaa450d32b6aafd0bb22037ce13545d1eec1f6880c254c6eb9468af`
 - Used by: `../gustavsnn_energy.md`.
 - Parts used:
