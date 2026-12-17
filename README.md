@@ -42,7 +42,6 @@ Each module has a `README.md` beside its code, with its flags, formats and limit
 ```
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt
-archx -ireg -iname cacti7 -idir zoo/snn_edp/src/cacti7
 pip install -e .
 make build
 ```
@@ -58,16 +57,22 @@ make build
   `make -C src/lays/tracer/include/archmodels/<arch>`. The one-shot run runs the same
   makes for the benchmark it runs, and `python -m lays.cachesim sweep|run` builds the
   cache simulator when its binary is missing.
-- `requirements.txt` pins archx, the backend of the energy model in `zoo/snn_edp/`, to
-  one commit of `github.com/UnaryLab/archx`. pip builds its Rust core, so the install
-  needs Rust and Cargo.
-- The installed archx lacks its CACTI 7 interface. The `archx -ireg` line copies
-  `zoo/snn_edp/src/cacti7/` into it; run it once in every new environment. CACTI 7 and
-  FN-CACTI build their binaries inside the installed package on first use.
 - Gurobi (`gurobipy` in `requirements.txt`) is needed only to solve a schedule:
   `solve`, `enumerate`, `solve-trace` for a layer without a matching schedule in its
   cache, or the one-shot run for a layer `examples/schedules/` lacks. Set
   `GRB_LICENSE_FILE` to the path of your licence file; never copy the file into the repo.
+
+The energy model in `zoo/snn_edp/`, and the tasks that price energy with it
+(`zoo/fig12_edp/`, `zoo/fig1_energy_profiling/` and the CACTI reharvest job of
+`zoo/cache_dse/`), also need archx, pinned in `zoo/snn_edp/requirements.txt`. pip builds
+its Rust core, so this install needs Rust and Cargo. The `archx -ireg` line copies the
+CACTI 7 interface, which the installed archx lacks, into it; run it once in every new
+environment. See [the model README](zoo/snn_edp/README.md#the-archx-backend).
+
+```
+pip install -r zoo/snn_edp/requirements.txt
+archx -ireg -iname cacti7 -idir zoo/snn_edp/src/cacti7
+```
 
 Two environment variables name places outside the repo:
 

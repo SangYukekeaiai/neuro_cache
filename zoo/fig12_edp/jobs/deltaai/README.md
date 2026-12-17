@@ -32,8 +32,10 @@ or array task is cancelled. Unknown failures stop the stream for
 diagnosis. `interactive_status.json` records jobs, starts and handbacks; the
 controller uses no Delta tunnel after launch.
 
-`setup_env.sh` creates an aarch64 Python/Rust environment. `job.sh` builds the
-vendored archx extension on ARM and checks its ELF architecture and digest.
+`setup_env.sh` creates an aarch64 Python/Rust environment. `job.sh` installs archx
+at the commit `zoo/snn_edp/requirements.txt` pins (pip builds its Rust extension on
+ARM), registers its CACTI 7 interface, and checks the extension's ELF architecture
+and digest.
 The shared [Delta runner](../delta/README.md) builds native generators,
 cachesim and NoC simulation on ARM, then executes the15-row/386-term fixture
 gate inside every task. A mismatch aborts before campaign work. Passing tasks

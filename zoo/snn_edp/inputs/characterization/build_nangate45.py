@@ -11,6 +11,8 @@ import re
 
 HERE = Path(__file__).resolve().parent
 MODEL = HERE.parent
+if find_spec('archx') is None:
+    raise ModuleNotFoundError('archx is not installed: pip install -r zoo/snn_edp/requirements.txt, then archx -ireg -iname cacti7 -idir zoo/snn_edp/src/cacti7')
 PACKAGE = Path(find_spec('archx').origin).parent
 INTERFACE = PACKAGE/'interface/csv_cmos_asplos_2026_ae'
 CAVEAT = 'NanGate45-characterized prices applied to a 7nm/500MHz performance model; interim until ASAP7 synthesis'

@@ -70,13 +70,13 @@ cache-arm NoC dynamic energy. Repeated operations share physical inventory.
 ## The archx backend
 
 The model runs on archx 0.1.1 from `https://github.com/UnaryLab/archx` at commit
-`49449c4fc1a023dd8b9c81a41720e53c1b61ba76`, installed from `requirements.txt`; no
+`49449c4fc1a023dd8b9c81a41720e53c1b61ba76`, pinned in `zoo/snn_edp/requirements.txt`; no
 backend source is changed. The installed package lacks the CACTI 7 interface (upstream's
 `.gitignore` leaves the `cacti7` folder out of the package), so this design keeps it in
 `src/cacti7/` and registers it after the install. From the repository root:
 
 ```bash
-CARGO_BUILD_JOBS=1 pip install -r requirements.txt
+CARGO_BUILD_JOBS=1 pip install -r zoo/snn_edp/requirements.txt
 archx -ireg -iname cacti7 -idir zoo/snn_edp/src/cacti7
 ```
 

@@ -1,0 +1,5 @@
+# archx 0.1.1, the backend of the energy model, at one commit of github.com/UnaryLab/archx.
+# pip builds its Rust core, so this install needs Rust and Cargo. Afterwards, from the
+# repository root, register the CACTI 7 interface the installed package lacks:
+#   archx -ireg -iname cacti7 -idir zoo/snn_edp/src/cacti7
+archx @ git+https://github.com/UnaryLab/archx@49449c4fc1a023dd8b9c81a41720e53c1b61ba76

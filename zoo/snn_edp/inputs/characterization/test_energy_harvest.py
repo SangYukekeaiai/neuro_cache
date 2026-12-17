@@ -10,6 +10,8 @@ import energy_harvest as harvest
 
 
 ROOT = Path(__file__).resolve().parent
+if find_spec("archx") is None:
+    raise ModuleNotFoundError("archx is not installed: pip install -r zoo/snn_edp/requirements.txt, then archx -ireg -iname cacti7 -idir zoo/snn_edp/src/cacti7")
 ARCHX = Path(find_spec("archx").origin).parent
 
 

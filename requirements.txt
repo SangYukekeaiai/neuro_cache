@@ -1,5 +1,4 @@
 gurobipy==13.0.2
 numpy==2.4.6
 PyYAML==6.0.3
-archx @ git+https://github.com/UnaryLab/archx@49449c4fc1a023dd8b9c81a41720e53c1b61ba76
 matplotlib

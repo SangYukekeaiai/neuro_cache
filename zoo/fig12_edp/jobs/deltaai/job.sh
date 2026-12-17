@@ -28,7 +28,7 @@ export CARGO_BUILD_JOBS=1 CARGO_HOME="$ROOT/cargo_home" CARGO_TARGET_DIR="$ROOT/
 (
     flock 9
     if [ ! -f "$ROOT/archx_ready.json" ]; then
-        python -m pip install --no-build-isolation --no-deps "$(grep '^archx @' requirements.txt)"
+        python -m pip install --no-build-isolation --no-deps "$(grep '^archx @' zoo/snn_edp/requirements.txt)"
         archx -ireg -iname cacti7 -idir zoo/snn_edp/src/cacti7
         python -B - <<'PY'
 import hashlib,json,pathlib,platform,time,archx._core

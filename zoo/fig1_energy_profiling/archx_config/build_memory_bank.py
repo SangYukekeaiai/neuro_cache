@@ -10,6 +10,8 @@ import shutil
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 REPO = ROOT.parents[1]
+if importlib.util.find_spec('archx') is None:
+    raise ModuleNotFoundError('archx is not installed: pip install -r zoo/snn_edp/requirements.txt, then archx -ireg -iname cacti7 -idir zoo/snn_edp/src/cacti7')
 SOURCE = Path(importlib.util.find_spec('archx').origin).parent/'interface/cacti_fn'
 RUNTIME = HERE/'fn_cacti_runtime'
 OUTPUT = HERE/'memory'

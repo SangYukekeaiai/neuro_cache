@@ -86,7 +86,7 @@ setsid -w systemd-run --user --scope -q -p OOMPolicy=continue \
   env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
   NUMEXPR_NUM_THREADS=1 RAYON_NUM_THREADS=1 CARGO_BUILD_JOBS=1 \
   conda run --no-capture-output -n fig12-archx python -m pip install \
-  --no-build-isolation -r requirements.txt
+  --no-build-isolation -r zoo/snn_edp/requirements.txt
 conda run --no-capture-output -n fig12-archx \
   archx -ireg -iname cacti7 -idir zoo/snn_edp/src/cacti7
 ```

@@ -19,6 +19,8 @@ import time
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+if find_spec("archx") is None:
+    raise ModuleNotFoundError("archx is not installed: pip install -r zoo/snn_edp/requirements.txt, then archx -ireg -iname cacti7 -idir zoo/snn_edp/src/cacti7")
 CACTI = Path(find_spec("archx").origin).parent / "interface/cacti7"
 NUMBER = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
 
