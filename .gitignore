@@ -131,3 +131,7 @@ zoo/fig12_edp/demo/all_bench/tmp/
 !zoo/snn_edp/**/*.yaml
 zoo/snn_edp/results/runs/
 zoo/snn_edp/inputs/fixtures/archx_artifacts/
+# zoo/snn_edp/src/cacti7: CACTI 7 build products; each machine builds its own binary
+zoo/snn_edp/src/cacti7/include/cacti7/obj_*/
+zoo/snn_edp/src/cacti7/include/cacti7/cacti
+zoo/snn_edp/src/cacti7/include/cacti7/cacti-*

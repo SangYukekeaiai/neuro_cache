@@ -40,7 +40,7 @@ def harvest(energy_root, archx_root, run_dir):
             assumption="Synthetic7nm0.7V device; replace before publication", applies_to=["spad"])
 
     router = modules["router"]
-    path = archx_root / "src/archx/interface/csv_cmos_32nm/include/csv/noc_router.csv"
+    path = archx_root / "interface/csv_cmos_32nm/include/csv/noc_router.csv"
     source, = list(csv.DictReader(path.open()))
     v32, v7 = router["reference_voltage"], router["target_voltage"]
     scale = (0.1776*v7*v7 - 0.09097*v7 + 0.02447) / (0.9559*v32*v32 - 0.7823*v32 + 0.471)
@@ -61,10 +61,10 @@ def harvest(energy_root, archx_root, run_dir):
         count_expression="packet_hops", physical_instances=48, applies_to=["spad", "cacheA", "cacheB"],
         capacitance_F_per_um=c_per_um, length_mm=link["length_mm"], packet_bits=link["packet_bits"],
         assumption=link["assumption"] + " 0.5CV2 per bit, no repeater energy; wire leakage and area set to zero by modeling convention.",
-        source_file=str(archx_root / "src/archx/interface/cacti_fn/include/cacti_fn/technology.cc"))
+        source_file=str(archx_root / "interface/cacti_fn/include/cacti_fn/technology.cc"))
 
     dram = modules["ddr4"]
-    original = (archx_root / "src/archx/interface/cacti7/ddr4.cfg").read_text()
+    original = (archx_root / "interface/cacti7/ddr4.cfg").read_text()
     # The shipped template uses underscore keys that io.cc does not recognize.
     # Correct only our run copy, and assert the actual reported interface below.
     original = "\n".join(line for line in original.splitlines()

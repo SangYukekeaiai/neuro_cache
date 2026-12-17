@@ -86,12 +86,14 @@ setsid -w systemd-run --user --scope -q -p OOMPolicy=continue \
   env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
   NUMEXPR_NUM_THREADS=1 RAYON_NUM_THREADS=1 CARGO_BUILD_JOBS=1 \
   conda run --no-capture-output -n fig12-archx python -m pip install \
-  --no-build-isolation -e /u/yyu9/projects/neuro_cache_wcache/zoo/archx
+  --no-build-isolation -r requirements.txt
+conda run --no-capture-output -n fig12-archx \
+  archx -ireg -iname cacti7 -idir zoo/snn_edp/src/cacti7
 ```
 
 The harvester caps thread pools before importing archx, and builds a missing
-FN-CACTI binary with `make -j1`. The editable install builds the Rust extension
-without changing archx source. On hosts without a user systemd bus, retain
+FN-CACTI binary with `make -j1`. The install, run from the repository root, builds
+the Rust extension without changing archx source. On hosts without a user systemd bus, retain
 `setsid -w` and omit `systemd-run` and its options.
 
 Compute provenance and assumptions:

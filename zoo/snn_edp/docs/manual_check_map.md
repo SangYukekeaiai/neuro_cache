@@ -200,10 +200,10 @@ Visible operation rows: 6/6.
 
 ## Count and price are separate invocations
 
-From the repository root, after local backend setup in [VENDOR.md](../../archx/VENDOR.md):
+From the repository root, after the backend setup in [the model README](../README.md#the-archx-backend):
 
 ```bash
-export PYTHONPATH="$PWD/zoo/archx/src:$PWD/zoo/snn_edp/src"
+export PYTHONPATH="$PWD/zoo/snn_edp/src"
 export ARCHX_DISABLE_PERFORMANCE_CACHE=1
 python -B -m snn_edp.run count --case /absolute/counters --out /absolute/counts
 python -B -m snn_edp.run price --counts /absolute/counts --table /absolute/table.json --out /absolute/energy

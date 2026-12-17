@@ -9,7 +9,7 @@ import json
 import os
 import platform
 import subprocess
-import sys
+from importlib.util import find_spec
 from pathlib import Path
 
 
@@ -31,7 +31,7 @@ def cap_threads():
 
 
 def csv_provenance(archx_root, query):
-    path = archx_root / "src/archx/interface/csv_cmos/include/csv" / (query["class"] + ".csv")
+    path = archx_root / "interface/csv_cmos/include/csv" / (query["class"] + ".csv")
     with path.open(newline="") as stream:
         rows = [row for row in csv.DictReader(stream)
                 if float(row["technology"]) == query["technology"]]
@@ -51,7 +51,6 @@ def csv_provenance(archx_root, query):
 
 
 def harvest(energy_root, archx_root, run_dir, design="spinalflow"):
-    sys.path.insert(0, str(archx_root / "src"))
     if design == "shared":
         from shared_harvest import harvest as harvest_shared
         return harvest_shared(energy_root, archx_root, run_dir)
@@ -63,7 +62,7 @@ def harvest(energy_root, archx_root, run_dir, design="spinalflow"):
 
     os.environ["ARCHX_INTERFACE_CACHE_DIR"] = str(run_dir / "interface_cache")
     os.environ["ARCHX_DISABLE_PERFORMANCE_CACHE"] = "1"
-    cacti_dir = archx_root / "src/archx/interface/cacti_fn/include/cacti_fn"
+    cacti_dir = archx_root / "interface/cacti_fn/include/cacti_fn"
     binary = cacti_dir / f"cacti-{platform.system()}-{platform.machine()}"
     if not binary.exists():
         subprocess.run(["make", "-j1", "all"], cwd=cacti_dir, check=True)
@@ -183,7 +182,7 @@ def main(argv=None):
     here = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--design", default="spinalflow")
-    parser.add_argument("--archx-root", type=Path, default=here.parents[2] / "archx")
+    parser.add_argument("--archx-root", type=Path, default=Path(find_spec("archx").origin).parent)
     parser.add_argument("--energy-root", type=Path, default=here)
     parser.add_argument("--output", type=Path, default=here.parent / "energy_table.json")
     parser.add_argument("--run-dir", type=Path)

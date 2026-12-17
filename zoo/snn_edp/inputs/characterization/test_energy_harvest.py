@@ -1,6 +1,7 @@
 """Regression checks, including an actual Rust-backed archx graph harvest."""
 
 import json
+from importlib.util import find_spec
 from pathlib import Path
 
 import pytest
@@ -9,7 +10,7 @@ import energy_harvest as harvest
 
 
 ROOT = Path(__file__).resolve().parent
-ARCHX = ROOT.parents[2] / "archx"
+ARCHX = Path(find_spec("archx").origin).parent
 
 
 @pytest.fixture(scope="module")

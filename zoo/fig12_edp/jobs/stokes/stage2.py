@@ -249,7 +249,7 @@ def price_case(case, counts, metadata, table, table_sha, output, stop, pricing_p
             '--table', str(table), '--out', str(directory)]
     env = {**os.environ, **THREAD_ENV, 'PYTHONDONTWRITEBYTECODE': '1',
            'ARCHX_DISABLE_PERFORMANCE_CACHE': '1',
-           'PYTHONPATH': os.pathsep.join(map(str, (REPO/'zoo/snn_edp/src', REPO/'zoo/archx/src', REPO/'src')))}
+           'PYTHONPATH': os.pathsep.join(map(str, (REPO/'zoo/snn_edp/src', REPO/'src')))}
     if stop.is_set():
         raise InterruptedError('coordinator stopping')
     with log_path.open('w') as log:

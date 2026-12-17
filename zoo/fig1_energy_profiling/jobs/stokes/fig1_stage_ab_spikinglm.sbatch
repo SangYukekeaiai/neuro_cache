@@ -13,7 +13,7 @@ sizes=(128k 256k 512k 1m)
 size="${sizes[$SLURM_ARRAY_TASK_ID]}"
 fig1_root="$SLURM_SUBMIT_DIR"
 repo_root="$(cd "$fig1_root/../.." && pwd)"
-export PYTHONPATH="$repo_root/src:$repo_root:$repo_root/zoo/archx/src"
+export PYTHONPATH="$repo_root/src:$repo_root"
 export PYTHONDONTWRITEBYTECODE=1 ARCHX_DISABLE_PERFORMANCE_CACHE=1
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
 export TMPDIR="$fig1_root/outputs/tmp/slm_ab_${SLURM_ARRAY_JOB_ID}_${SLURM_ARRAY_TASK_ID}"

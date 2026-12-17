@@ -14,7 +14,7 @@ build commands below run **only in the separate rented-host checkout**.
    will be explicitly skipped, not called complete. No GPU or Slurm is needed.
 
 2. Transfer one consistent `neuro_cache_wcache/` checkout, including its
-   vendored `zoo/archx/` backend and `zoo/snn_edp/` model/table, plus the capture tree (~33 GB),
+   `zoo/snn_edp/` model/table and its `src/cacti7/`, plus the capture tree (~33 GB),
    production cache configs from `zoo/fig12_edp/configs/`, and release schedule archive. For example,
    from Delta after setting `RENTED` to the chosen host (not executed here):
 
@@ -58,16 +58,17 @@ build commands below run **only in the separate rented-host checkout**.
    conda run -n fig12-archx python -m pip install -e . --no-build-isolation
    ```
 
-   Install the bundled backend from local source, with Rust/Cargo available:
+   Install the pinned backend and register its CACTI 7 interface, with Rust/Cargo available:
 
    ```bash
-   CARGO_BUILD_JOBS=1 conda run -n fig12-archx python -m pip install -e ./zoo/archx
+   CARGO_BUILD_JOBS=1 conda run -n fig12-archx python -m pip install -r requirements.txt
+   conda run -n fig12-archx archx -ireg -iname cacti7 -idir zoo/snn_edp/src/cacti7
    ```
 
-   No archx source is fetched or transferred separately. See
-   [VENDOR.md](../../../archx/VENDOR.md) for build prerequisites. The model defaults
+   pip fetches archx at the commit `requirements.txt` pins. See
+   [the model README](../../../snn_edp/README.md#the-archx-backend) for build prerequisites. The model defaults
    to `zoo/snn_edp`; `SNN_EDP_MODEL_ROOT` is an explicit override.
-   Both entry points pin `zoo/archx/src` as their backend. Update the configured
+   Both entry points require the installed archx 0.1.1 as their backend. Update the configured
    `energy_table` to `zoo/snn_edp/inputs/energy_table.json`.
 
    Set `plot_command` to `["conda","run","--no-capture-output","-n",

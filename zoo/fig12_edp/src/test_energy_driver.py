@@ -30,10 +30,8 @@ def test_model_sources_are_separately_namespaced():
     assert not any('energy_table' in name or '/runs/' in name for name in files)
 
 
-def test_default_model_and_backend_use_vendor():
-    from pathlib import Path
-    import archx
+def test_default_model_and_pinned_backend():
+    from importlib.metadata import version
     import snn_edp
     assert driver.MODEL_ROOT == driver.HERE.parents[1]/'snn_edp'
-    assert Path(archx.__file__).resolve() == driver.HERE.parents[1]/'archx/src/archx/__init__.py'
-    assert snn_edp.BACKEND_ROOT == driver.HERE.parents[1]/'archx'
+    assert version('archx') == '0.1.1'

@@ -9,7 +9,6 @@ import shutil
 import subprocess
 import sys
 from .model import *
-from . import BACKEND_ROOT
 
 THREADS=('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','NUMEXPR_NUM_THREADS','RAYON_NUM_THREADS','BLIS_NUM_THREADS','VECLIB_MAXIMUM_THREADS','NUMEXPR_MAX_THREADS','POLARS_MAX_THREADS','TBB_NUM_THREADS','GOTO_NUM_THREADS')
 
@@ -25,7 +24,7 @@ def count(case,output):
     save(output/'request.json',{'case_dir':str(case)})
     env={**os.environ,**dict.fromkeys(THREADS,'1'),'ARCHX_DISABLE_PERFORMANCE_CACHE':'1',
          'ARCHX_INTERFACE_CACHE_DIR':str(output/'interface_cache'),
-         'PYTHONPATH':os.pathsep.join(map(str,(HERE/'runtime',BACKEND_ROOT/'src',ROOT))),'PYTHONDONTWRITEBYTECODE':'1'}
+         'PYTHONPATH':os.pathsep.join(map(str,(HERE/'runtime',ROOT))),'PYTHONDONTWRITEBYTECODE':'1'}
     commands=[['-compile',str(HERE/'designs/snn/description.py'),'-r',str(output)],
               ['-r',str(output),'-extract',str(output/'configurations.csv')],
               ['-x',str(output/'runs.txt'),'-r',str(output)]]

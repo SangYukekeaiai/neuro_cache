@@ -5,13 +5,14 @@ import csv
 import hashlib
 import json
 import math
+from importlib.util import find_spec
 from pathlib import Path
 import re
 
 HERE = Path(__file__).resolve().parent
 MODEL = HERE.parent
-VENDOR = MODEL.parents[1]/'archx'
-INTERFACE = VENDOR/'src/archx/interface/csv_cmos_asplos_2026_ae'
+PACKAGE = Path(find_spec('archx').origin).parent
+INTERFACE = PACKAGE/'interface/csv_cmos_asplos_2026_ae'
 CAVEAT = 'NanGate45-characterized prices applied to a 7nm/500MHz performance model; interim until ASAP7 synthesis'
 METRICS = ('dynamic_energy_nJ', 'leakage_power_mW', 'area_mm2')
 
@@ -47,8 +48,9 @@ def asset(csv_name, design):
             raise ValueError('CSV/report mismatch: '+str(path)+' '+field)
     f=float(row['frequency'])
     if f<=0: raise ValueError('invalid source frequency')
-    return {'source_csv':str(path.relative_to(VENDOR)), 'source_csv_sha256':digest(path),
-            'source_report':str(report.relative_to(VENDOR)), 'source_report_sha256':digest(report),
+    # 'src/archx/' is the path of the archx package in the archx source at the pinned commit.
+    return {'source_csv':'src/archx/'+str(path.relative_to(PACKAGE)), 'source_csv_sha256':digest(path),
+            'source_report':'src/archx/'+str(report.relative_to(PACKAGE)), 'source_report_sha256':digest(report),
             'source_row':row, 'source_technology_nm':45, 'source_frequency_MHz':f,
             'power_units':'mW, verified against postRouteOpt report despite *_uw CSV header',
             'dynamic_energy_nJ':float(row['dynamic_uw'])/f,

@@ -10,7 +10,7 @@ import shutil
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 REPO = ROOT.parents[1]
-SOURCE = REPO/'zoo/archx/src/archx/interface/cacti_fn'
+SOURCE = Path(importlib.util.find_spec('archx').origin).parent/'interface/cacti_fn'
 RUNTIME = HERE/'fn_cacti_runtime'
 OUTPUT = HERE/'memory'
 CAVEAT = ('FN-CACTI physical memory model, 7nm FinFET at0.7V; the bundled '

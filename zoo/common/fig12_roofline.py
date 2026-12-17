@@ -539,7 +539,7 @@ def _roof_config(path: Path, frequency_hz: float, archx_dir: Path,
             if registers is not None and not math.isclose(backend_lanes, registers, rel_tol=0.0, abs_tol=0.0):
                 raise ValueError(f"PTB backend lanes disagree with archx register inventory")
         # The operation roof is the largest simultaneous accumulator inventory
-        # declared by the vendored backend/config.  For SpinalFlow the mapspace
+        # declared by the backend/config.  For SpinalFlow the mapspace
         # is the executable declaration: one COUT lane per PE.
         lanes_per_node = max(value for value in (spatial, adder, registers, backend_lanes) if value is not None)
         if lanes_per_node <= 0:
@@ -853,7 +853,7 @@ The DRAM roof is shared because
 `{roofs['dram_bw_bytes_cycle']:g} B/cycle = {roofs['dram_bw_bytes_s']:.6g} B/s`
 (`{roofs['dram_bw_bytes_s'] / 1e9:.0f} GB/s`).
 
-Compute roofs are per architecture. The script reads the vendored archx
+Compute roofs are per architecture. The script reads the archx
 inventories and the wt500 mapspaces at generation time, and uses the largest
 declared simultaneous accumulator-lane inventory (with the mapspace spatial
 product as the PE-level lower bound):
@@ -882,7 +882,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--arch-config", type=Path, default=DEFAULT_ARCH_CONFIG,
                         help=f"shared campaign arch YAML (default: {DEFAULT_ARCH_CONFIG})")
     parser.add_argument("--archx-dir", type=Path, default=DEFAULT_ARCHX_DIR,
-                        help=f"vendored archx characterization directory (default: {DEFAULT_ARCHX_DIR})")
+                        help=f"archx characterization directory of the energy model (default: {DEFAULT_ARCHX_DIR})")
     parser.add_argument("--mapspace-dir", type=Path, default=DEFAULT_MAPSPACE_DIR,
                         help=f"wt500 mapspace directory (default: {DEFAULT_MAPSPACE_DIR})")
     parser.add_argument("--output-dir", type=Path,

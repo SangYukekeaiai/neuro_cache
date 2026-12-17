@@ -28,13 +28,14 @@ export CARGO_BUILD_JOBS=1 CARGO_HOME="$ROOT/cargo_home" CARGO_TARGET_DIR="$ROOT/
 (
     flock 9
     if [ ! -f "$ROOT/archx_ready.json" ]; then
-        python -m pip install --no-build-isolation --no-deps -e ./zoo/archx
+        python -m pip install --no-build-isolation --no-deps "$(grep '^archx @' requirements.txt)"
+        archx -ireg -iname cacti7 -idir zoo/snn_edp/src/cacti7
         python -B - <<'PY'
 import hashlib,json,pathlib,platform,time,archx._core
+from importlib.metadata import version
 root=pathlib.Path('/work/hdd/bebv/yyu9/fig12_full500_deltaai')
-repo=pathlib.Path('/u/yyu9/projects/neuro_cache_wcache')
 core=pathlib.Path(archx._core.__file__).resolve()
-assert platform.machine()=='aarch64' and core.is_relative_to(repo/'zoo/archx/src')
+assert platform.machine()=='aarch64' and version('archx')=='0.1.1'
 with core.open('rb') as f: header=f.read(20)
 assert header[:4]==b'\x7fELF' and int.from_bytes(header[18:20],'little')==183
 report={'machine':platform.machine(),'archx_core':str(core),'sha256':hashlib.sha256(core.read_bytes()).hexdigest(),'built_unix':time.time()}

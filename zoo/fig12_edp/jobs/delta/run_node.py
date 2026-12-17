@@ -32,8 +32,9 @@ def fixture_gate(root, cfg):
     from snn_edp.pricing import price
     from snn_edp.verify import close, retired_reference
     import archx
+    from importlib.metadata import version
     print('archx.__file__='+archx.__file__, flush=True)
-    assert Path(archx.__file__).resolve().is_relative_to(cfg['repo']/'zoo/archx/src')
+    assert version('archx') == '0.1.1'
     reference = RESULTS/'reference_t84_results.csv'
     manifest = load(INPUTS/'fixtures/manifest.json')
     assert digest(reference) == manifest['reference_sha256']

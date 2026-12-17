@@ -3,7 +3,7 @@
 This self-contained archx zoo design models SpinalFlow, PTB, LoAS, GustavSNN
 and Prosperity with scratchpad, cacheA and cacheB memory arms.
 `src/snn_edp/designs/snn/description.py` defines workload, hardware, events and metrics using
-AGraph. The vendored archx backend compiles and executes it; there is no
+AGraph. The installed archx backend compiles and executes it; there is no
 energy-join fallback. [CONFIGURATION.md](docs/CONFIGURATION.md) lists every module,
 geometry, interface, inventory and performance expression.
 
@@ -39,7 +39,7 @@ Stage A reads the counter interface and price-independent `hardware.json`.
 checkpoints with zero-valued metrics from `src/snn_edp/interfaces/counts.py`. Pending
 modules are present: zero means unpriced, not characterized zero energy.
 Native `aggregate_event_count` exports activity. Fingerprints cover input
-bytes, count code, hardware and vendored archx version/source/binary. No price
+bytes, count code, hardware and installed archx version/source/binary. No price
 or table hash enters Stage A.
 
 Stage B opens only a counted checkpoint and supplied `energy_table.json`,
@@ -67,12 +67,28 @@ regardless of active schedule topology. Spad charges weight plus chain hops;
 cache arms charge chain hops only. Zero chain hops legitimately yield zero
 cache-arm NoC dynamic energy. Repeated operations share physical inventory.
 
-## Execution
+## The archx backend
 
-From the repository root, using an environment prepared as described in [VENDOR.md](../archx/VENDOR.md):
+The model runs on archx 0.1.1 from `https://github.com/UnaryLab/archx` at commit
+`49449c4fc1a023dd8b9c81a41720e53c1b61ba76`, installed from `requirements.txt`; no
+backend source is changed. The installed package lacks the CACTI 7 interface (upstream's
+`.gitignore` leaves the `cacti7` folder out of the package), so this design keeps it in
+`src/cacti7/` and registers it after the install. From the repository root:
 
 ```bash
-export PYTHONPATH="$PWD/zoo/archx/src:$PWD/zoo/snn_edp/src"
+CARGO_BUILD_JOBS=1 pip install -r requirements.txt
+archx -ireg -iname cacti7 -idir zoo/snn_edp/src/cacti7
+```
+
+pip builds archx's Rust core, so Rust and Cargo are needed. CACTI 7 and FN-CACTI build
+their binaries inside the installed package on first use.
+
+## Execution
+
+From the repository root, in an environment prepared as in [The archx backend](#the-archx-backend):
+
+```bash
+export PYTHONPATH="$PWD/zoo/snn_edp/src"
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
 export RAYON_NUM_THREADS=1 BLIS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 NUMEXPR_MAX_THREADS=1
 export POLARS_MAX_THREADS=1 TBB_NUM_THREADS=1 GOTO_NUM_THREADS=1
@@ -124,9 +140,9 @@ full paths and actual intermediate/result numbers for one fixture.
 Both entries call the identical `snn_edp.archx_aggregate_case` API, description,
 performance callbacks and pricing code.
 
-| Standalone: vendored archx tree | Driven by a simulator campaign |
+| Standalone: installed archx | Driven by a simulator campaign |
 |---|---|
-| Prepare the environment using `../archx/VENDOR.md`; `cd zoo/snn_edp/src && ./script.sh --arch spinalflow` | Set `SNN_EDP_MODEL_ROOT` to this directory; call `energy_driver.archx_aggregate_case(arch, external_case_dir, table_path)` from fig12_edp. |
+| Prepare the environment as in [The archx backend](#the-archx-backend); `cd zoo/snn_edp/src && ./script.sh --arch spinalflow` | Set `SNN_EDP_MODEL_ROOT` to this directory; call `energy_driver.archx_aggregate_case(arch, external_case_dir, table_path)` from fig12_edp. |
 | Defaults to this design’s `inputs/fixtures/spinalflow/` and `inputs/energy_table.json`; `--arch` selects any of the five bundled examples. | The caller supplies the saved-counter interface above and an explicit table. No campaign implementation is imported by the model. |
 | Prints the three full rows and writes `results/runs/example/spinalflow/rows.json`. | Returns the same three-row schema for the caller to commit and collect. |
 
@@ -134,7 +150,7 @@ The standalone entry compiles, executes and prices on its first invocation.
 Identical later invocations reuse checked immutable artifacts. Its API cache
 is under `inputs/fixtures/archx_artifacts/<arch>/`; these are generated files, not
 fixture inputs. Five canonical saved-input sets and the default price table
-ship with this design; only the containing archx tree and its dependencies are needed.
+ship with this design; only the installed archx and its dependencies are needed.
 
 Characterization has an upstream FN-CACTI scratch-report side effect in its
 package directory; see the [recipe notes](inputs/characterization/README.md).
@@ -144,15 +160,14 @@ Standalone examples and externally driven counting/pricing do not run CACTI.
 
 No retired library class or characterized logic price is active. Included logic rows await our own500MHz ASAP7 synthesis; default metrics for those rows are null. Explicit prefetch-control exclusions instead carry zero metrics. The optional dummy table uses finite uncharacterized magnitudes and marks retired-library magnitudes explicitly as DUMMY historical provenance. Source CSV paths from that library are retained only under historical provenance, never as active class/source_csv fields. The per-row retirement audit is `inputs/provenance/retired_logic.json` at the model root.
 
-Both the standalone script and the campaign API pin `src/archx` relative to this
-vendored design. A preloaded backend from another tree is rejected. CLI logs
-and verification reports record `archx.__file__`. Neither entry fetches archx
-or reads the original checkout. `SNN_EDP_MODEL_ROOT` overrides design location;
-its containing archx tree must include the backend alongside `zoo/`.
+Both the standalone script and the campaign API use the installed archx and refuse
+any version other than 0.1.1. CLI logs and verification reports record
+`archx.__file__`. Neither entry fetches archx or reads the original checkout.
+`SNN_EDP_MODEL_ROOT` overrides design location.
 
 ## Independent count and price commands
 
-From the repository root, with `PYTHONPATH="$PWD/zoo/archx/src:$PWD/zoo/snn_edp/src"` and the thread/cache
+From the repository root, with `PYTHONPATH="$PWD/zoo/snn_edp/src"` and the thread/cache
 settings above:
 
 ```bash

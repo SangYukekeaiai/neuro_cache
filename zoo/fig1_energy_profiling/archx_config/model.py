@@ -7,13 +7,12 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parents[1]
-BACKEND = REPO/'zoo/archx'
-sys.path.insert(0, str(BACKEND/'src'))
 sys.path.insert(0, str(REPO/'zoo/snn_edp/src'))
+from importlib.metadata import version
 import archx
 from snn_edp.model import evaluate
-if not Path(archx.__file__).resolve().is_relative_to(BACKEND/'src'):
-    raise RuntimeError('Figure 1 requires the vendored archx backend')
+if version('archx') != '0.1.1':
+    raise RuntimeError(f'archx {version("archx")} is installed; Figure 1 needs 0.1.1')
 
 SEGMENTS = ('compute', 'on_chip_sram', 'off_chip_weights', 'off_chip_other')
 METRICS = {'dynamic_energy': {'unit':'nJ','aggregation':'summation'},

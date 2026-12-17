@@ -42,8 +42,8 @@ Cache simulator configs are in `../configs/`; model hardware, unit table and
 characterization recipes belong to the zoo design. Model source fingerprints
 are namespaced separately from this repository’s driver sources.
 
-Backend setup and import pinning are described in
-[the vendor note](../../archx/VENDOR.md). Stage A (`snn_edp.run count`) needs no
+Backend setup and the version check are described in
+[the model README](../../snn_edp/README.md#the-archx-backend). Stage A (`snn_edp.run count`) needs no
 energy table. Stage B (`snn_edp.run price`) can run in a later process with the
 counter directory absent, binding a new table to the unchanged checkpoint.
 The [two commands](../../snn_edp/README.md#independent-count-and-price-commands)

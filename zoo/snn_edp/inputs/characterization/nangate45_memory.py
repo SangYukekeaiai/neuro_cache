@@ -6,6 +6,7 @@ Prices describe CACTI's 45nm ITRS LOP model, not a Nangate SRAM macro library.
 """
 import argparse
 import hashlib
+from importlib.util import find_spec
 import json
 import math
 import os
@@ -18,7 +19,7 @@ import time
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-CACTI = ROOT.parents[1] / "archx/src/archx/interface/cacti7"
+CACTI = Path(find_spec("archx").origin).parent / "interface/cacti7"
 NUMBER = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
 
 

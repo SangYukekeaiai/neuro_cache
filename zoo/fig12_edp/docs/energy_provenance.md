@@ -7,7 +7,7 @@ Audited against the live energy_table.json (98 rows) and the archx tree.
 ## 1. Synthesized compute rows (csv_cmos: tnn_adder x5, tnn_reg x9)
 
 The priced adders/registers (all five archs' accumulate + state rows).
-- Data: `archx/src/archx/interface/csv_cmos/include/csv/tnn_adder.csv`,
+- Data: `archx/interface/csv_cmos/include/csv/tnn_adder.csv` in the installed archx,
   `tnn_reg.csv`: row `7,100,...` = technology 7 nm, 100 MHz,
   dynamic_uw/leakage_uw/area per instance, linear interpolation.
 - Flow: **synthesis AND place-and-route**, not synthesis-only. The CSVs
@@ -34,7 +34,7 @@ The priced adders/registers (all five archs' accumulate + state rows).
 ## 2. On-chip memories (cacti_fn: 36 sram rows + 4 cache rows)
 
 NOT synthesis: analytical memory modeling via FN-CACTI
-(`archx/src/archx/interface/cacti_fn/`, locally built binary) at
+(`archx/interface/cacti_fn/` in the installed archx, locally built binary) at
 technology 7, FinFET, using `finfet_7nm_0p7.xml`: a synthetic
 first-order scale of the validated 0.45 V device point (cacti_fn README
 says replace before publication: standing footnote caveat, parent
@@ -43,7 +43,7 @@ class rows (associativity-aware whole-cache model).
 
 ## 3. DRAM (cacti7: ddr4 access + IO + standing)
 
-CACTI-7 DRAM model at 22 nm (`archx/src/archx/interface/cacti7/`),
+CACTI-7 DRAM model at 22 nm (`zoo/snn_edp/src/cacti7/`, registered into the installed archx),
 with the run-local key fix so it genuinely models DDR4 (the shipped
 template's `-dram_type`/`-iostate` keys never match the parser:
 io.cc:704,737; reports verified `io_type: DDR4`: see

@@ -7,14 +7,11 @@ for _name in ('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','NUMEXP
 os.environ['ARCHX_DISABLE_PERFORMANCE_CACHE']='1'
 
 
-# Pin the backend in zoo/archx before any model or CLI imports archx.
-from pathlib import Path
-import sys
-BACKEND_ROOT = Path(__file__).resolve().parents[3]/'archx'
-sys.path.insert(0, str(BACKEND_ROOT/'src'))
+# The backend is the installed archx at the pinned version.
+from importlib.metadata import version
 import archx
-if Path(archx.__file__).resolve() != BACKEND_ROOT/'src/archx/__init__.py':
-    raise RuntimeError(f'archx already loaded from a different tree: {archx.__file__}')
+if version('archx') != '0.1.1':
+    raise RuntimeError(f'archx {version("archx")} is installed; the model needs 0.1.1')
 
 
 def archx_aggregate_case(arch,case_folder,energy_table_path,frequency_MHz=500):
