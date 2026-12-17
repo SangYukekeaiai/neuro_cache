@@ -14,7 +14,7 @@ import numpy as np
 
 from lays.formats.tracer_to_noc_step_cycles import save_step_cycles
 from lays.tracer.weight_trace import load_schedule, reconstruct_samples, node_level_spatial_product
-from zoo.fig12_edp.nocsim.driver import run_case as run_noc
+from zoo.fig12_edp.src.nocsim.driver import run_case as run_noc
 from contracts import require_no_gb
 from ideal_counts import needed_lines, native_demand
 from schedule_spec import ROOT
@@ -105,7 +105,7 @@ def run(manifest_path, layer, sample, trace_root, output_root):
     del native, used
     # The campaign's GustavSNN counter fixes COUT=2; the shared convolution
     # primitive accepts the explicitly approved Figure 1 PE fanout instead.
-    sys.path.insert(0, str(REPO/'zoo/fig12_edp/counts'))
+    sys.path.insert(0, str(REPO/'zoo/fig12_edp/src/counts'))
     import spinalflow_counts
     import ptb_counts
     density = float(np.count_nonzero(density_sample)/density_sample.size)

@@ -2,7 +2,7 @@
 from types import SimpleNamespace as N
 from whole_run_ideal import first_uses,write_stream
 from lays.nocsim.eventsim import run_eventsim
-from zoo.fig12_edp.nocsim.energycounts import parse_tc_csv
+from zoo.fig12_edp.src.nocsim.energycounts import parse_tc_csv
 
 def tick(t,*addresses):return N(tick=t,cores=[N(core_id=0,weight_addresses=list(addresses))])
 def trace(tiles):return N(workload_dims={'KH':1,'KW':1,'CIN':2,'COUT':128},tiles=tiles)

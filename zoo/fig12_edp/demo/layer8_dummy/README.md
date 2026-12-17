@@ -22,7 +22,7 @@ To execute one saved case with the same pipeline (matching completed results res
 ```bash
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 ARCHX_DISABLE_PERFORMANCE_CACHE=1 \
 setsid -w systemd-run --user --scope -q -p OOMPolicy=continue -p MemoryMax=14G -p TasksMax=32 -p CPUQuota=100% \
-nice -n 10 conda run --no-capture-output -n fig12-archx python -B zoo/fig12_edp/demo/run.py \
+nice -n 10 conda run --no-capture-output -n fig12-archx python -B zoo/fig12_edp/run.py \
   --case-json zoo/fig12_edp/demo/layer8_dummy/loas.json --output zoo/fig12_edp/demo/all_bench --memory-gib 12 \
   --energy-table /u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp/characterization/energy_table_dummy.json
 ```

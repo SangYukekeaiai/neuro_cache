@@ -5,8 +5,8 @@ import math
 from pathlib import Path
 import sys
 HERE=Path(__file__).resolve().parent
-sys.path.insert(0,str(HERE.parents[1]))
-from demo.all_bench import common
+sys.path.insert(0,str(HERE.parents[1]/'src'))
+from all_bench import common
 from energy_driver import MODEL_ROOT
 from snn_edp import model
 

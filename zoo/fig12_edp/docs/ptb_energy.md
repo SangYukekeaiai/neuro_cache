@@ -89,7 +89,7 @@ T_layer from the performance sims, as always.
    per the table; reuse spinalflow's adder/comparator/register entries
    where widths match (16-bit variants are new).
 2. Harvest per-access energy/leakage/area -> energy_table.json keys ptb.*.
-3. Counts script `zoo/fig12_edp/counts/ptb_counts.py`: S_or via OR-collapse
+3. Counts script `zoo/fig12_edp/src/counts/ptb_counts.py`: S_or via OR-collapse
    + ones-kernel conv, S_sum shared with the spinalflow counts code, B/A/L/O
    per (capture, layer, sample). No Pass-2 walk needed.
 4. Validation: replay a few PTB WCTS samples: record count must equal

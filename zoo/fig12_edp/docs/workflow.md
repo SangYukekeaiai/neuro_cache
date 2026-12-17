@@ -27,14 +27,14 @@ with every intermediate number, is in [model_walkthrough.md](model_walkthrough.m
    layers produce hatched markers, never partial whole-model bars. Whole-model
    EDP is `(sum energy) * (sum latency)`; the sum of layer EDPs is a separate statistic.
 
-The [campaign driver](../demo/all_bench/README.md) starts from the canonical
+The [campaign driver](../src/all_bench/README.md) starts from the canonical
 kept scope with the archx model wired in. Model validation uses a pinned 15-row
 reference and five minimal saved-input fixtures, independently of campaign
 outputs. The purge manifest and archives are linked by
 `../t88_deletion_manifest.json`. No new simulator run is part of an energy-table
 update or a model validation command.
 
-The thin caller is `../energy_driver.py`. It resolves `SNN_EDP_MODEL_ROOT`
+The thin caller is `../src/energy_driver.py`. It resolves `SNN_EDP_MODEL_ROOT`
 (or the in-repo `zoo/archx/zoo/snn_edp` design), then passes the completed counter
 directory and table path to the zoo API. The authoritative saved-counter
 interface is [the zoo README](../../archx/zoo/snn_edp/README.md#saved-counter-interface).

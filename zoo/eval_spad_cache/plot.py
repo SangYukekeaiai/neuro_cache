@@ -34,7 +34,7 @@ import fig12_roofline as base
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "results"
-# ASAP7 1 GHz repriced whole-model EDP (zoo/fig12_edp/stokes/asap7_reprice.py)
+# ASAP7 1 GHz repriced whole-model EDP (zoo/fig12_edp/jobs/stokes/asap7_reprice.py)
 EDP_DIR = HERE.parent / "fig12_edp/results/results_asap7_20261116"
 
 # same palette as zoo/cache_dse/jobs/stokes/plot.py GROUP_COLOUR

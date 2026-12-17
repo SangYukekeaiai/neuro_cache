@@ -136,7 +136,7 @@ identical for both designs.
    query per-access dynamic energy, leakage, area per module
    (`query_module_metric`), writing rows `spinalflow.<module>.<op>` into
    `../archx/zoo/snn_edp/energy_table.json`.
-3. Counts script `zoo/fig12_edp/counts/spinalflow_counts.py`: computes
+3. Counts script `zoo/fig12_edp/src/counts/spinalflow_counts.py`: computes
    S_win, A, R, O per (capture, layer, sample) directly from the captures
    at `/work/nvme/bebv/yyu9/input_trace_delta/` (ones-kernel window sum over
    T). Runs on Delta; no Stokes contact; threads capped (login-node PID cap),

@@ -115,7 +115,7 @@ def validate_inputs(manifest: dict[str, Any], case: dict[str, Any]) -> tuple[Pat
     meta = capture_dir / "meta.json"
     capture = capture_dir / f"{case['layer']}.npy"
     schedule = Path(case["schedule_path"])
-    worker = repo / "zoo/fig12_edp/stokes/stage1_worker.py"
+    worker = repo / "zoo/fig12_edp/jobs/stokes/stage1_worker.py"
     arch_yaml = Path(manifest["arch_yaml"])
     mapspace_yaml = Path(manifest["mapspace_yaml"])
     for path, label in (

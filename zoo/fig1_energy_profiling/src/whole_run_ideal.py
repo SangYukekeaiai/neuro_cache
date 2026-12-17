@@ -6,7 +6,7 @@ from lays.nocsim.eventsim import run_eventsim
 from lays.formats.tracer_to_noc_step_cycles import load_step_cycles
 from lays.parser.bitwidths import SNNBitwidths
 from lays.tracer.weight_trace import load_schedule,reconstruct_samples,node_level_spatial_product
-from zoo.fig12_edp.nocsim.energycounts import parse_tc_csv
+from zoo.fig12_edp.src.nocsim.energycounts import parse_tc_csv
 from count_case import digest,save,REPO
 from contracts import require_no_gb
 from schedule_spec import ROOT

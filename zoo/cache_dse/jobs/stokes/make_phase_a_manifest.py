@@ -93,7 +93,7 @@ def build_manifest(args: argparse.Namespace) -> dict[str, Any]:
     schedule_dir = Path(args.schedule_dir).expanduser().resolve()
     arch_yaml = required_file(Path(args.arch_yaml), "architecture YAML")
     mapspace_yaml = required_file(Path(args.mapspace_yaml), "mapspace YAML")
-    worker = required_file(repo / "zoo/fig12_edp/stokes/stage1_worker.py",
+    worker = required_file(repo / "zoo/fig12_edp/jobs/stokes/stage1_worker.py",
                            "Stage-A worker")
     meta_path = required_file(capture_dir / "meta.json", "capture metadata")
     meta = read_json(meta_path)
@@ -194,7 +194,7 @@ def build_manifest(args: argparse.Namespace) -> dict[str, Any]:
             "stage1_worker_sha256": sha256(worker),
         },
         "generator": {
-            "reuse": "zoo/fig12_edp/stokes/stage1_worker.py:pipeline generation command",
+            "reuse": "zoo/fig12_edp/jobs/stokes/stage1_worker.py:pipeline generation command",
             "argv": [
                 "{python}", "-m", "lays.tracer", "gen",
                 "--arch", "{arch}", "--trace-root", "{trace_root}",

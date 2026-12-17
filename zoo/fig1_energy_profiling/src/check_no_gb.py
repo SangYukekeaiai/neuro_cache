@@ -16,7 +16,7 @@ from lays.formats.sched_to_tracer_noc_steps import StepInfo
 from lays.parser.arch import SNNArch
 from lays.parser.bitwidths import SNNBitwidths
 from lays.parser.layer import SNNProb
-from zoo.fig12_edp.nocsim.energycounts import parse_tc_csv
+from zoo.fig12_edp.src.nocsim.energycounts import parse_tc_csv
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'outputs/self_checks/no_gb'

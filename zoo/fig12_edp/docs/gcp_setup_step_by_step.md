@@ -141,7 +141,7 @@ Same bar as Stokes and the AWS plan: the 5-fixture x 3-arm validation against `r
 
 Report to the manager (Delta session) that the gate passed. The manager then:
 
-1. Records the descending block claim in `zoo/fig12_edp/stokes/full500_ledger.json` (first AWS/GCP block: **490-499**, then 480-489, downward).
+1. Records the descending block claim in `zoo/fig12_edp/jobs/stokes/full500_ledger.json` (first AWS/GCP block: **490-499**, then 480-489, downward).
 2. Confirms the config/table SHAs the node must match: configs `a08ec1f8`/`4d89ff61`, NG45 table `2d8e4ea0`, repo commit fc30d64 or later.
 
 The node then runs its block descending from sample 499: per (case, sample) trace gen -> counts -> three arms -> durable commit -> delete trace, with per-sample Stage-2 NG45 pricing and checkpoint deletion after commit (the same lifecycle as Stokes). Durable rows sync to `gs://<bucket>/results_full500/rows/sample_XXX/` after each sample.

@@ -12,7 +12,7 @@ from lays.formats.tracer_to_noc_step_cycles import save_step_cycles
 from lays.parser.layer import SNNProb
 from lays.formats.sched_to_tracer_noc_schedule import ScheduleArtifact
 from lays.tracer.weight_trace import reconstruct_samples
-from zoo.fig12_edp.nocsim.driver import run_case
+from zoo.fig12_edp.src.nocsim.driver import run_case
 from contracts import require_no_gb
 from ideal_counts import native_demand
 from schedule_spec import ROOT, PES, resident, strategy

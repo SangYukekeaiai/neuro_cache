@@ -5,8 +5,8 @@ One case = one (architecture x layer x sample). The running example is real:
 CIN=64, COUT=64, HO=WO=32, T=4). All shown contents are actual file contents.
 All relative paths are under `/u/yyu9/projects/neuro_cache_wcache/zoo/fig12_edp/`.
 
-Per-case orchestration: `demo/run.py run_case()` executes steps 1 to 7 in one
-worker process. `demo/all_bench/run.py` (via `launch.sh`) spawns one such
+Per-case orchestration: `run.py run_case()` executes steps 1 to 7 in one
+worker process. `src/all_bench/run.py` (via `launch.sh`) spawns one such
 worker per case over the whole benchmark grid. The per-case work directory is
 `demo/all_bench/cases/<arch>/<group>/<benchmark>/<layer>/sample_00000/`
 (called `<case>/` below; recreated by the fresh run).
@@ -18,7 +18,7 @@ two equivalent entries into the same code:
 - **standalone**: `cd /u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp && ./script.sh`
   runs count + price on the design's bundled fixture cases and default table,
   using the bundled backend and saved inputs, without simulator data;
-- **driven** (the pipeline): `fig12_edp/energy_driver.py` locates the design
+- **driven** (the pipeline): `fig12_edp/src/energy_driver.py` locates the design
   (`SNN_EDP_MODEL_ROOT`, or the in-repo `zoo/archx/zoo/snn_edp` design) and calls its
   `archx_aggregate_case` API on the case directories this pipeline produces.
 
@@ -31,7 +31,7 @@ two equivalent entries into the same code:
 - **Inputs**
   - capture `/work/nvme/bebv/yyu9/input_trace_delta/loas_vgg16_T4_n500/layer_01_core_features_3.npy` (recorded spike activity)
   - schedule `zoo/wt500_fig3cfg/outputs/schedules/spinalflow/loas_vgg16_T4_n500/layer_01_core_features_3.json`
-- **Driver**: `src/lays/tracer` (invoked as a subprocess by `demo/run.py`)
+- **Driver**: `src/lays/tracer` (invoked as a subprocess by `run.py`)
 - **Functionality**: replays the capture's spikes through the schedule and
   streams out, record by record, every weight access the hardware would make
   for this sample.
@@ -55,8 +55,8 @@ two equivalent entries into the same code:
   - this layer's capture `.npy` and the NEXT layer's capture (for the measured
     output density `d_out`)
   - the case identity `<case>/case.json`
-- **Driver**: `demo/run.py count_case()`, which imports
-  `counts/spinalflow_counts.py` and calls `count_sample(...)`
+- **Driver**: `run.py count_case()`, which imports
+  `src/counts/spinalflow_counts.py` and calls `count_sample(...)`
 - **Functionality**: closed-form counting of the architecture's events for
   this layer: how many accumulations, weight-row reads, LIF steps, output
   spikes, from the spike data and layer geometry. No simulation.
@@ -83,7 +83,7 @@ two equivalent entries into the same code:
 - **Inputs**: the `.wcts` trace (step 1) + `configs/production_cache_{a,b}.json`
   (the two fixed cache configurations: 16KB 8-way L1, 512KB 16-way L2, 64B
   lines, prefetcher settings)
-- **Driver**: the native `cachesim_run` binary, subprocess of `demo/run.py`
+- **Driver**: the native `cachesim_run` binary, subprocess of `run.py`
 - **Functionality**: cycle-accurate replay of the weight-access trace through
   the two-level cache hierarchy; counts hits, misses, prefetches, DRAM
   traffic, and the finish time.
@@ -106,7 +106,7 @@ two equivalent entries into the same code:
 - **Command**: none (in-process: `nocsim.driver.run_case(schedule, arch, trace)`,
   which runs the native `eventsim` binary internally)
 - **Inputs**: the schedule (as in step 1) + the `.wcts` trace
-- **Driver**: `nocsim/driver.py`
+- **Driver**: `src/nocsim/driver.py`
 - **Functionality**: rebuilds the tiled schedule, generates the
   network-on-chip traffic trace (weight multicasts, chain packets, global
   buffer and DRAM transactions), and replays it to a finish time.
@@ -129,8 +129,8 @@ two equivalent entries into the same code:
 
 ## Step 5: energy model stage A, "count" (archx)
 
-- **Command** (standalone form; inside the pipeline `demo/run.py` calls the
-  same code through `archx_aggregate_case` at `demo/run.py:185`)
+- **Command** (standalone form; inside the pipeline `run.py` calls the
+  same code through `archx_aggregate_case` at `run.py:185`)
   ```bash
   PYTHONPATH=/u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo conda run --no-capture-output -n fig12-archx python -B \
     -m snn_edp.run count \
@@ -288,8 +288,8 @@ two equivalent entries into the same code:
 
 ## Step 7: per-case commit
 
-- **Command**: none (in-process, end of `demo/run.py run_case()`)
-- **Driver**: `demo/run.py` (lines 185 to 189): calls
+- **Command**: none (in-process, end of `run.py run_case()`)
+- **Driver**: `run.py` (lines 185 to 189): calls
   `archx_aggregate_case(arch, case_folder, energy_table_path)` which runs
   steps 5 and 6 into content-addressed sibling directories, then commits.
 - **Functionality**: writes the case's durable `<case>/result.json` (the three
@@ -304,11 +304,11 @@ two equivalent entries into the same code:
 - **Command** (after the wave finishes; also run automatically at wave end)
   ```bash
   PYTHONDONTWRITEBYTECODE=1 conda run -n fig12-archx python -B \
-    zoo/fig12_edp/demo/all_bench/run.py --collect-only
+    zoo/fig12_edp/src/all_bench/run.py --collect-only
   ```
 - **Inputs**: every `<case>/result.json` (step 7) over the kept grid of
   `docs/workload_layer_scope.md`
-- **Driver**: `demo/all_bench/run.py` + `report.py`
+- **Driver**: `src/all_bench/run.py` + `report.py`
 - **Functionality**: flattens the per-case rows into campaign CSVs and
   aggregates to whole models.
 - **Final results**:
@@ -326,10 +326,10 @@ two equivalent entries into the same code:
 - **Command**
   ```bash
   MPLCONFIGDIR=$PWD/zoo/fig12_edp/demo/all_bench/mplconfig PYTHONDONTWRITEBYTECODE=1 \
-    conda run -n gurobi python -B zoo/fig12_edp/demo/all_bench/plot.py
+    conda run -n gurobi python -B zoo/fig12_edp/src/all_bench/plot.py
   ```
 - **Inputs**: `whole_model.csv`, `coverage.json` (step 8)
-- **Driver**: `demo/all_bench/plot.py` (matplotlib, env `gurobi`)
+- **Driver**: `src/all_bench/plot.py` (matplotlib, env `gurobi`)
 - **Final results**: `demo/all_bench/figures/whole_model.pdf` + per-benchmark
   PNG/PDF: latency / energy / EDP bars, spad vs cacheA vs cacheB per
   architecture x benchmark; `*` marks lower-bound (unpriced modules) bars,
@@ -368,7 +368,7 @@ schedule change re-enters at step 1.
 
 The energy implementation and authoritative counter interface live in
 [archx/zoo/snn_edp](../../archx/zoo/snn_edp/README.md#saved-counter-interface).
-`energy_driver.py` is the campaign adapter; all model drivers and worked-example
+`src/energy_driver.py` is the campaign adapter; all model drivers and worked-example
 fixture paths are listed in the zoo’s WORKED_EXAMPLE.md. The pipeline produces
 counter files and consumes three result rows without owning energy formulas.
 

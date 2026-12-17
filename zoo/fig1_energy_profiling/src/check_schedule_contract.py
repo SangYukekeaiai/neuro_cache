@@ -12,7 +12,7 @@ from lays.parser.arch import SNNArch
 from lays.parser.bitwidths import SNNBitwidths
 from lays.parser.layer import SNNProb
 from lays.formats.input_to_sched_tracer_workload import build_workload_from_trace
-from zoo.fig12_edp.demo.all_bench.layer_scope import kept, SCOPE_PATH
+from zoo.fig12_edp.src.all_bench.layer_scope import kept, SCOPE_PATH
 from zoo.common.bridge_check import _bridge_tile_violations
 from schedule_spec import PES, SIZES, ROOT, TRACE, resident, strategy as pinned_strategy
 
