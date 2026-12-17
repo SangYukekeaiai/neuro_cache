@@ -294,9 +294,9 @@ PYTHONPATH=src python -m pytest tests/test_nocsim_*.py -q
 | `tests/test_nocsim_cli.py` | `python -m lays.nocsim --help` runs and lists `--weight-trace`; a step-cycles file with another `format` is refused, and `main` returns 2 for it. |
 | `tests/test_nocsim_dram_bytes.py` | `dram_bytes` and `dram_cost` count DRAM transfers in both directions, also straight to PEs, and no on-chip send; `run_from_json` returns the same tuple with or without `dram_bytes`; the command prints the same numbers and writes the same CSV, for a multi-node and a single-node arch. |
 | `tests/test_nocsim_eventsim_deps.py` | The built binary on hand-written CSVs: a dependency delays its successor on another actor, independent work overlaps, a fan-in waits for the latest input, a chain adds up. |
-| `tests/test_nocsim_flits_per_packet.py` | The built binary and Python use the same `FLITS_PER_PACKET`; fails when the binary does not match `constants.h`. |
+| `tests/test_nocsim_eventsim_flits.py` | The built binary and Python use the same `FLITS_PER_PACKET`; fails when the binary does not match `constants.h`. |
 | `tests/test_nocsim_weight_dependencies.py` | In `combine`, single-node: a weight send waits for all MACs of the tile two back, and each MAC waits for the send of its tile. Multi-node: the MACs of steps that keep a tile wait for that tile's sends. |
 | `tests/test_nocsim_weight_resend.py` | `StepInfo.weight_changes` fires once per weight reload of the schedule (`metrics.temporal_traffic.weight`) on the four schedules under `examples/schedules/loas`, and on a hand-made loop nest. |
 
 The two tests on the binary skip when it is not built. The step-cycles file itself is
-covered by `tests/test_formats_step_cycles.py`.
+covered by `tests/test_nocsim_step_cycles.py`.

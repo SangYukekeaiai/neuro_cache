@@ -316,4 +316,4 @@ PYTHONPATH=src python -m pytest tests/test_tracer_*.py -q
 | `tests/test_tracer_trace.py` | `build_workload_from_trace`, `exclusion_reason`, `valid_layer_names`, `layer_params`, also on the two `meta.json` files of the repo |
 
 A test that needs a native binary is skipped when the binary is not built. The two output
-formats have `tests/test_formats_step_cycles.py` and `tests/test_formats_weight_stream.py`.
+formats have `tests/test_nocsim_step_cycles.py` and `tests/test_cachesim_stream_writer.py`.

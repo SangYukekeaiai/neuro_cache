@@ -315,7 +315,7 @@ Time is in integer cycles.
 ```bash
 make -C src/lays/cachesim/native test       # compile_fail.sh, then every test_*.cpp
 make -C src/lays/cachesim/native test-cli   # the four end-to-end shell scripts
-PYTHONPATH=src python -m pytest tests/test_formats_weight_stream.py tests/test_tracer_stream_dump.py -q
+PYTHONPATH=src python -m pytest tests/test_cachesim_stream_writer.py tests/test_tracer_stream_dump.py -q
 ```
 
 `make test` builds in `build/fixture` (`-O0 -g`, asserts on), runs
@@ -327,7 +327,7 @@ and `tests/cout_golden.sh` on the two programs; they make their streams with
 `python3`). `tests/mutation_check.sh` is run by hand: it breaks library files one at a
 time and expects `make test` to fail.
 
-On the Python side, `tests/test_formats_weight_stream.py` checks the bytes
+On the Python side, `tests/test_cachesim_stream_writer.py` checks the bytes
 `stream_weight_trace` writes against section "WCTS stream";
 `tests/test_tracer_stream_dump.py` checks `emit_stream` and its `--dump-trace` copy;
 `test_stream_is_byte_identical_to_snapshot` in `tests/test_tracer_cli.py` pins the bytes

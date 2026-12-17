@@ -16,7 +16,7 @@ REPO = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "tests"))
 
 from lays.tracer.stream import emit_stream  # noqa: E402
-from test_formats_weight_stream import load_fixture  # noqa: E402
+from test_cachesim_stream_writer import load_fixture  # noqa: E402
 
 FIXTURE = "loas_vgg16_layer01_v2.json"
 N_CORES = 8
