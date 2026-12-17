@@ -19,7 +19,7 @@ two equivalent entries into the same code:
   runs count + price on the design's bundled fixture cases and default table,
   using the bundled backend and saved inputs, without simulator data;
 - **driven** (the pipeline): `fig12_edp/src/energy_driver.py` locates the design
-  (`SNN_EDP_MODEL_ROOT`, or the in-repo `zoo/archx/zoo/snn_edp` design) and calls its
+  (`SNN_EDP_MODEL_ROOT`, or the in-repo `zoo/snn_edp` design) and calls its
   `archx_aggregate_case` API on the case directories this pipeline produces.
 
 ---
@@ -151,7 +151,7 @@ two equivalent entries into the same code:
   ```
 - **Functionality and intermediates, sub-step by sub-step**:
 
-  **5a. compile.** archx runs `designs/snn/description.py`, which programmatically declares
+  **5a. compile.** archx runs `src/snn_edp/designs/snn/description.py`, which programmatically declares
   (AGraph API) three workloads (spad / cacheA / cacheB, each carrying only
   `case_dir`), the event tree, the module inventory, and the three metrics.
   archx writes the compiled description:
@@ -367,7 +367,7 @@ change re-enters at step 5. A cache-config change re-enters at step 3. A
 schedule change re-enters at step 1.
 
 The energy implementation and authoritative counter interface live in
-[archx/zoo/snn_edp](../../archx/zoo/snn_edp/README.md#saved-counter-interface).
+[snn_edp](../../snn_edp/README.md#saved-counter-interface).
 `src/energy_driver.py` is the campaign adapter; all model drivers and worked-example
 fixture paths are listed in the zoo’s WORKED_EXAMPLE.md. The pipeline produces
 counter files and consumes three result rows without owning energy formulas.
@@ -385,4 +385,4 @@ trace remains identifiable after the WCTS file is deleted. The pipeline commits
 `result.json` before deleting the trace. No captured input is changed.
 
 For hardware/event/formula inspection use the
-[manual check map](../../archx/zoo/snn_edp/docs/manual_check_map.md).
+[manual check map](../../snn_edp/docs/manual_check_map.md).

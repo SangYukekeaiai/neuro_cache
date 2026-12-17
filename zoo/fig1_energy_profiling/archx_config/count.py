@@ -17,7 +17,7 @@ def compile_template(case, destination):
     save(destination/'request.json', {'case_dir':str(case.resolve())})
     env = {**os.environ, 'ARCHX_DISABLE_PERFORMANCE_CACHE':'1', 'PYTHONDONTWRITEBYTECODE':'1',
            'ARCHX_INTERFACE_CACHE_DIR':str(destination/'interface_cache'),
-           'PYTHONPATH':os.pathsep.join(map(str,(ROOT/'archx_config/runtime',ROOT/'archx_config',BACKEND/'src',BACKEND/'zoo')))}
+           'PYTHONPATH':os.pathsep.join(map(str,(ROOT/'archx_config/runtime',ROOT/'archx_config',BACKEND/'src',REPO/'zoo/snn_edp/src')))}
     for name in ('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','NUMEXPR_NUM_THREADS','RAYON_NUM_THREADS','BLIS_NUM_THREADS','VECLIB_MAXIMUM_THREADS','NUMEXPR_MAX_THREADS','POLARS_MAX_THREADS','TBB_NUM_THREADS','GOTO_NUM_THREADS'):
         env[name]='1'
     commands = [('-compile',str(ROOT/'archx_config/description.py'),'-r',str(destination)),

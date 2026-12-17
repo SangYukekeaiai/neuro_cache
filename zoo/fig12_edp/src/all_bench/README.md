@@ -4,7 +4,7 @@ The driver starts from the production manifest and
 [canonical kept-layer scope](../../docs/workload_layer_scope.md): 559 feasible
 architecture/layer pairs plus six infeasible schedules, across eight benchmarks.
 Each feasible case produces spad/cacheA/cacheB rows through the mandatory
-[archx model](../../../archx/zoo/snn_edp/README.md). No historical case reuse or
+[archx model](../../../snn_edp/README.md). No historical case reuse or
 snapshot allowlist is part of preparation. A completed receipt must match the
 current table, code, configs and binaries exactly to be resumed.
 
@@ -45,7 +45,7 @@ PYTHONPATH=.:src conda run -n fig12-archx python -B -m pytest -q -p no:cacheprov
 These tests use synthetic receipt data and the canonical schedule manifest;
 they do not depend on completed experiment outputs. The model's independent
 15-row reference and five minimal simulator-input sets live under
-`../../../archx/zoo/snn_edp/`. Count and pricing artifacts stay beside each sample
+`../../../snn_edp/`. Count and pricing artifacts stay beside each sample
 folder in `archx_artifacts/<sample>/`, outside receipt file sets.
 
 `../../t88_deletion_manifest.json` points to the archival manifest and tars.

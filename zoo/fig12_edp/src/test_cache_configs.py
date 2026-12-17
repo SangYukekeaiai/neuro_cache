@@ -5,10 +5,10 @@ import sys
 from pathlib import Path
 from zoo.fig12_edp.src.energy_driver import MODEL_ROOT, CACHE_CONFIGS
 
-ROOT = MODEL_ROOT / "characterization"
+ROOT = MODEL_ROOT / "inputs" / "characterization"
 sys.path.insert(0, str(ROOT))
 import energy_harvest as harvest
-ARCHX = MODEL_ROOT.parents[1]
+ARCHX = MODEL_ROOT.parent / "archx"
 
 
 def test_config_geometry_matches_energy_hardware(tmp_path):

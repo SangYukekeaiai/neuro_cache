@@ -126,3 +126,8 @@ zoo/fig12_edp/demo/all_bench/caption.txt
 zoo/fig12_edp/demo/all_bench/figures/
 zoo/fig12_edp/demo/all_bench/mplconfig/
 zoo/fig12_edp/demo/all_bench/tmp/
+# zoo/snn_edp: its JSON and YAML files are inputs and records; the model writes runs and API checkpoints
+!zoo/snn_edp/**/*.json
+!zoo/snn_edp/**/*.yaml
+zoo/snn_edp/results/runs/
+zoo/snn_edp/inputs/fixtures/archx_artifacts/

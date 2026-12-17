@@ -11,7 +11,7 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
-sys.path.insert(0, str(REPO/'zoo/archx/zoo'))
+sys.path.insert(0, str(REPO/'zoo/snn_edp/src'))
 spec = importlib.util.spec_from_file_location('stokes_stage2', HERE/'stage2.py')
 s = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(s)
@@ -24,7 +24,7 @@ def read_csv(path):
 
 @pytest.fixture
 def archive(tmp_path):
-    source = REPO/'zoo/archx/zoo/snn_edp/runs/spinalflow/fixture_counts'
+    source = REPO/'zoo/snn_edp/results/runs/spinalflow/fixture_counts'
     metadata = s.load(source/'counts.json')
     case = metadata['identity']
     root = tmp_path/'stage1'; root.mkdir()
@@ -51,7 +51,7 @@ def archive(tmp_path):
 def test_real_price_process_counts_unchanged_and_terminal_oom_visible(archive, tmp_path, monkeypatch):
     root, stage1_output, case, failed = archive
     before = s.count_snapshot(stage1_output)
-    source = REPO/'zoo/archx/zoo/snn_edp/runs/spinalflow/fixture_counts'
+    source = REPO/'zoo/snn_edp/results/runs/spinalflow/fixture_counts'
     source_before = {str(p):s.digest(p) for p in source.rglob('*') if p.is_file()}
     from snn_edp import run, model
     def forbidden(*args, **kwargs): raise AssertionError('Stage 2 invoked a counting callback')
@@ -76,7 +76,7 @@ def test_real_price_process_counts_unchanged_and_terminal_oom_visible(archive, t
         assert all(kwargs['env'][name] == '1' for name in s.THREAD_ENV)
         return original_popen(argv, **kwargs)
     monkeypatch.setattr(s.subprocess, 'Popen', popen)
-    table = REPO/'zoo/archx/zoo/snn_edp/characterization/energy_table_dummy.json'
+    table = REPO/'zoo/snn_edp/inputs/characterization/energy_table_dummy.json'
     output = tmp_path/'stage2'
     coverage = s.run(root, table, output, confirmed_drained=True)
     assert len(calls) == 1
@@ -151,7 +151,7 @@ def test_corrupt_checkpoint_excluded_without_price(archive, tmp_path, monkeypatc
     (output/s.key(case)/'sample_00000/counts/counts.json').write_text('{}')
     def forbidden(*args, **kwargs): raise AssertionError('corrupt checkpoint was priced')
     monkeypatch.setattr(s, 'price_case', forbidden)
-    table = REPO/'zoo/archx/zoo/snn_edp/characterization/energy_table_dummy.json'
+    table = REPO/'zoo/snn_edp/inputs/characterization/energy_table_dummy.json'
     result = s.run(root, table, tmp_path/'stage2', confirmed_drained=True)
     assert result['result_rows'] == 0 and result['report_complete'] is False
     assert result['case_states'][s.key(case)] == 'failed'
@@ -166,7 +166,7 @@ def test_all_saved_artifacts_snapshotted_and_mutation_blocks_collection(archive,
         extra.write_text('changed')
         raise RuntimeError('failed pricing test')
     monkeypatch.setattr(s, 'price_case', mutate)
-    table = REPO/'zoo/archx/zoo/snn_edp/characterization/energy_table_dummy.json'
+    table = REPO/'zoo/snn_edp/inputs/characterization/energy_table_dummy.json'
     dest = tmp_path/'stage2'
     with pytest.raises(ValueError, match='changed during pricing'):
         s.run(root, table, dest, confirmed_drained=True)
@@ -202,7 +202,7 @@ def test_progress_every_25_cases_is_flushed(archive, tmp_path, monkeypatch):
     messages = []
     monkeypatch.setattr('builtins.print', lambda message, **kwargs:
                         messages.append((json.loads(message), kwargs.get('flush'))))
-    table = REPO/'zoo/archx/zoo/snn_edp/characterization/energy_table_dummy.json'
+    table = REPO/'zoo/snn_edp/inputs/characterization/energy_table_dummy.json'
     result = s.run(root, table, tmp_path/'stage2', confirmed_drained=True)
     assert [message['finished_cases'] for message, _ in messages] == [25,26]
     assert all(flushed is True for _, flushed in messages)
@@ -212,7 +212,7 @@ def test_progress_every_25_cases_is_flushed(archive, tmp_path, monkeypatch):
 
 def test_default_profile_matches_explicit_dummy(archive, tmp_path):
     root, _, _, _ = archive
-    table = REPO/'zoo/archx/zoo/snn_edp/characterization/energy_table_dummy.json'
+    table = REPO/'zoo/snn_edp/inputs/characterization/energy_table_dummy.json'
     implicit, explicit = tmp_path/'default', tmp_path/'explicit_dummy'
     baseline = s.run(root, table, implicit, confirmed_drained=True)
     requested = s.run(root, table, explicit, confirmed_drained=True, pricing_profile='dummy')
@@ -230,7 +230,7 @@ def test_default_profile_matches_explicit_dummy(archive, tmp_path):
 @pytest.fixture
 def ng45_table():
     # Synthetic provenance/values exercise the coordinator contract, not characterization.
-    model = REPO/'zoo/archx/zoo/snn_edp'
+    model = REPO/'zoo/snn_edp/inputs'
     table = s.load(model/'characterization/energy_table_dummy.json')
     baseline = s.load(model/'energy_table.json')
     excluded = set(s.load(model/'characterization/pricing_policy.json')['excluded_operations'])
@@ -246,7 +246,7 @@ def ng45_table():
 
 def test_ng45_uses_supplied_prices_and_labels_without_mutating_checkpoints(archive, tmp_path, ng45_table):
     root, stage1_output, case, _ = archive
-    original_table = REPO/'zoo/archx/zoo/snn_edp/characterization/energy_table_dummy.json'
+    original_table = REPO/'zoo/snn_edp/inputs/characterization/energy_table_dummy.json'
     original_sha = s.digest(original_table)
     before = s.count_snapshot(stage1_output)
     baseline_dir = tmp_path/'dummy'
@@ -335,7 +335,7 @@ def test_unknown_profile_rejected_before_output(archive, tmp_path):
 @pytest.mark.parametrize('table_name', ['energy_table.json', 'characterization/energy_table_dummy.json'])
 def test_ng45_rejects_default_and_dummy_before_any_pricing(archive, tmp_path, monkeypatch, table_name):
     root, _, _, _ = archive
-    table = REPO/'zoo/archx/zoo/snn_edp'/table_name
+    table = REPO/'zoo/snn_edp/inputs'/table_name
     output = tmp_path/'rejected'
     def forbidden(*args, **kwargs): raise AssertionError('invalid NG45 table reached pricing')
     monkeypatch.setattr(s, 'price_case', forbidden)
@@ -376,7 +376,7 @@ def saved_price_response(archive, tmp_path, monkeypatch):
     _, stage1_output, case, _ = archive
     counts = stage1_output/s.key(case)/'sample_00000/counts'
     metadata = s.load(counts/'counts.json')
-    table = REPO/'zoo/archx/zoo/snn_edp/characterization/energy_table_dummy.json'
+    table = REPO/'zoo/snn_edp/inputs/characterization/energy_table_dummy.json'
     sha = s.digest(table)
     output = tmp_path/'saved_price_response'
     directory = output/'cases'/s.key(case)/'sample_00000'/sha

@@ -2,7 +2,7 @@
 
 `run.py` generates one weight stream per selected sample, saves its record count,
 runs NoC/event timing and both cache configurations, then calls the mandatory
-[archx energy model](../archx/zoo/snn_edp/README.md). Three result rows are
+[archx energy model](../snn_edp/README.md). Three result rows are
 committed before the transient stream is deleted. Pending characterization is
 zero plus explicit incomplete reasons; time uses 500 MHz by default.
 

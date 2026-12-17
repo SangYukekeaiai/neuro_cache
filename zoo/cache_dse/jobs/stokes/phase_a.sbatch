@@ -35,7 +35,7 @@ export TBB_NUM_THREADS=1
 export GOTO_NUM_THREADS=1
 export ARCHX_DISABLE_PERFORMANCE_CACHE=1
 export PYTHONDONTWRITEBYTECODE=1
-export PYTHONPATH="$REPO:$REPO/src:$REPO/zoo/archx/zoo"
+export PYTHONPATH="$REPO:$REPO/src:$REPO/zoo/snn_edp/src"
 export LD_LIBRARY_PATH="$STAGE/env/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export TMPDIR="/dev/shm/t71-phase-a-${SLURM_JOB_ID}_${SLURM_ARRAY_TASK_ID}"
 mkdir -p "$TMPDIR"

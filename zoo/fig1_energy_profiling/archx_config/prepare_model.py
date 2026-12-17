@@ -4,7 +4,7 @@ import yaml
 
 
 def main():
-    source = load(BACKEND/'zoo/snn_edp/hardware.json')
+    source = load(REPO/'zoo/snn_edp/inputs/hardware.json')
     segments = load(ROOT/'inputs/configs/segment_map.json')['local_operations']
     manifest = load(ROOT/'inputs/configs/arch_manifest.json')
     variants = {}; inventory = {}
@@ -48,7 +48,7 @@ def main():
         inventory[variant] = {k.rsplit('.',1)[0]: {'instances':s['instances'], 'segment':s['inventory_segment'], 'query':s['query']}
                               for k,s in rows.items()}
     save(ROOT/'archx_config/hardware.json', {'variants':variants,
-        'source_hardware_sha256':digest(BACKEND/'zoo/snn_edp/hardware.json'),
+        'source_hardware_sha256':digest(REPO/'zoo/snn_edp/inputs/hardware.json'),
         'state_contract':'zero added dynamic state-SRAM accesses; fixed provisions contribute area/leakage once',
         'gustavsnn_contract':'one HO stream, eight COUT lanes, one detector, no two-stream merger'})
     manifest['energy_inventory'] = inventory

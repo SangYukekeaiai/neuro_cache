@@ -25,29 +25,29 @@ def fitting_case(pending, entries, free_gib):
 
 
 def fixture_gate(root, cfg):
-    from snn_edp.model import HERE as model, ARCHES, load, digest
+    from snn_edp.model import INPUTS, RESULTS, ARCHES, load, digest
     from snn_edp.run import count
     from snn_edp.pricing import price
     from snn_edp.verify import close, retired_reference
     import archx
     print('archx.__file__='+archx.__file__, flush=True)
     assert Path(archx.__file__).resolve().is_relative_to(cfg['repo']/'zoo/archx/src')
-    reference = model/'reference_t84_results.csv'
-    manifest = load(model/'fixtures/manifest.json')
+    reference = RESULTS/'reference_t84_results.csv'
+    manifest = load(INPUTS/'fixtures/manifest.json')
     assert digest(reference) == manifest['reference_sha256']
     refs = list(csv.DictReader(reference.open()))
     rows = terms = 0
     worst = term_worst = 0.0
     for arch in ARCHES:
-        case = model/'fixtures'/arch
+        case = INPUTS/'fixtures'/arch
         for name, expected in manifest['cases'][arch]['files'].items():
             assert digest(case/name) == expected
         counts = root/'gate'/arch/'counts'
         if not (counts/'manifest.json').exists():
             count(case, counts)
-        for row in price(counts, model/'energy_table.json', root/'gate'/arch/'priced'):
+        for row in price(counts, INPUTS/'energy_table.json', root/'gate'/arch/'priced'):
             ref = retired_reference(next(r for r in refs if r['arch'] == arch and r['arm'] == row['arm']),
-                                    arch, model/'energy_table.json')
+                                    arch, INPUTS/'energy_table.json')
             for field in ('E_dyn_nJ', 'E_leak_nJ', 'T_s', 'EDP_nJ_s', 'area_mm2', 'total_cycles',
                           'E_core_dyn_nJ', 'E_chain_reference_nJ'):
                 worst = max(worst, close(row[field], ref[field], arch+'/'+field))
@@ -62,7 +62,7 @@ def fixture_gate(root, cfg):
     assert rows == 15 and terms == 386
     result = {'passed': True, 'rows': rows, 'terms': terms, 'max_total_relative_error': worst,
               'max_term_relative_error': term_worst, 'archx_file': archx.__file__,
-              'reference_sha256': digest(reference), 'table_sha256': digest(model/'energy_table.json'),
+              'reference_sha256': digest(reference), 'table_sha256': digest(INPUTS/'energy_table.json'),
               'host': os.uname().nodename, 'job': os.environ.get('SLURM_JOB_ID'),
               'native_hashes': {k: worker.digest(cfg[k]) for k in ('cachesim', 'eventsim')},
               'finished_unix': time.time()}
@@ -224,7 +224,7 @@ def main():
             state.update(phase='counts_partial' if state.get('deferred_to_batch') else 'counts_ready', active_cases=[])
             worker.save(state_path, state)
             return
-        table = cfg['repo']/'zoo/archx/zoo/snn_edp/characterization/energy_table_nangate45.json'
+        table = cfg['repo']/'zoo/snn_edp/inputs/characterization/energy_table_nangate45.json'
         assert worker.digest(table) == campaign.TABLE_SHA
         state.update(phase='pricing', active_cases=[])
         worker.save(root/f'sample_{args.sample:03d}_status.json', state)

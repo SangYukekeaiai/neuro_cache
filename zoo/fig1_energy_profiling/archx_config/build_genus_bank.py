@@ -80,7 +80,7 @@ def main():
                   'num_instances': 1, 'interpolation': 'linear'}
         with (directory/f'{family}.csv').open('w', newline='') as stream:
             writer = csv.DictWriter(stream, fieldnames=list(values)); writer.writeheader(); writer.writerow(values)
-    audit_path = REPO/'zoo/archx/zoo/snn_edp/characterization/STRUCTURAL_AUDIT.json'
+    audit_path = REPO/'zoo/snn_edp/inputs/characterization/STRUCTURAL_AUDIT.json'
     all_vectors = json.loads(audit_path.read_text())['quantified_composition']['operations']
     vectors = {k:v for k,v in all_vectors.items() if k.split('.')[0] in ('ptb', 'loas', 'gustavsnn')}
     basics = {v: primitive(v) for v in sorted({p for r in vectors.values() for p in r['primitive_counts']})}

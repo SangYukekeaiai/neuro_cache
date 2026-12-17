@@ -45,7 +45,7 @@ Sans, and prints which one it used.
   which `plot.py` takes the energy-delay product. These are results of the
   campaign, read in place.
 - `examples/arch/campaign.yaml`, `examples/node_mapspace/campaign/` and
-  `zoo/archx/zoo/snn_edp/characterization/`, from which the shared code
+  `zoo/snn_edp/inputs/characterization/`, from which the shared code
   derives the roofs when `run.py` runs.
 
 ## Where the results land

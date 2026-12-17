@@ -2,7 +2,7 @@
 
 Grounded in the fig12_edp campaign (zoo/fig12_edp/docs/{workflow,
 input_trace_and_layers, workload_layer_scope, noc_dram_energy}.md and
-zoo/archx/zoo/snn_edp/CONFIGURATION.md). `\figplaceholder` marks unfinished
+zoo/snn_edp/docs/CONFIGURATION.md). `\figplaceholder` marks unfinished
 figures. TODO markers flag numbers to pin before submission.
 
 ```latex

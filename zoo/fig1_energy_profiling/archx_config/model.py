@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parents[1]
 BACKEND = REPO/'zoo/archx'
 sys.path.insert(0, str(BACKEND/'src'))
-sys.path.insert(0, str(BACKEND/'zoo'))
+sys.path.insert(0, str(REPO/'zoo/snn_edp/src'))
 import archx
 from snn_edp.model import evaluate
 if not Path(archx.__file__).resolve().is_relative_to(BACKEND/'src'):

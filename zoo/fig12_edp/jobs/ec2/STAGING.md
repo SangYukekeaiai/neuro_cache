@@ -14,7 +14,7 @@ build commands below run **only in the separate rented-host checkout**.
    will be explicitly skipped, not called complete. No GPU or Slurm is needed.
 
 2. Transfer one consistent `neuro_cache_wcache/` checkout, including its
-   vendored `zoo/archx/` backend and `zoo/archx/zoo/snn_edp/` model/table, plus the capture tree (~33 GB),
+   vendored `zoo/archx/` backend and `zoo/snn_edp/` model/table, plus the capture tree (~33 GB),
    production cache configs from `zoo/fig12_edp/configs/`, and release schedule archive. For example,
    from Delta after setting `RENTED` to the chosen host (not executed here):
 
@@ -66,9 +66,9 @@ build commands below run **only in the separate rented-host checkout**.
 
    No archx source is fetched or transferred separately. See
    [VENDOR.md](../../../archx/VENDOR.md) for build prerequisites. The model defaults
-   to `zoo/archx/zoo/snn_edp`; `SNN_EDP_MODEL_ROOT` is an explicit override.
+   to `zoo/snn_edp`; `SNN_EDP_MODEL_ROOT` is an explicit override.
    Both entry points pin `zoo/archx/src` as their backend. Update the configured
-   `energy_table` to `zoo/archx/zoo/snn_edp/energy_table.json`.
+   `energy_table` to `zoo/snn_edp/inputs/energy_table.json`.
 
    Set `plot_command` to `["conda","run","--no-capture-output","-n",
    "fig12-archx","python","-B"]`. An existing Python 3.12 venv is also supported:

@@ -80,7 +80,7 @@ def configure(path):
     if cfg['output_root'].is_relative_to(cfg['scratch_root']) or cfg['scratch_root'].is_relative_to(cfg['output_root']):
         raise ValueError('durable output and scratch must be separate trees')
     sys.path[:0] = [str(repo/'src'), str(repo/'zoo/fig12_edp/src'),
-                   str(repo/'zoo/fig12_edp/src/counts'), str(repo/'zoo/archx/zoo')]
+                   str(repo/'zoo/fig12_edp/src/counts'), str(repo/'zoo/snn_edp/src')]
     os.environ.update(THREAD_ENV)
     os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
     os.environ['PYTHONPATH'] = os.pathsep.join(sys.path[:4])
@@ -163,8 +163,8 @@ def inputs(cfg, case):
             and p.suffix in ('.py', '.cpp', '.h', '.hpp')
             and not {'build', 'tests', '__pycache__'}.intersection(p.parts)
             and not p.name.startswith('test_'))
-    from snn_edp.model import HERE as model_root, backend_fingerprint
-    source_paths.extend(model_root/p for p in ('__init__.py', 'model.py', 'run.py', 'hardware.json',
+    from snn_edp.model import HERE as model_root, INPUTS, backend_fingerprint
+    source_paths.extend((INPUTS if p == 'hardware.json' else model_root)/p for p in ('__init__.py', 'model.py', 'run.py', 'hardware.json',
         'performance.py', 'designs/snn/description.py', 'interfaces/counts.py', 'runtime/sitecustomize.py'))
     return {'case': case, 'sample': cfg.get('sample', 0), 'files': {name: digest(p) for name, p in files.items()},
             'source': {str(p.relative_to(repo)): digest(p) for p in sorted(set(source_paths))},

@@ -425,7 +425,7 @@ def dispatch(root, script, pricescript):
 
 def price_mode(root, sample):
     output = root/'priced'/f'sample_{sample:03d}'
-    table = worker.REPO/'zoo/archx/zoo/snn_edp/characterization/energy_table_nangate45.json'
+    table = worker.REPO/'zoo/snn_edp/inputs/characterization/energy_table_nangate45.json'
     if HASH(table) != TABLE_SHA: raise ValueError('NG45 table pin changed')
     try:
         stage2.run(root/'work'/f'sample_{sample:03d}', table, output,
@@ -450,7 +450,7 @@ def main():
     from energy_driver import check_cache_configs
     check_cache_configs(*(Path(base['repo'])/base['cache_'+arm] for arm in ('a','b')))
     scientific_files=[Path(__file__), Path(batch.__file__), Path(worker.__file__), Path(stage2.__file__),
-        Path(base['repo'])/'zoo/archx/zoo/snn_edp/characterization/energy_table_nangate45.json']
+        Path(base['repo'])/'zoo/snn_edp/inputs/characterization/energy_table_nangate45.json']
     scientific_hashes={str(p):HASH(p) for p in scientific_files}
     if HASH(scientific_files[-1]) != TABLE_SHA: raise ValueError('NG45 table pin changed')
     if len(entries)!=559: raise ValueError('559 kept cases required')

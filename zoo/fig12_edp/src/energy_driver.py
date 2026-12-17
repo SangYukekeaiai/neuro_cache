@@ -6,25 +6,25 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 MODEL_ROOT = Path(os.environ.get('SNN_EDP_MODEL_ROOT',
-    HERE.parents[1]/'archx/zoo/snn_edp')).resolve()
+    HERE.parents[1]/'snn_edp')).resolve()
 CACHE_CONFIGS = HERE.parent/'configs'
-ENERGY_TABLE = MODEL_ROOT/'energy_table.json'
-if not (MODEL_ROOT/'designs/snn/description.py').is_file():
+ENERGY_TABLE = MODEL_ROOT/'inputs/energy_table.json'
+if not (MODEL_ROOT/'src/snn_edp/designs/snn/description.py').is_file():
     raise FileNotFoundError(f'SNN energy design missing: {MODEL_ROOT}; set SNN_EDP_MODEL_ROOT')
-sys.path.insert(0, str(MODEL_ROOT.parent))
+sys.path.insert(0, str(MODEL_ROOT/'src'))
 from snn_edp import archx_aggregate_case
 import snn_edp
-if Path(snn_edp.__file__).resolve().parent != MODEL_ROOT:
+if Path(snn_edp.__file__).resolve().parent != MODEL_ROOT/'src/snn_edp':
     raise ValueError('loaded snn_edp differs from SNN_EDP_MODEL_ROOT')
 
 
 def scientific_files():
     """Namespaced model sources; prices are fingerprinted separately by callers."""
-    files = {f'snn_edp/{p.relative_to(MODEL_ROOT)}': p
-             for p in MODEL_ROOT.rglob('*.py')
-             if not {'runs', 'fixtures', 'characterization'}.intersection(p.relative_to(MODEL_ROOT).parts)
+    files = {f'snn_edp/{p.relative_to(MODEL_ROOT/"src/snn_edp")}': p
+             for p in (MODEL_ROOT/'src/snn_edp').rglob('*.py')
+             if not {'runs', 'fixtures', 'characterization'}.intersection(p.relative_to(MODEL_ROOT/'src/snn_edp').parts)
              and not p.name.startswith('test_')}
-    files['snn_edp/hardware.json'] = MODEL_ROOT/'hardware.json'
+    files['snn_edp/hardware.json'] = MODEL_ROOT/'inputs/hardware.json'
     return files
 
 

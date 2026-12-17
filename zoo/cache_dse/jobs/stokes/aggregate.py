@@ -192,7 +192,7 @@ def main() -> None:
     if manifest.get("schema") != "stokes_cache_dse_manifest/v1":
         raise SystemExit(f"unsupported manifest schema: {manifest.get('schema')!r}")
     table = load(Path(manifest["energy_table"]))
-    hardware = load(Path(manifest["repo"]) / "zoo/archx/zoo/snn_edp/hardware.json")
+    hardware = load(Path(manifest["repo"]) / "zoo/snn_edp/inputs/hardware.json")
     hardware_operations = frozenset(
         key for key, spec in hardware.items()
         if (key.startswith("cache.") or key in {"shared.ddr4.read", "shared.ddr4_io.byte",

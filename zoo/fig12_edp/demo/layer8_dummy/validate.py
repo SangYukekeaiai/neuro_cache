@@ -13,7 +13,7 @@ from snn_edp import model
 
 def main():
     output=HERE.parent/'all_bench'
-    table=MODEL_ROOT/'characterization/energy_table_dummy.json'
+    table=MODEL_ROOT/'inputs/characterization/energy_table_dummy.json'
     inputs=common.current_inputs(); inputs['table']=common.demo.digest(table)
     index=[]; rows=[]
     record_keys={'spinalflow':'R','ptb':'B','loas':'B','gustavsnn':'R_g','prosperity':'R_p'}

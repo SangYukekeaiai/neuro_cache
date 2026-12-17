@@ -171,7 +171,7 @@ def run_case(manifest: dict[str, Any], case: dict[str, Any], force: bool) -> str
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     env["ARCHX_DISABLE_PERFORMANCE_CACHE"] = "1"
     env["PYTHONPATH"] = os.pathsep.join(
-        str(path) for path in (repo, repo / "src", repo / "zoo/archx/zoo")
+        str(path) for path in (repo, repo / "src", repo / "zoo/snn_edp/src")
     )
     base_tmp = Path(env.get("TMPDIR", "/dev/shm"))
     base_tmp.mkdir(parents=True, exist_ok=True)

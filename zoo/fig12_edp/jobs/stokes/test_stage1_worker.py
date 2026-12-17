@@ -14,7 +14,7 @@ import pytest
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
 sys.path[:0] = [str(REPO/'src'), str(REPO/'zoo/fig12_edp/src'),
-               str(REPO/'zoo/fig12_edp/src/counts'), str(REPO/'zoo/archx/zoo')]
+               str(REPO/'zoo/fig12_edp/src/counts'), str(REPO/'zoo/snn_edp/src')]
 spec = importlib.util.spec_from_file_location('stage1_worker', HERE/'stage1_worker.py')
 w = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(w)
@@ -80,7 +80,7 @@ def test_no_pricing_entrypoint_or_table_in_worker():
 def pipeline_fixture(tmp_path, monkeypatch, request):
     from snn_edp import model
     from nocsim import driver
-    source = model.HERE/'fixtures/spinalflow'
+    source = model.INPUTS/'fixtures/spinalflow'
     case = w.load(source/'case.json')
     cfg = {'repo': REPO, 'capture_root': tmp_path/'capture', 'schedule_cache': tmp_path/'schedules',
            'output_root': tmp_path/'durable', 'scratch_root': tmp_path/'scratch',

@@ -42,7 +42,7 @@ DEFAULT_ROWS_DIR = Path(
     "/work/hdd/bebv/yyu9/neuro_cache_figs_20261116/fig12_edp/stokes/"
     "full500_rows_fetch_20261116/rows"
 )
-DEFAULT_ARCHX_DIR = Path(__file__).resolve().parents[1] / "archx" / "zoo" / "snn_edp" / "characterization"
+DEFAULT_ARCHX_DIR = Path(__file__).resolve().parents[1] / "snn_edp" / "inputs" / "characterization"
 DEFAULT_MAPSPACE_DIR = Path(__file__).resolve().parents[2] / "examples" / "node_mapspace" / "campaign"
 
 EXTRACT_FIELDS = [

@@ -8,12 +8,12 @@ from snn_edp.model import load
 
 def test_external_case_uses_the_standalone_api(tmp_path):
     assert driver.archx_aggregate_case is archx_aggregate_case
-    source = driver.MODEL_ROOT/'fixtures/spinalflow'
+    source = driver.MODEL_ROOT/'inputs/fixtures/spinalflow'
     case = tmp_path/'external/sample_00000'
     shutil.copytree(source, case)
     original = {str(p.relative_to(case)): p.read_bytes() for p in case.rglob('*') if p.is_file()}
     actual = driver.archx_aggregate_case('spinalflow', case, driver.ENERGY_TABLE)
-    expected = load(driver.MODEL_ROOT/'runs/spinalflow/fixture_priced/result.json')['rows']
+    expected = load(driver.MODEL_ROOT/'results/runs/spinalflow/fixture_priced/result.json')['rows']
     for row, ref in zip(actual, expected):
         for field in ('total_cycles','T_s','E_dyn_nJ','E_leak_nJ','EDP_nJ_s','area_mm2','breakdown'):
             assert row[field] == ref[field]
@@ -34,6 +34,6 @@ def test_default_model_and_backend_use_vendor():
     from pathlib import Path
     import archx
     import snn_edp
-    assert driver.MODEL_ROOT == driver.HERE.parents[1]/'archx/zoo/snn_edp'
+    assert driver.MODEL_ROOT == driver.HERE.parents[1]/'snn_edp'
     assert Path(archx.__file__).resolve() == driver.HERE.parents[1]/'archx/src/archx/__init__.py'
     assert snn_edp.BACKEND_ROOT == driver.HERE.parents[1]/'archx'

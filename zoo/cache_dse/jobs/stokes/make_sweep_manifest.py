@@ -256,7 +256,7 @@ def main() -> None:
     trace_root = Path(args.trace_root).expanduser().resolve()
     args.output_root = args.output_root or str(trace_root / "cache_dse")
     args.binary = args.binary or str(repo / "zoo/fig12_edp/demo/native_build/cachesim_run")
-    args.energy_table = args.energy_table or str(repo / "zoo/archx/zoo/snn_edp/characterization/energy_table_nangate45.json")
+    args.energy_table = args.energy_table or str(repo / "zoo/snn_edp/inputs/characterization/energy_table_nangate45.json")
     args.manifest = args.manifest or str(Path(args.output_root) / "manifest.json")
     manifest = build(args)
     atomic_json(Path(args.manifest).expanduser().resolve(), manifest)

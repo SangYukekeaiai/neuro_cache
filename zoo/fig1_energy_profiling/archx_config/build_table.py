@@ -7,7 +7,7 @@ import yaml
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-MODEL = ROOT.parents[1]/'zoo/archx/zoo/snn_edp'
+MODEL = ROOT.parents[1]/'zoo/snn_edp/inputs'
 
 
 def load(path):

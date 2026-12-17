@@ -84,7 +84,7 @@ export MPLCONFIGDIR="$STAGE/stage2_mplconfig"
 "$CONDA" run --no-capture-output -p "$STAGE/env" python -B \
   zoo/fig12_edp/jobs/stokes/stage2.py \
   --stage1-root "$STAGE/stage1" \
-  --table "$REPO/zoo/archx/zoo/snn_edp/characterization/energy_table_dummy.json" \
+  --table "$REPO/zoo/snn_edp/inputs/characterization/energy_table_dummy.json" \
   --output "$STAGE/stage2" --workers 2 --confirmed-drained
 "$CONDA" run --no-capture-output -p "$STAGE/env" python -B \
   zoo/fig12_edp/jobs/stokes/plot.py \
@@ -127,7 +127,7 @@ simulator or event-count model runs:
 ```bash
 "$CONDA" run --no-capture-output -p "$STAGE/env" python -B zoo/fig12_edp/jobs/stokes/stage2.py \
   --stage1-root "$STAGE/stage1" \
-  --table "$REPO/zoo/archx/zoo/snn_edp/characterization/energy_table_nangate45.json" \
+  --table "$REPO/zoo/snn_edp/inputs/characterization/energy_table_nangate45.json" \
   --output "$STAGE/stage2_ng45" --workers 2 --confirmed-drained --pricing-profile nangate45
 "$CONDA" run --no-capture-output -p "$STAGE/env" python -B zoo/fig12_edp/jobs/stokes/plot.py \
   --input "$STAGE/stage2_ng45/whole_model_ng45.csv" \
@@ -137,6 +137,6 @@ simulator or event-count model runs:
 The profile writes `results_ng45.csv` and `whole_model_ng45.csv`, plus count-file
 hash inventories before and after pricing. The two overview figures carry the
 mixed-technology caveat and table SHA. Latency remains count-derived and
-unchanged. [Pricing sources and substitutions](../../../archx/zoo/snn_edp/characterization/NANGATE45.md)
+unchanged. [Pricing sources and substitutions](../../../snn_edp/inputs/characterization/NANGATE45.md)
 document the interim assumptions. All pricing profiles preserve missing-group
 hatches and prohibit partial whole-model bars.

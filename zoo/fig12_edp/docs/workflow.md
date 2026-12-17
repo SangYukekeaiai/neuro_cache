@@ -1,10 +1,10 @@
 # Fig. 12 workflow
 
 The energy model is the programmatic archx description in
-[`/u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp`](../../archx/zoo/snn_edp/README.md). Its complete hardware
+[`/u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp`](../../snn_edp/README.md). Its complete hardware
 mapping and performance settings are in
-[CONFIGURATION.md](../../archx/zoo/snn_edp/CONFIGURATION.md); a concrete case with
-full paths is in [WORKED_EXAMPLE.md](../../archx/zoo/snn_edp/WORKED_EXAMPLE.md).
+[CONFIGURATION.md](../../snn_edp/docs/CONFIGURATION.md); a concrete case with
+full paths is in [WORKED_EXAMPLE.md](../../snn_edp/docs/WORKED_EXAMPLE.md).
 A step-by-step breakdown of both models, traced end to end on one real case
 with every intermediate number, is in [model_walkthrough.md](model_walkthrough.md).
 
@@ -14,7 +14,7 @@ with every intermediate number, is in [model_walkthrough.md](model_walkthrough.m
 3. Derive analytic counts and next-layer output density into `counts.json`.
 4. Run NoC/event simulation into `noc/result.json`, and both fixed cache
    configurations into `cache_a.csv` and `cache_b.csv`.
-5. Stage A: archx compiles `designs/snn/description.py`, executes its native performance
+5. Stage A: archx compiles `src/snn_edp/designs/snn/description.py`, executes its native performance
    models on those saved files, and saves counted event-graph checkpoints.
    Counts include pending modules and have no dependency on prices.
 6. Stage B: bind a versioned metric table to the saved graphs and use archx
@@ -35,9 +35,9 @@ outputs. The purge manifest and archives are linked by
 update or a model validation command.
 
 The thin caller is `../src/energy_driver.py`. It resolves `SNN_EDP_MODEL_ROOT`
-(or the in-repo `zoo/archx/zoo/snn_edp` design), then passes the completed counter
+(or the in-repo `zoo/snn_edp` design), then passes the completed counter
 directory and table path to the zoo API. The authoritative saved-counter
-interface is [the zoo README](../../archx/zoo/snn_edp/README.md#saved-counter-interface).
+interface is [the zoo README](../../snn_edp/README.md#saved-counter-interface).
 Cache simulator configs are in `../configs/`; model hardware, unit table and
 characterization recipes belong to the zoo design. Model source fingerprints
 are namespaced separately from this repository’s driver sources.
@@ -46,7 +46,7 @@ Backend setup and import pinning are described in
 [the vendor note](../../archx/VENDOR.md). Stage A (`snn_edp.run count`) needs no
 energy table. Stage B (`snn_edp.run price`) can run in a later process with the
 counter directory absent, binding a new table to the unchanged checkpoint.
-The [two commands](../../archx/zoo/snn_edp/README.md#independent-count-and-price-commands)
+The [two commands](../../snn_edp/README.md#independent-count-and-price-commands)
 are the supported synthesis-update path; no performance simulation is repeated.
 
 ## Named temporary weight trace
@@ -62,4 +62,4 @@ trace remains identifiable after the WCTS file is deleted. The pipeline commits
 `result.json` before deleting the trace. No captured input is changed.
 
 For hardware/event/formula inspection use the
-[manual check map](../../archx/zoo/snn_edp/docs/manual_check_map.md).
+[manual check map](../../snn_edp/docs/manual_check_map.md).

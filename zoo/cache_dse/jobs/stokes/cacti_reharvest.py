@@ -33,7 +33,7 @@ def save(path: Path, value: Any) -> None:
 
 
 def harvest_one(repo: Path, output_dir: Path, name: str, geometry: dict[str, Any]) -> dict[str, Any]:
-    sys.path[:0] = [str(repo / "zoo/archx/zoo"), str(repo / "zoo/archx/src"), str(repo / "src")]
+    sys.path[:0] = [str(repo / "zoo/snn_edp/src"), str(repo / "zoo/archx/src"), str(repo / "src")]
     from archx.interface.cacti_fn.cacti_fn import query
 
     output_dir.mkdir(parents=True, exist_ok=True)
