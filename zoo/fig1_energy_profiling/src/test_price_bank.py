@@ -2,8 +2,11 @@
 import importlib.util
 import json
 from pathlib import Path
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT.parent / 'common'))
+from energy_tables import table_path
 spec = importlib.util.spec_from_file_location('fig1_build_table', ROOT/'archx_config/build_table.py')
 builder = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(builder)
@@ -11,12 +14,12 @@ spec.loader.exec_module(builder)
 
 def test_committed_table_matches_banks():
     rebuilt, _, _ = builder.build()
-    assert rebuilt == json.loads((ROOT/'archx_config/energy_table_asap7_syn.json').read_text())
+    assert rebuilt == json.loads(table_path('asap7_syn').read_text())
     assert len(rebuilt['variants']) == 12
 
 
 def test_state_and_logic_prices_fixed_across_sweep():
-    table = json.loads((ROOT/'archx_config/energy_table_asap7_syn.json').read_text())
+    table = json.loads(table_path('asap7_syn').read_text())
     fixed = json.loads((ROOT/'inputs/configs/arch_manifest.json').read_text())['state_buffers']['fixed_capacity_bytes']
     for arch in ('loas', 'ptb', 'gustavsnn'):
         base = table['variants'][arch+'/256k']['operations']

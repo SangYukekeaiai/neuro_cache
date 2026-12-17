@@ -6,6 +6,8 @@ from pathlib import Path
 import sys
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parents[1]/'src'))
+sys.path.insert(0,str(HERE.parents[2]/'common'))
+from energy_tables import table_path
 from all_bench import common
 from energy_driver import MODEL_ROOT
 from snn_edp import model
@@ -13,7 +15,7 @@ from snn_edp import model
 
 def main():
     output=HERE.parent/'all_bench'
-    table=MODEL_ROOT/'inputs/characterization/energy_table_dummy.json'
+    table=table_path('dummy', repo=MODEL_ROOT.parents[1])
     inputs=common.current_inputs(); inputs['table']=common.demo.digest(table)
     index=[]; rows=[]
     record_keys={'spinalflow':'R','ptb':'B','loas':'B','gustavsnn':'R_g','prosperity':'R_p'}

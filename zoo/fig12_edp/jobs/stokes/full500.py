@@ -14,6 +14,8 @@ from datetime import datetime
 import stage1_worker as worker
 import stage2
 import full500_batch as batch
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]/'common'))
+from energy_tables import table_path
 
 TABLE_SHA = '2d8e4ea0b0f836a547ee6ec9301bff004928a8b19814aeb007f102afdc8295a3'
 TERMINAL = {'COMPLETED', 'FAILED', 'TIMEOUT', 'OUT_OF_MEMORY', 'CANCELLED', 'NODE_FAIL', 'BOOT_FAIL', 'PREEMPTED', 'DEADLINE'}
@@ -425,7 +427,7 @@ def dispatch(root, script, pricescript):
 
 def price_mode(root, sample):
     output = root/'priced'/f'sample_{sample:03d}'
-    table = worker.REPO/'zoo/snn_edp/inputs/characterization/energy_table_nangate45.json'
+    table = table_path('nangate45')
     if HASH(table) != TABLE_SHA: raise ValueError('NG45 table pin changed')
     try:
         stage2.run(root/'work'/f'sample_{sample:03d}', table, output,
@@ -450,7 +452,7 @@ def main():
     from energy_driver import check_cache_configs
     check_cache_configs(*(Path(base['repo'])/base['cache_'+arm] for arm in ('a','b')))
     scientific_files=[Path(__file__), Path(batch.__file__), Path(worker.__file__), Path(stage2.__file__),
-        Path(base['repo'])/'zoo/snn_edp/inputs/characterization/energy_table_nangate45.json']
+        table_path('nangate45', repo=Path(base['repo']))]
     scientific_hashes={str(p):HASH(p) for p in scientific_files}
     if HASH(scientific_files[-1]) != TABLE_SHA: raise ValueError('NG45 table pin changed')
     if len(entries)!=559: raise ValueError('559 kept cases required')

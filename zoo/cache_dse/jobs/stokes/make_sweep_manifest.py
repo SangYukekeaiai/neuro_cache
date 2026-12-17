@@ -10,11 +10,14 @@ import json
 import os
 from pathlib import Path
 import struct
+import sys
 from typing import Any
 
 
 KIT = Path(__file__).resolve().parent
 REPO_DEFAULT = KIT.parents[3]
+sys.path.insert(0, str(KIT.parents[2] / "common"))
+from energy_tables import table_path  # noqa: E402
 TRACE_ROOT_DEFAULT = Path.home() / "loas10_20261116"
 ARCH = "loas"
 WORKLOAD = "loas_vgg16_T4_n500"
@@ -256,7 +259,7 @@ def main() -> None:
     trace_root = Path(args.trace_root).expanduser().resolve()
     args.output_root = args.output_root or str(trace_root / "cache_dse")
     args.binary = args.binary or str(repo / "zoo/fig12_edp/demo/native_build/cachesim_run")
-    args.energy_table = args.energy_table or str(repo / "zoo/snn_edp/inputs/characterization/energy_table_nangate45.json")
+    args.energy_table = args.energy_table or str(table_path("nangate45", repo=repo))
     args.manifest = args.manifest or str(Path(args.output_root) / "manifest.json")
     manifest = build(args)
     atomic_json(Path(args.manifest).expanduser().resolve(), manifest)

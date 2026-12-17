@@ -25,9 +25,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT.parent / "common"))
+from energy_tables import table_path  # noqa: E402
 STEPS = (
     ("archx_config/count.py",),
-    ("archx_config/price.py", "--table", ROOT / "archx_config/energy_table_asap7_syn.json"),
+    ("archx_config/price.py", "--table", table_path("asap7_syn")),
     ("src/collect_whole_run_bounds.py",),
     ("archx_config/stage_ab_resnet19.py",),
     ("src/resnet19_collect.py",),

@@ -5,10 +5,13 @@ import hashlib
 import json
 import math
 from pathlib import Path
+import sys
 
 import numpy as np
 
 ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT.parent/'common'))
+from energy_tables import table_path
 SEGMENTS=('compute','on_chip_sram','off_chip_weights','off_chip_other')
 BARS=('128k','256k','512k','1m','ideal')
 ARCHES=('ptb','loas','gustavsnn')
@@ -25,7 +28,7 @@ def write_csv(path, rows):
 
 
 def collect():
-    table_path=ROOT/'archx_config/energy_table_asap7_syn.json';table=load(table_path);table_sha=digest(table_path)
+    table_file=table_path('asap7_syn');table=load(table_file);table_sha=digest(table_file)
     paths=sorted((ROOT/'outputs/priced').glob('*/*/*/sample_*/*/result.json'))
     if len(paths)!=1800:raise ValueError(f'expected 1800 baseline+ideal layer rows, got {len(paths)}')
     groups=defaultdict(list); case_rows=[]; identities=set(); terms=0

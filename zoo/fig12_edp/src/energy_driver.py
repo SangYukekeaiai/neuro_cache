@@ -8,7 +8,9 @@ HERE = Path(__file__).resolve().parent
 MODEL_ROOT = Path(os.environ.get('SNN_EDP_MODEL_ROOT',
     HERE.parents[1]/'snn_edp')).resolve()
 CACHE_CONFIGS = HERE.parent/'configs'
-ENERGY_TABLE = MODEL_ROOT/'inputs/energy_table.json'
+sys.path.insert(0, str(HERE.parents[1]/'common'))
+from energy_tables import DEFAULT_TABLE, table_path
+ENERGY_TABLE = table_path(DEFAULT_TABLE, repo=MODEL_ROOT.parents[1])
 if not (MODEL_ROOT/'src/snn_edp/designs/snn/description.py').is_file():
     raise FileNotFoundError(f'SNN energy design missing: {MODEL_ROOT}; set SNN_EDP_MODEL_ROOT')
 sys.path.insert(0, str(MODEL_ROOT/'src'))

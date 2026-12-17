@@ -1,8 +1,11 @@
 """Use existing dynamic counts and per-case runtime brackets for whole-run ideals."""
 import csv,json,math
+import sys
 from collections import defaultdict
 import numpy as np
 from collect_energy import ROOT,SEGMENTS,BARS,ARCHES,load,save,digest,write_csv,collect
+sys.path.insert(0,str(ROOT.parent/'common'))
+from energy_tables import table_path
 
 ANALYSIS=ROOT/'outputs/self_checks/whole_run_ideal'
 CRITICAL=2.2621571628540993
@@ -31,7 +34,7 @@ def main():
         assert len(sub)==120
         for field in ('ideal_runtime_lower_cycles','ideal_runtime_upper_cycles'):
             assert math.isclose(sum(float(r[field]) for r in sub)/10,float(row[field]),rel_tol=1e-12)
-    table=load(ROOT/'archx_config/energy_table_asap7_syn.json')
+    table=load(table_path('asap7_syn'))
     layers=[];rounding=[];groups=defaultdict(list)
     for path in sorted((ROOT/'outputs/priced').glob('*/*/*/sample_*/*/result.json')):
         row=load(path);arch,size,sample,layer=(row[k] for k in ('arch','size','sample','layer'))

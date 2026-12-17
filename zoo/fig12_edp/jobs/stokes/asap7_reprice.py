@@ -21,8 +21,10 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[2]/'common'))
+from energy_tables import table_path
 ROWS = Path('/work/hdd/bebv/yyu9/neuro_cache_figs_20261116/fig12_edp/stokes/full500_rows_fetch_20261116/rows')
-NEW_TABLE = HERE.parents[2] / 'snn_edp/inputs/characterization/energy_table_asap7_1ghz.json'
+NEW_TABLE = table_path('asap7_1ghz')
 OUT = HERE.parents[1] / 'results' / 'results_asap7_20261116'
 ARCHES = ('spinalflow', 'ptb', 'loas', 'gustavsnn', 'prosperity')
 REL_TOL = 1e-9

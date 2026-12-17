@@ -2,12 +2,15 @@
 import hashlib
 import json
 from pathlib import Path
+import sys
 
 import yaml
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 MODEL = ROOT.parents[1]/'zoo/snn_edp/inputs'
+sys.path.insert(0, str(ROOT.parent/'common'))
+from energy_tables import DEFAULT_TABLE, table_path
 
 
 def load(path):
@@ -36,7 +39,7 @@ def build():
     source_paths = {'logic': HERE/'asap7_genus/logic_prices.json',
                     'memory': HERE/'memory/memory_prices.json',
                     'architectures': ROOT/'inputs/configs/arch_manifest.json',
-                    'hardware': MODEL/'hardware.json', 'dram': MODEL/'energy_table.json'}
+                    'hardware': MODEL/'hardware.json', 'dram': table_path(DEFAULT_TABLE)}
     before = {k: digest(p) for k,p in source_paths.items()}
     logic, memory = load(source_paths['logic']), load(source_paths['memory'])
     hardware, dram = load(source_paths['hardware']), load(source_paths['dram'])

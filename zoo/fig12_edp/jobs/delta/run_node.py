@@ -12,6 +12,8 @@ import time
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import recovery
+sys.path.insert(0, str(HERE.parents[2]/'common'))
+from energy_tables import DEFAULT_TABLE, table_path
 sys.path.insert(0, str(HERE.parent/'stokes'))
 import stage1_worker as worker
 import full500 as campaign
@@ -45,9 +47,9 @@ def fixture_gate(root, cfg):
         counts = root/'gate'/arch/'counts'
         if not (counts/'manifest.json').exists():
             count(case, counts)
-        for row in price(counts, INPUTS/'energy_table.json', root/'gate'/arch/'priced'):
+        for row in price(counts, table_path(DEFAULT_TABLE, repo=cfg['repo']), root/'gate'/arch/'priced'):
             ref = retired_reference(next(r for r in refs if r['arch'] == arch and r['arm'] == row['arm']),
-                                    arch, INPUTS/'energy_table.json')
+                                    arch, table_path(DEFAULT_TABLE, repo=cfg['repo']))
             for field in ('E_dyn_nJ', 'E_leak_nJ', 'T_s', 'EDP_nJ_s', 'area_mm2', 'total_cycles',
                           'E_core_dyn_nJ', 'E_chain_reference_nJ'):
                 worst = max(worst, close(row[field], ref[field], arch+'/'+field))
@@ -62,7 +64,7 @@ def fixture_gate(root, cfg):
     assert rows == 15 and terms == 386
     result = {'passed': True, 'rows': rows, 'terms': terms, 'max_total_relative_error': worst,
               'max_term_relative_error': term_worst, 'archx_file': archx.__file__,
-              'reference_sha256': digest(reference), 'table_sha256': digest(INPUTS/'energy_table.json'),
+              'reference_sha256': digest(reference), 'table_sha256': digest(table_path(DEFAULT_TABLE, repo=cfg['repo'])),
               'host': os.uname().nodename, 'job': os.environ.get('SLURM_JOB_ID'),
               'native_hashes': {k: worker.digest(cfg[k]) for k in ('cachesim', 'eventsim')},
               'finished_unix': time.time()}
@@ -224,7 +226,7 @@ def main():
             state.update(phase='counts_partial' if state.get('deferred_to_batch') else 'counts_ready', active_cases=[])
             worker.save(state_path, state)
             return
-        table = cfg['repo']/'zoo/snn_edp/inputs/characterization/energy_table_nangate45.json'
+        table = table_path('nangate45', repo=cfg['repo'])
         assert worker.digest(table) == campaign.TABLE_SHA
         state.update(phase='pricing', active_cases=[])
         worker.save(root/f'sample_{args.sample:03d}_status.json', state)

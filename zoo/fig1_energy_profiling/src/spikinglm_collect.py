@@ -15,10 +15,13 @@ from collections import defaultdict
 import json
 import math
 from pathlib import Path
+import sys
 
 import numpy as np
 
 from collect_energy import ROOT, SEGMENTS, load, save, digest, write_csv
+sys.path.insert(0, str(ROOT.parent / 'common'))
+from energy_tables import table_path
 
 BARS = ('128k', '256k', '512k', '1m', 'ideal')
 LAYERS = 48
@@ -33,7 +36,7 @@ def term_price(row, key):
 
 
 def main():
-    table_sha = digest(ROOT / 'archx_config/energy_table_asap7_syn.json')
+    table_sha = digest(table_path('asap7_syn'))
     paths = sorted((ROOT / 'outputs/priced_spikinglm').glob('*/*/*/sample_*/*/result.json'))
     if len(paths) != 1920 + 480:
         raise ValueError(f'expected 2400 priced rows, got {len(paths)}')

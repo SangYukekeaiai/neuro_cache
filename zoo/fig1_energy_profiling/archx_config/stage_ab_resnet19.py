@@ -18,10 +18,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 ROOT = HERE.parent
+sys.path.insert(0, str(ROOT.parent / 'common'))
 
 import count as stage_a  # noqa: E402
 import price as stage_b  # noqa: E402
 from loguru import logger  # noqa: E402
+from energy_tables import table_path  # noqa: E402
 
 PER_SIZE = 130  # 13 replayable resnet19 layers x 10 samples
 
@@ -53,7 +55,7 @@ def main():
         stage_a.count(case, output, templates[variant])
         if (i + 1) % 65 == 0:
             print(f'counted {i+1}/{len(cases)}', flush=True)
-    table = HERE / 'energy_table_asap7_syn.json'
+    table = table_path('asap7_syn')
     directories = [p.parent for p in
                    sorted((ROOT / 'outputs/archx_counts_resnet19').glob(
                        pattern.replace('receipt', 'manifest')))]

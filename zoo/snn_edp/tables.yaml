@@ -1,0 +1,27 @@
+# The energy tables, by name. `file` is the path from the repository root;
+# `sha256` is the file's hash, checked by zoo/common/test_energy_tables.py.
+# Scripts outside the model package find a table through
+# zoo/common/energy_tables.py: table_path(name).
+#
+# asap7_partial  ASAP7, with 47 entries marked pending-ASAP7-synthesis; the
+#                default of snn_edp and of fig12_edp/src/energy_driver.py
+# nangate45      NanGate 45 nm; the Figure 12 production runs and cache_dse
+# asap7_1ghz     ASAP7 at 1 GHz; fig12_edp/jobs/stokes/asap7_reprice.py
+# dummy          placeholder numbers; the Figure 12 demo and tests
+# asap7_syn      ASAP7 from Genus synthesis; Figure 1 (fig1_energy_profiling)
+
+asap7_partial:
+  file: zoo/snn_edp/inputs/energy_table.json
+  sha256: 8c3589272e2a68dc9b01847be61f2076fb5dbb84eee7a4dc582671da9ff79942
+nangate45:
+  file: zoo/snn_edp/inputs/characterization/energy_table_nangate45.json
+  sha256: 2d8e4ea0b0f836a547ee6ec9301bff004928a8b19814aeb007f102afdc8295a3
+asap7_1ghz:
+  file: zoo/snn_edp/inputs/characterization/energy_table_asap7_1ghz.json
+  sha256: d29939d3fb428f2f26c1d417fd101dec139a910d9e02917be73cce437ff0d5a5
+dummy:
+  file: zoo/snn_edp/inputs/characterization/energy_table_dummy.json
+  sha256: 892e6e2c77b920232f0db0caf81fbd69eb35925f825750e9e1f8cb333c78cbcb
+asap7_syn:
+  file: zoo/fig1_energy_profiling/archx_config/energy_table_asap7_syn.json
+  sha256: cc065634cbce62a1f2698caa679c719fe9628a7aeaa2ef6619113064014aaa50

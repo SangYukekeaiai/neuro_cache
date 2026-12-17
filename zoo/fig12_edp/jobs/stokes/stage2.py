@@ -15,6 +15,8 @@ import time
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
+sys.path.insert(0, str(REPO/'zoo/common'))
+from energy_tables import DEFAULT_TABLE, table_path
 ARMS = ('spad', 'cacheA', 'cacheB')
 DUMMY_CAVEAT = 'DUMMY PRICES: illustrative values, not characterized hardware energy; n=1.'
 NG45_CAVEAT = 'NanGate45-characterized prices applied to a 7nm/500MHz performance model; interim until ASAP7 synthesis'
@@ -42,7 +44,7 @@ def profile_fields(profile, table_sha):
 
 def check_ng45_table(table):
     model = REPO/'zoo/snn_edp/inputs'
-    baseline = load(model/'energy_table.json')
+    baseline = load(table_path(DEFAULT_TABLE))
     policy = load(model/'characterization/pricing_policy.json')
     excluded = set(policy['excluded_operations'])
     ddr = {'shared.ddr4.read', 'shared.ddr4_io.byte'}

@@ -8,10 +8,12 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'archx_config'))
+sys.path.insert(0,str(ROOT.parent/'common'))
+from energy_tables import table_path
 model=importlib.import_module('model')
 count_stage=importlib.import_module('count')
 price_stage=importlib.import_module('price')
-TABLE=ROOT/'archx_config/energy_table_asap7_syn.json'
+TABLE=table_path('asap7_syn')
 FIRST=Path('gustavsnn/128k/sample_000/layer_01_core_features_3')
 
 
