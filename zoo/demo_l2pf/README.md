@@ -52,8 +52,10 @@ it at about 11 GB); run it as a cluster job.
 | `layers/`, `streams/`, `weight_traces/`, `nocsim/`, `grid/` | The intermediate files of the run |
 
 `results/loas/results.csv` and `results/loas/summary.md` are those two files
-from a run published on 2026-10-29. Their policy names differ from those of
-`inputs/l2pf_demo.json`: `next_burst` stands for `next_access` and
-`next_tile` for `distance_aware`. The commands in that `summary.md` name the
-folders of the repository as it stood then. Both files are records and keep
-their text.
+from a cluster run of `run.py` at commit `3d1ee84` on 2026-12-11. Their
+policy names are those of `inputs/l2pf_demo.json`. In `summary.md` the
+machine paths are replaced: the checkout by `<repo>`, the output folder by
+`<out>` and the interpreter path by `python`. The files they replace are
+readable at the tag `archive-2026-12`. `docs/demo_l2pf_artifact_prompt.md` is
+pinned to an earlier revision, and its section 4 describes those replaced
+files.
