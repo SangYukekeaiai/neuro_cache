@@ -40,8 +40,8 @@ Section 2 records Part 1. Section 3 is Part 2, one subsection per staged item. S
 | row | One small change of the reconstruction plan with its own commit and its own check. Rows are named by a letter and a number, for example D4 or Z6. |
 | record file | A file that records where and how a past run happened (`.json`, `.csv`, `.log`, `.txt`, `.flag`). Rule 8.4 of the rulebook says such files are never edited. |
 | archive | The untouched old state of the branch `ISCA_artifact`, fixed by the git tag `archive-2026-12` on commit `7272bb2`. "Leaves the branch" means "stays readable at the archive tag". |
-| archx | An external energy-modelling package (github.com/UnaryLab/archx). The repository carries a copy in `zoo/archx/`. |
-| `snn_edp` | The repository's own energy model, built on archx. Today it sits inside the archx copy at `zoo/archx/zoo/snn_edp/`. |
+| archx | An external energy-modelling package (github.com/UnaryLab/archx). Until Z6 the repository carried a copy in `zoo/archx/`; since Z6 (`b6d9c7f`) archx is an installed package, pinned in `zoo/snn_edp/requirements.txt`. |
+| `snn_edp` | The repository's own energy model, built on archx. It sat inside the archx copy at `zoo/archx/zoo/snn_edp/` and is at `zoo/snn_edp/` since Z4. |
 | the preview | A throwaway trial of the whole reconstruction in a scratch tree. Its results are used here as findings only. |
 | the reconstruction cluster | The cluster on which Part 1 is applied and checked (login node `alogin2`, rule 13.1). |
 
@@ -81,7 +81,7 @@ The row lists are in `srclays_rows.md`, `rest.md` and `zoo.md` in `/scratch/user
 
 **The state of `src/lays` after these rows.** Each of the four modules has one `__main__.py` and no `cli.py`, and no module imports another: scheduler, tracer, `nocsim` and `cachesim` import only `lays.formats`, `lays.parser`, `lays.util` and themselves. The one-shot run is `python -m lays.pipeline`; it reads `examples/runs/loas_demo.yaml` and imports only `lays.formats` and `lays.util`.
 
-**Still to do (state of 2026-12-16).** Of the 65 rows, 57 are applied and two are closed by a decision without a change (Z12, R6). Six remain: the rest of the archx rows (a new trial install, Z6, Z7; Z4 and Z5 are applied); the machine paths (Z20); the cut of the old roofline plot (Z10 with Z21), which waits for the raw rows; and the final rewrite of the root README (R7). Beside the rows, the owner decided five small changes on 2026-12-16 that are not rows of the plan (section 4.0).
+**Still to do (state of 2026-12-17).** Of the 65 rows, 58 are applied and two are closed by a decision without a change (Z12, R6). Five remain: the measured list of unused model files (Z7; the measurement is running, and nothing leaves without the owner's yes); the machine paths (Z20); the cut of the old roofline plot (Z10 with Z21), which waits for the raw rows; and the final rewrite of the root README (R7). Beside the rows, the owner decided small changes on 2026-12-16 that are not rows of the plan (section 4.0); their commits are listed below the table of section 2.3.
 
 ### 2.2 The rows that were held, and what the owner decided
 
@@ -89,7 +89,7 @@ Seven rows were held until 2026-12-16. Each is described with its concrete file 
 
 | Row | What it would do | Why it was held | Decided on 2026-12-16 |
 |---|---|---|---|
-| Z6 | Use an installed archx and remove the copy in `zoo/archx/` | The trial install of rule 11.4 did not pass | It runs on this branch after Z4 and Z5, with the `cacti7` folder kept in the repository and registered into the installed archx. A new trial comes first; the copy is deleted only if every number is identical and the owner has seen the result |
+| Z6 | Use an installed archx and remove the copy in `zoo/archx/` | The trial install of rule 11.4 did not pass | It runs on this branch after Z4 and Z5, with the `cacti7` folder kept in the repository and registered into the installed archx. A new trial came first and passed; the owner saw its result and gave the go-ahead on 2026-12-16. Applied as `b6d9c7f` |
 | Z7 | Remove the files of the energy model that nothing uses | The owner has to review a measured list first (rule 15.34) | Unchanged: the list is measured after Z4 and comes to the owner |
 | Z10 | Cut the old three-panel plot out of the roofline script | Its check needs the raw campaign rows, which are on another cluster | The owner copies the rows to the reconstruction cluster; the row waits for them and is then applied with its full check |
 | Z21 | Delete the holding copy that Z10 keeps | It follows Z10 | Follows Z10 |
@@ -163,12 +163,13 @@ State on 2026-12-16. "Identical" means: the cluster job of section 2.4 at that c
 | R6 | The five-sample demo traces | stay in git, by the owner's decision of 2026-12-16; no change | not applicable |
 | Z4 | The energy model, the 246 files of `zoo/archx/zoo/snn_edp/`, moves to `zoo/snn_edp/` and is laid out as rule 15.32 says: `src/snn_edp/` (the package), `inputs/`, `results/`, `docs/`. The archx copy stays in use | `3b3251b` | identical |
 | Z5 | Energy tables are found by name: `zoo/snn_edp/tables.yaml` lists five tables with file and sha256, `zoo/common/energy_tables.py` returns the path for a name, and 18 scripts that spelled a table path take it by name. No file of the model package changes | `8e147ac` | identical |
-| Z6, Z7 | The installed archx after a new trial; the measured list of unused model files | not started; in this order | |
+| Z6 | The energy model runs on archx installed from the pin (`github.com/UnaryLab/archx` at `49449c4`, version 0.1.1); `zoo/archx/` (4,767 tracked files besides `cacti7`) leaves; the 74 source files of `cacti7` are kept at `zoo/snn_edp/src/cacti7/` and are copied into the installed package with `archx -ireg -iname cacti7 -idir zoo/snn_edp/src/cacti7`; its two prebuilt binaries leave; the model's guard checks the installed version instead of the path; 21 code lines in 17 files, two more that the trial's list missed, and the current documents follow | applied, `b6d9c7f`; follow-ups `86f727d` and `e941d60` | Trial (T58) and row (T59), model run on the copy against the installed archx: 68,045 output numbers in 682 file pairs equal except one run time; seven harvests, 986 numbers equal, the 20 DDR4 numbers through `cacti7` included; nine NanGate45 memory queries, 1,428 numbers equal to the retained prices; a CACTI built from source reproduces the tracked `energy_table.json` (986 of 986); the NanGate45 table rebuilds byte-identical; every test id keeps its outcome in two environments (one renamed). Cluster: identical |
+| Z7 | The measured list of unused model files (rule 15.34) | the measurement is running (2026-12-17); the list goes to the owner | |
 | Z20 | Machine paths become environment variables | not started; after the archx rows | |
 | Z10, Z21 | The cut of the old three-panel roofline plot | wait for the raw campaign rows, which the owner copies to the reconstruction cluster | |
 | R7 | The final rewrite of the root README | not started; last | |
 
-Commits of 2026-12-16 that are not rows of the plan, each decided by the owner (section 4.0):
+Commits of 2026-12-16 and 2026-12-17 that are not rows of the plan, each decided by the owner (section 4.0):
 
 | What | Commit | Cluster check |
 |---|---|---|
@@ -177,6 +178,9 @@ Commits of 2026-12-16 that are not rows of the plan, each decided by the owner (
 | Three test files take the rulebook's names | `5c63104` | identical; the 18 renamed test ids pass under their new names |
 | The PDF of the GustavSNN paper leaves the branch | `2f58252` | a document and a removal; no job of its own |
 | The comment of `zoo/snn_edp/tables.yaml` gives exact counts (of 98 entries, 48 with the placeholder marker) | `5f11388` | a comment; no job of its own |
+| The archx pin lives in `zoo/snn_edp/requirements.txt`, so that the demo and the tests install without Rust and Cargo; four scripts say plainly when archx is missing | `86f727d` | identical |
+| The same plain message at the last two lookups of the installed archx (`energy_harvest.py`, `test_cache_configs.py`) | `e941d60` | identical |
+| `nangate45_memory.py` builds CACTI 7 when it is missing; `--check` compares numbers and source files, not the binary (a change of behaviour) | `354f702` | identical |
 
 A cluster check of a zoo row shows only that the row broke nothing in `src/lays`, the tests and the demo: `make demo` and `tests/` do not run zoo tasks. What each zoo row itself was checked with is in its commit message, and section 2.9 gives the pattern.
 
@@ -198,7 +202,7 @@ The tools live outside the repository, under `/scratch/user/<account>/`. They wo
 |---|---|
 | `nc/verify.sbatch` | The cluster job: build, tests, demo, and optionally a scheduler solve. It writes to `nc/out/<label>/`. |
 | `nc/l2pf.sbatch` | The cluster job for the full run of `zoo/demo_l2pf/` on one checkout; the login node has too little memory for it. It writes to `nc/out/<label>/`. |
-| `nc/tools/verify_commit.sh` | Clones the repository at one commit into scratch (without `zoo/archx/`, because scratch has a limit of 250,000 files) and submits the job. |
+| `nc/tools/verify_commit.sh` | Clones the repository at one commit into scratch (until Z6 without `zoo/archx/`, because scratch has a limit of 250,000 files) and submits the job. |
 | `nc/tools/compare.sh` | Compares a finished job with the reference: `results.csv` byte for byte, and the outcome of every test. Test ids are mapped through the renames of row F2 and, from `5c63104` on, through the three later renames. |
 | `nc/tools/sched_ref.sh` | Writes the solver models of the default solve, the default enumeration, and `solve-trace` on the four tracked demo layers. No solve happens. |
 | `nc/tools/dump_lp.py` | The helper that replaces the solve by writing the model to a file. |
@@ -214,6 +218,8 @@ What this check does not cover: `make demo` and `tests/` do not run zoo tasks (r
 | 6.1, 6.2 | The reconstruction is committed to a new branch named `reconstruction`, and `ISCA_artifact` is not changed. | The rows are applied on `ISCA_artifact`. | The owner's instruction (session fact). The old state is kept by the tag `archive-2026-12`. |
 | 13.4 | No row that touches the solving code of the scheduler starts before a reference exists that solves the tracked layers again. | Scheduler rows are checked by comparing the solver model byte for byte (18 models), without a solve. | The Gurobi licence has expired. A re-solve reference is still owed, see section 3.6. |
 | Row D4 | The plan counted three copies of `dim_totals` and merged them into one. | Four identical copies existed, and all four were merged into `src/lays/formats/sched_to_tracer_noc_decode.py`. | The plan's count was one short. Three were named `_dim_totals` (`nocsim/combine.py`, `nocsim/schedule/tiles.py`, `tracer/dense.py`); the fourth was `_compute_totals` in `nocsim/schedule/steps.py`. Nine call sites were renamed. |
+| 11.1 | archx is pinned in the environment file. | The pin is in `zoo/snn_edp/requirements.txt`, not in the root `requirements.txt` (`86f727d`). | The owner's decision of 2026-12-16: pip builds archx's Rust core, and a reader who wants only the demo and the tests must be able to install without Rust and Cargo. The pin is still in one place. |
+| The owner's decision of 2026-12-16 (section 4.0), not a rule | The owner chose that the record `memory_prices.json` is regenerated once with repository-relative source keys. | The record keeps its bytes; `--check` normalises its keys before comparing (`354f702`). | `build_nangate45.py` lines 126 and 127 copy each memory row's source list into the committed `energy_table_nangate45.json`. Regenerating the record would change that table in 39 rows and its hash in `tables.yaml`, with no number changing, and every price output that records the table's hash would differ from the reference runs. The regenerated record fits the later branch. |
 
 Row R0 says the rulebook is written into the repository as the first commit on the branch `reconstruction`. Whether and where the rulebook is committed on `ISCA_artifact` is not recorded in the sources read for this file.
 
@@ -278,8 +284,8 @@ None of these was caused by a row; each is behaviour, so Part 1 does not change 
 | The Delta count job writes beside the code | `zoo/fig12_edp/jobs/delta/run_counts.sbatch` writes its log and CSV to `zoo/fig12_edp/src/counts/`, the mechanical follow of its old folder | Output lands in a source folder | Point it at `results/` or the data folder, with row Z20 |
 | A rerun output that nothing ignores | `zoo/fig12_edp/run.py` with its default output writes `zoo/fig12_edp/demo/cases/` | Untracked files appear in `git status` after a rerun | One ignore line; with row Z20 |
 | Five links from the energy model to Figure 12 | `zoo/archx/zoo/snn_edp/docs/manual_check_map.md` links to `fig12_edp/counts/*.py`, which moved in Z8 while `zoo/archx/` was not to be touched | Broken from `6c22a1b` until row Z4, which rewrites them | Fixed by Z4 |
-| A self-check of the energy model that passes only on one machine | `zoo/snn_edp/inputs/characterization/nangate45_memory.py --check` compares against `memory_prices.json`, which keys the CACTI source hashes by the absolute path of the checkout it was made in | The check fails in every other checkout, before and after Z4. With that prefix mapped, all 4,692 values match before Z4; after Z4 one differs, the script's own hash, because its path line to `cacti7` changed | Regenerate the record once, with Z6, when that line changes again; the absolute-path keys are a separate point for the owner |
-| Wording about archx that is no longer exact | The model README's "its containing archx tree must include the backend alongside `zoo/`" and a column title; the help text and docstring of `zoo/common/fig12_roofline.py` ("vendored archx") | Text only | Rewritten with Z6, when it changes again |
+| A self-check of the energy model that passes only on one machine | `zoo/snn_edp/inputs/characterization/nangate45_memory.py --check` compares against `memory_prices.json`, which keys the CACTI source hashes by the absolute path of the checkout it was made in | The check fails in every other checkout, before and after Z4. With that prefix mapped, all 4,692 values match before Z4; after Z4 one differs, the script's own hash, because its path line to `cacti7` changed | Closed by `354f702` (owner's decision of 2026-12-16): the script may build CACTI 7, and `--check` compares every number and every source file hash, reading the record's keys by their path in the `cacti7` folder and without the binary. It exits 0 on any checkout. The record itself keeps its bytes, see section 2.5 |
+| Wording about archx that is no longer exact | The model README's "its containing archx tree must include the backend alongside `zoo/`" and a column title; the help text and docstring of `zoo/common/fig12_roofline.py` ("vendored archx") | Text only | Rewritten in Z6 (`b6d9c7f`). One generated document, `zoo/eval_roofline/docs/fig12_provenance.md` line 72, keeps "reads the vendored archx" until it is regenerated |
 
 ### 2.9 How a zoo row is checked
 
@@ -1022,8 +1028,13 @@ These decisions close the matching entries of sections 4.1 to 4.4, which are kep
 | 2026-12-16 | Z20, machine paths | Applied on this branch, after the archx rows |
 | 2026-12-16 | Z10, the raw campaign rows | The owner copies `rows/` from Delta into `zoo/fig12_edp/results/full500_rows_fetch_20261116/rows/` on the reconstruction cluster. Z10 waits for them. The same rows allow a real redraw of the two roofline tasks at the old and the new commit |
 | 2026-12-16 | Three test file names (4.4, F2) | The rulebook's names: `test_nocsim_step_cycles.py`, `test_cachesim_stream_writer.py`, `test_nocsim_eventsim_flits.py`. Applied in `5c63104` |
+| 2026-12-16 | Z6 after the second trial | Go ahead: the copy `zoo/archx/` is deleted (`b6d9c7f`). The trial's finding on the missing folder: upstream's `.gitignore` line 221 ignores `src/archx/interface/cacti7/`, and the package build leaves ignored files out; a one-line fault upstream, not reported there yet |
+| 2026-12-16 | The rule "no build permitted" of `nangate45_memory.py` | The script may build CACTI 7, and `--check` compares numbers (`354f702`). Measured: a CACTI 7 built on the reconstruction cluster reproduces all 1,428 numbers; its file hash cannot equal the recorded one, because the build embeds debug information and paths |
+| 2026-12-16 | Where the archx pin lives | With the energy model, in `zoo/snn_edp/requirements.txt` (`86f727d`) |
 
 Closed without a question: the removed link `examples/input_trace/delta`. No code reads the traces through it, at `7272bb2` or now; the scripts use the absolute path on Delta, and only two dated plans name the link.
+
+What Z6 means for a run (session fact): a new environment needs `pip install -r zoo/snn_edp/requirements.txt`, which builds a Rust core, and then the `archx -ireg` line; cluster jobs on Stokes and Delta need both before they run from this branch; count checkpoints made before `b6d9c7f` get a new tag and are recounted. The backend fingerprint in a count manifest depends on the build of the Rust core, so it is equal only between runs that load the same build; the tracked Figure 12 records hold the value of a third build. Four job files changed in Z6 pass a syntax check and were not tried on their clusters.
 
 Still waiting: the measured list of unused model files (Z7), the paper's link for the manifest, and the points of sections 4.3 and 4.4 that the table above does not name.
 
@@ -1076,7 +1087,7 @@ These are smaller. Each is a line someone has to settle when the row is applied.
 |---|---|
 | F2 | The test names: the rulebook's table under rule 1 and the target tree disagree for three files, see section 6 |
 | R2 | `docs/REPRODUCE.md` goes into the root `README.md`, or stays as a root-level file |
-| R5 | `requirements.txt` pins archx "with Z6"; Z6 is held |
+| R5 | `requirements.txt` pins archx "with Z6"; Z6 is held. Closed: Z6 is applied, and the pin is in `zoo/snn_edp/requirements.txt` (section 2.5) |
 | R7, last clean-up | Whether data files over 1 MB move to the trace store (rule 7.2); `zoo/fig12_edp` alone tracks 140 MB |
 | Z11 | The exact step list of Figure 1's new `run.py`: the README lists the VGG16 steps, and the ResNet19 steps are in `src/resnet19_ext.py`, `src/resnet19_collect.py` and `archx_config/stage_ab_resnet19.py` |
 | Z13 | `zoo/fig2_hw_n_sweep/inputs/manifest.json.stale-5sample.bak` is a stale backup by its own name; it moves with `inputs/` unless the owner says it leaves |
