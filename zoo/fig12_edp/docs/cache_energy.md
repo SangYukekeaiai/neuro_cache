@@ -81,7 +81,7 @@ EDP          = E_total * T_cfg,  T_cfg = cachesim total_cycles (per config)
 
 ## 5. Workflow
 
-1. `/u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp/characterization/cache.architecture.yaml` at technology 7:
+1. `zoo/snn_edp/inputs/characterization/cache.architecture.yaml` at technology 7:
    cacti_fn `cache` rows for L1 (16K/8w) and L2 (512K/16w), tag-array sram
    rows, prefetcher metadata sram row(s), ddr4 rows; `mshr_cam` +
    prefetcher-logic blocks to the ASAP7 worklist.
@@ -95,7 +95,7 @@ EDP          = E_total * T_cfg,  T_cfg = cachesim total_cycles (per config)
    policy names must match the simulator's registry: pf_aware = pf_lru,
    next_access is L1-only, distance_aware is L2-only, as established in
    the pilot).
-5. The archx description in `/u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp/` defines one cache arm per
+5. The archx description in `zoo/snn_edp/` defines one cache arm per
    configuration. Native performance models count events, and native metric
    aggregation prices the saved checkpoints for spad, cacheA and cacheB.
 6. Validation: (a) counter identities per case (hits + misses = accesses;

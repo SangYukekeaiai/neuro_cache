@@ -1,7 +1,7 @@
 # Fig. 12 workflow
 
 The energy model is the programmatic archx description in
-[`/u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp`](../../snn_edp/README.md). Its complete hardware
+[`zoo/snn_edp`](../../snn_edp/README.md). Its complete hardware
 mapping and performance settings are in
 [CONFIGURATION.md](../../snn_edp/docs/CONFIGURATION.md); a concrete case with
 full paths is in [WORKED_EXAMPLE.md](../../snn_edp/docs/WORKED_EXAMPLE.md).

@@ -87,7 +87,7 @@ E_leak = P_leak(node_physical) * 16 nodes * T_layer / f
 
 ## 5. archx workflow (LoAS slice)
 
-1. `/u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp/characterization/loas.architecture.yaml` at technology 7: reuses
+1. `zoo/snn_edp/inputs/characterization/loas.architecture.yaml` at technology 7: reuses
    the 16-bit adder/register entries from PTB, the 32-bit
    adder/comparator/register entries from SpinalFlow, and the shared
    ASAP7-synthesized fifo block (verilog_modules/fifo.v); nothing

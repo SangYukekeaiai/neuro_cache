@@ -49,13 +49,13 @@ E_dram = dram_tx x e_ddr4_access + dram_bytes x 8 x e_pJ_per_bit
 
 ## 4. Workflow
 
-1. `/u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp/characterization/shared.architecture.yaml`: router row (scaled
+1. `zoo/snn_edp/inputs/characterization/shared.architecture.yaml`: router row (scaled
    CSV, the scaling factor and its citation recorded in the row comment),
    link row (ASAP7 wire), ddr4 rows via cacti7. GB/L1 rows already exist.
 2. Harvest -> energy_table.json keys shared.* (router, link, ddr4).
 3. Counts come from the T68 tc.csv parser (spad) and the cachesim CSVs
    (cache): NO new count machinery here; this doc only defines the rows
-   and the events consumed by `/u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp/designs/snn/description.py`.
+   and the events consumed by `zoo/snn_edp/src/snn_edp/designs/snn/description.py`.
 4. Validation: (a) packet-hop totals vs nocsim's own
    unicast/multicast/count cycle split (order-of-magnitude agreement);
    (b) DRAM bytes identity dram_bytes = dram_accesses x burst size;

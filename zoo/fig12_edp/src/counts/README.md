@@ -93,11 +93,12 @@ skip rows already present after an interrupted task.  `--max-captures`,
 task for a Slurm array.  Common BLAS/OpenMP pools are capped by `--threads`
 (default 1, maximum 4).
 
-Example smoke run:
+Example smoke run, in the environment of the
+[root README's Installation](../../../../README.md#installation) (the script needs only NumPy):
 
 ```bash
-conda run -n base python zoo/fig12_edp/src/counts/spinalflow_counts.py \
-  --trace-root /work/nvme/bebv/yyu9/input_trace_delta \
+python zoo/fig12_edp/src/counts/spinalflow_counts.py \
+  --trace-root "$NEURO_CACHE_TRACES" \
   --capture A08/vgg16_cifar10_loas_T32_n500 \
   --max-layers 1 --max-samples 2 --threads 1 \
   --output zoo/fig12_edp/src/counts/spinalflow_counts.csv

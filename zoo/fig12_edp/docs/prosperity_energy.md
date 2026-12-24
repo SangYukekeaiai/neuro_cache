@@ -127,7 +127,7 @@ walk does.
 
 ## 5. archx workflow (Prosperity slice)
 
-1. `/u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp/characterization/prosperity.architecture.yaml` at technology 7:
+1. `zoo/snn_edp/inputs/characterization/prosperity.architecture.yaml` at technology 7:
    cacti_fn for PS table/psum/spike/weight SRAMs; add16/reg16 from the
    ASAP7-synthesized verilog_modules adder/register (BITWIDTH 16);
    new auto_syn_pnr blocks: `tcam_256x16`, `popcount16`, `pruner`,

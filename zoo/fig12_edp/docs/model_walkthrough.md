@@ -3,7 +3,7 @@
 One case = one (architecture x layer x sample). The running example is real:
 **spinalflow x loas_vgg16 `layer_01_core_features_3` x sample 0** (3x3 conv,
 CIN=64, COUT=64, HO=WO=32, T=4). All shown contents are actual file contents.
-All relative paths are under `/u/yyu9/projects/neuro_cache_wcache/zoo/fig12_edp/`.
+All relative paths are under `zoo/fig12_edp/`; a path that starts with `zoo/` is from the repository root.
 
 Per-case orchestration: `run.py run_case()` executes steps 1 to 7 in one
 worker process. `src/all_bench/run.py` (via `launch.sh`) spawns one such
@@ -12,10 +12,10 @@ worker per case over the whole benchmark grid. The per-case work directory is
 (called `<case>/` below; recreated by the fresh run).
 
 The energy model (steps 5 and 6) is the
-self-contained archx zoo design `/u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp/` and has
+self-contained archx zoo design `zoo/snn_edp/` and has
 two equivalent entries into the same code:
 
-- **standalone**: `cd /u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp && ./script.sh`
+- **standalone**: `cd zoo/snn_edp/src && ./script.sh`
   runs count + price on the design's bundled fixture cases and default table,
   using the bundled backend and saved inputs, without simulator data;
 - **driven** (the pipeline): `fig12_edp/src/energy_driver.py` locates the design
@@ -132,20 +132,20 @@ two equivalent entries into the same code:
 - **Command** (standalone form; inside the pipeline `run.py` calls the
   same code through `archx_aggregate_case` at `run.py:185`)
   ```bash
-  PYTHONPATH=/u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo conda run --no-capture-output -n fig12-archx python -B \
+  PYTHONPATH=zoo/snn_edp/src conda run --no-capture-output -n fig12-archx python -B \
     -m snn_edp.run count \
     --case <case> --out <counts-dir>
   ```
 - **Inputs**
   - `<case>/case.json`, `<case>/counts.json`, `<case>/noc/result.json`,
     `<case>/cache_a.csv`, `<case>/cache_b.csv` (steps 2 to 4)
-  - `/u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp/hardware.json` (every module's geometry, instance
+  - `zoo/snn_edp/inputs/hardware.json` (every module's geometry, instance
     count, which arms it applies to, and its count expression)
   - Layer selection has already run in the caller using `docs/workload_layer_scope.md`; Stage A reads no campaign scope file.
-- **Driver**: `/u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp/run.py count()`, which invokes the archx
+- **Driver**: `zoo/snn_edp/src/snn_edp/run.py count()`, which invokes the archx
   engine three times (each logged to `<counts-dir>/archx_{0,1,2}.log`):
   ```
-  archx -compile /u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp/designs/snn/description.py -r <counts-dir>
+  archx -compile zoo/snn_edp/src/snn_edp/designs/snn/description.py -r <counts-dir>
   archx -r <counts-dir> -extract <counts-dir>/configurations.csv
   archx -x <counts-dir>/runs.txt -r <counts-dir>
   ```
@@ -168,7 +168,7 @@ two equivalent entries into the same code:
     one leaf per physical module. Content (excerpt, verbatim):
     ```yaml
     spad__spinalflow__adder32__add:
-      performance: /u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp/performance.py
+      performance: <repo>/zoo/snn_edp/src/snn_edp/performance.py
       subevent:
       - m__spinalflow__adder32
     ```
@@ -187,7 +187,7 @@ two equivalent entries into the same code:
   ```
 
   **5c. execute.** `archx -x` walks each arm's event tree, calling the
-  callbacks in `/u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp/performance.py`. Each operation event
+  callbacks in `zoo/snn_edp/src/snn_edp/performance.py`. Each operation event
   computes its count by evaluating its count expression (from
   `hardware.json`, simple arithmetic over named counters) against the right
   input file:
@@ -230,7 +230,7 @@ two equivalent entries into the same code:
   ```
 - **Final result of stage A**: the counts directory
   (`<layer>/archx_artifacts/<sample>/counts/<hash>/` when called from the
-  pipeline; `/u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp/runs/<arch>/fixture_counts/` in the worked example):
+  pipeline; `zoo/snn_edp/results/runs/<arch>/fixture_counts/` in the worked example):
   compiled YAMLs + 3 counted graphs + `counts.json` + logs. **It contains no
   energy numbers and no price-table content.**
 - **Feeds into**: step 6, and ONLY step 6. When a new energy table arrives
@@ -241,19 +241,19 @@ two equivalent entries into the same code:
 
 - **Command**
   ```bash
-  PYTHONPATH=/u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo conda run --no-capture-output -n fig12-archx python -B \
+  PYTHONPATH=zoo/snn_edp/src conda run --no-capture-output -n fig12-archx python -B \
     -m snn_edp.run price \
-    --counts <counts-dir> --table /u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp/energy_table.json --out <priced-dir>
+    --counts <counts-dir> --table zoo/snn_edp/inputs/energy_table.json --out <priced-dir>
   ```
 - **Inputs**
   - the stage A counts directory (counted graphs + counts.json)
-  - `/u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp/energy_table.json`: per operation, the characterized unit costs.
+  - `zoo/snn_edp/inputs/energy_table.json`: per operation, the characterized unit costs.
     Content (one row's cost fields, verbatim):
     ```json
     "spinalflow.adder32.add": {"dynamic_energy_nJ": 2.15616e-05,
       "leakage_power_mW": 8.08e-06, "area_mm2": 0.000194088, ...}
     ```
-- **Driver**: `/u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp/pricing.py price()` (pure archx metric
+- **Driver**: `zoo/snn_edp/src/snn_edp/pricing.py price()` (pure archx metric
   application; no simulator, no case files opened)
 - **Functionality**: loads each arm's counted graph, binds the table's unit
   costs onto the graph's physical modules (`graph.init_metrics` +
@@ -355,8 +355,8 @@ Static inputs and where to modify them:
 
 | File | Used by | Role |
 |---|---|---|
-| `/u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp/hardware.json` | step 5 | module geometry, instances, arm applicability, count expressions |
-| `/u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp/energy_table.json` | step 6 | unit costs (regenerated by `/u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp/characterization/energy_harvest.py` after synthesis) |
+| `zoo/snn_edp/inputs/hardware.json` | step 5 | module geometry, instances, arm applicability, count expressions |
+| `zoo/snn_edp/inputs/energy_table.json` | step 6 | unit costs (regenerated by `zoo/snn_edp/inputs/characterization/energy_harvest.py` after synthesis) |
 | `configs/production_cache_{a,b}.json` | step 3 | the two cache configurations |
 | `zoo/wt500_fig3cfg/outputs/schedules/` | steps 1, 4 | per-case tiled schedules |
 | `docs/workload_layer_scope.md` | steps 5, 8 | which layers are in scope |

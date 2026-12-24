@@ -97,7 +97,7 @@ resolved 2026-11-12: shift-leak, hard reset (benchmark scan).
 
 ## 5. archx workflow (GustavSNN slice)
 
-1. `/u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp/characterization/gustavsnn.architecture.yaml` at technology 7:
+1. `zoo/snn_edp/inputs/characterization/gustavsnn.architecture.yaml` at technology 7:
    reuses add16/reg16 (PTB), the shared ASAP7 fifo block, cacti_fn vmem
    1 KB and L1 32 KB entries; lif_unit shared block. Arch-new synthesis:
    l1d + merger_tree2 only (row 3).

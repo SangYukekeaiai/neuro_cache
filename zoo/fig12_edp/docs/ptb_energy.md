@@ -85,7 +85,7 @@ T_layer from the performance sims, as always.
 
 ## 5. archx workflow (PTB slice of T60/T61 pattern)
 
-1. `/u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp/characterization/ptb.architecture.yaml` at technology 7: modules
+1. `zoo/snn_edp/inputs/characterization/ptb.architecture.yaml` at technology 7: modules
    per the table; reuse spinalflow's adder/comparator/register entries
    where widths match (16-bit variants are new).
 2. Harvest per-access energy/leakage/area -> energy_table.json keys ptb.*.

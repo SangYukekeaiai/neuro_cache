@@ -120,7 +120,7 @@ identical for both designs.
 
 ## 5. archx workflow (SpinalFlow slice of T60)
 
-1. `/u/yyu9/projects/neuro_cache_wcache/zoo/archx/zoo/snn_edp/characterization/spinalflow.architecture.yaml`: modules per the
+1. `zoo/snn_edp/inputs/characterization/spinalflow.architecture.yaml`: modules per the
    table above at `technology: 7` (cacti_fn for SRAMs; ASAP7 for all
    compute logic; any missing compute row synthesized with
    https://github.com/UnaryLab/auto_syn_pnr and added as a CSV row).

@@ -1,3 +1,17 @@
+The scripts in this folder ran in three steps. The paper's results of this task come from steps
+2 and 3; step 1 came before them, and step 2 reuses its scripts:
+
+1. `stage1_worker.py` and `stage2.py`: counts and prices of sample 0, with the dummy and then
+   the NanGate45 table. Those results are superseded.
+2. `full500.py` with `full500_batch.py`: the 500-sample campaign, priced with NanGate45; see
+   [FULL500.md](FULL500.md).
+3. `asap7_reprice.py`: reprices the 23 completed samples that were fetched from the campaign with
+   the ASAP7 1 GHz table into `../../results/results_asap7_20261116/`; `table_power_area.py` writes
+   `table_power_area.tex` there. Both read the raw rows from a Delta path fixed in
+   `asap7_reprice.py`.
+
+The text from here to "What these jobs assume" describes step 1.
+
 This runner produces price-independent Stage-A event-count checkpoints for
 sample 0 of all 559 kept feasible cases, with `spad`, `cacheA`, and `cacheB`
 arms. It generates a WCTS trace, collects NumPy counts, runs both cache

@@ -29,9 +29,10 @@ python zoo/eval_roofline/plot.py
 `run.py` runs `zoo/common/fig12_roofline.py` with this task's `results/` as
 `--output-dir` and `results/fig12_provenance.md` as `--provenance`, and passes
 its own arguments on. `<rows_dir>` is the folder of raw campaign rows, one
-`sample_XXX/` folder per input sample; without it the shared code uses its
-default, a path on Delta. An existing `results/extract.csv` is reused unless
-`--refresh` is given.
+`sample_XXX/` folder per input sample; without it the shared code reads
+`$NEURO_CACHE_DATA/neuro_cache_figs_20261116/fig12_edp/stokes/full500_rows_fetch_20261116/rows`
+(`NEURO_CACHE_DATA` unset means `<repo>/data`). An existing `results/extract.csv`
+is reused unless `--refresh` is given.
 
 `plot.py` takes no arguments and needs `matplotlib`. It uses the first
 installed font among Gill Sans, Gill Sans MT, Lato, Source Sans Pro and DejaVu
@@ -40,8 +41,11 @@ per point.
 
 ## Inputs
 
-- The raw rows of the EDP campaign, kept outside the repository and read only
-  by `run.py`.
+- The raw rows of the EDP campaign, read only by `run.py`. They are not in the
+  repository, on no branch or tag, and not public; [the fetch
+  record](../fig12_edp/results/full500_rows_fetch_20261116/README.md) lists what
+  they hold. Without them `results/extract.csv` cannot be built and the figure
+  cannot be redrawn.
 - `examples/arch/campaign.yaml`, `examples/node_mapspace/campaign/` and
   `zoo/snn_edp/inputs/characterization/`, from which the shared code
   derives the roofs, for `run.py` and `plot.py` alike.
