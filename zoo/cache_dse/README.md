@@ -41,6 +41,13 @@ Everything is in `results/`.
 | `cache_dse.pdf`, `.png` | The ten-bar form of the figure, which `jobs/stokes/plot.py` draws from a summary file. |
 | `spikinglm_cache_v0.csv` | 720 simulator rows for SpikingLM (72 layers, 10 samples) with the `cacheA` sizes only. |
 
+The columns `performance_ci95` and `edp_ci95` of the summary rows in `summary.csv`,
+`summary_asap7.csv` and `cache_dse_asap7.csv` were recomputed on 2026-12-24 from the
+per-sample columns of the same rows, with the Student-t factor (2.262 at n = 10). The
+first aggregation ran without scipy and used 1.96. The means and every other column are
+unchanged. `cache_dse.pdf` and `.png` are still drawn from the old intervals, about 13%
+too narrow, until they are redrawn.
+
 By default the Stokes runner writes its outputs beside the traces, outside the
 repo, as `cache_dse.csv` and `summary.csv`. No tracked script records how those
 outputs became the files named `cache_dse_asap7.csv`, `summary_asap7.csv` and
