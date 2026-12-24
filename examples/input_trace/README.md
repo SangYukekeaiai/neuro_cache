@@ -37,11 +37,9 @@ The 500-sample suite is the public Hugging Face dataset
 `YYDS555125/neuro-cache-traces`, checked on 2026-11-30 at revision
 `5293b07339fd79acdf9926e5ea1a4de8dd98fa01`: 157 arrays, 35.15 GB, in 8 folders
 `delta/<benchmark>/<trace_dir>/`, each with one `meta.json` and one `.npy` per
-layer, as above. The table is not a listing of the dataset. Its folders are the ones
-`zoo/wt500_campaign/run.py` reads, and its layer counts come from
-`zoo/wt500_campaign/docs/layer_shapes.md`. That these are the dataset's 8 folders is
-inferred: they too are 8 folders with 157 arrays, and the shapes in that file add up to
-35.15 GB.
+layer, as above. The table was checked against the dataset's file listing at that
+revision on 2026-12-24: it has exactly these folders and layer counts, 35,147,796,096
+bytes of arrays in all. They are the folders `zoo/wt500_campaign/run.py` reads.
 
 | Benchmark | Capture folder | Layers |
 |---|---|---|
@@ -63,9 +61,13 @@ export NEURO_CACHE_TRACES=<download folder>/delta
 ```
 
 The scripts join it with `<benchmark>/<trace_dir>`; `zoo/wt500_campaign/run.py`, for
-example, opens `$NEURO_CACHE_TRACES/B09/loas_vgg16_T4_n500/meta.json`. One capture
-is not in this list: the SDT series of `zoo/fig2_hw_n_sweep` reads
-`A04/sdt_2_512_T4_n500`.
+example, opens `$NEURO_CACHE_TRACES/B09/loas_vgg16_T4_n500/meta.json`.
+
+One capture is not in the dataset at that revision: `A04/sdt_2_512_T4_n500`, which the
+SDT series of `zoo/fig2_hw_n_sweep` reads. By sha256, none of its 16 arrays is there;
+`A04/sdt_2_512_cifar100_T4_n500` has the same number of arrays and the same total size,
+but other contents. The capture is the owner's, so that series cannot be remade from the
+public dataset.
 
 The capture procedure itself -- the Slurm array, its
 task-to-benchmark map, and the settings to verify before submitting -- is in

@@ -20,6 +20,12 @@ are not tracked.
 | SDT | `A04/sdt_2_512_T4_n500` |
 | VGG8-DVS | `C01/sma_azo_vgg_cifar10_dvs_T10_n500` |
 
+The SDT series cannot be remade from the public trace dataset at the revision that
+[`examples/input_trace/README.md`](../../examples/input_trace/README.md#the-traces-of-the-figure-tasks)
+names: by sha256 against `results/provenance.json`, none of the 16 arrays of its capture
+is there, and the capture is the owner's. Every array the campaign read for the other
+three networks is there (ResNet19 15, VGG16 13, VGG8-DVS 6).
+
 Every series is a partial sum over that network's captured, replayable
 convolutions. Network latency is the sum of the included layer latencies for
 one sample, assuming sequential layer execution and **no inter-layer overlap**.
