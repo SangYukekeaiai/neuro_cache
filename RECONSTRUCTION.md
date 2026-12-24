@@ -188,10 +188,11 @@ Commits of 2026-12-16, 2026-12-17 and 2026-12-24 that are not rows of the plan. 
 | Two READMEs state what the public trace store holds, checked against its file listing | `10a2271` | text only; identical |
 | The root README says why it asks for Python 3.12 while `pyproject.toml` declares 3.10 | `86a9ee0` | text only; identical, at `438d8e5` |
 | The interval columns of the three tracked summaries of `zoo/cache_dse/` use the Student-t factor (the owner's decision, section 2.8). Beside the data refresh `9e489aa`, this is the only commit that changes numbers in tracked result files. With the old factor 1.96 the same computation gives the old files byte for byte; with the new one only 18 cells per file differ | `438d8e5` | identical |
+| Three input files of Figure 12 enter the repository: the two production cache settings and the `shards.json` of the campaign (section 2.8). Three READMEs follow | `af05fc7` | identical |
 
 A cluster check of a zoo row shows only that the row broke nothing in `src/lays`, the tests and the demo: `make demo` and `tests/` do not run zoo tasks. What each zoo row itself was checked with is in its commit message, and section 2.9 gives the pattern.
 
-**Pushed.** On 2026-12-16 the owner set the condition for the push: the branch must replay exactly the results of the commit it started from. With every checked commit identical to the reference, the branch was pushed to the remote `ISCA_artifact` (first at `6c22a1b`, a fast-forward from `7272bb2`) together with the tag `archive-2026-12`. Each later commit is pushed after its own cluster check or that of the next commit that has one; `f83f40f`, which changes only READMEs, was pushed without a job. On 2026-12-24 the branch was pushed up to `438d8e5`. What the condition rests on, and what could not be replayed by a run, is in sections 2.4 and 2.9. A campaign that was paused before the push has to be finished from the tag (section 2.6).
+**Pushed.** On 2026-12-16 the owner set the condition for the push: the branch must replay exactly the results of the commit it started from. With every checked commit identical to the reference, the branch was pushed to the remote `ISCA_artifact` (first at `6c22a1b`, a fast-forward from `7272bb2`) together with the tag `archive-2026-12`. Each later commit is pushed after its own cluster check or that of the next commit that has one; `f83f40f`, which changes only READMEs, was pushed without a job. On 2026-12-24 the branch was pushed up to `af05fc7`. What the condition rests on, and what could not be replayed by a run, is in sections 2.4 and 2.9. A campaign that was paused before the push has to be finished from the tag (section 2.6).
 
 Every row was done by one agent and reviewed by a second one before its commit. Beside the cluster job, each row has its own note with a proof that every moved definition is text-identical, the tests on the login node, the scheduler model check, and a start of the four module commands.
 
@@ -201,7 +202,7 @@ Every commit must give the same results as a reference run of the untouched comm
 
 - **The reference.** Commit `7272bb2` was run on a compute node of the reconstruction cluster: the build, the test suite, and the demo (`make demo`) twice. The test suite gives 124 passed, 11 skipped and 3 failed; the 3 fail before any edit. They are `tests/test_tracer_cli.py::test_worker_initializer_receives_a_parent_resident_trace` (the file was `tests/test_weight_trace_gen_cli.py` before row F2) and two tests of `tests/test_wt500_gen_inputs.py` (`test_schedule_cache_uses_config_content_hashes`, `test_solve_pair_caches_unchanged_configs_and_resolves_after_edit`), as listed in `nc/out/ref/test_outcomes.txt`. The two demo runs wrote a byte-identical `results.csv` of 960 rows (4 layers, 5 samples, 48 cache configurations).
 - **After every commit.** A cluster job repeats the build, the tests and the demo, and compares `results.csv` and the outcome of every single test with the reference. Every commit so far is identical (session fact).
-- **The scheduler.** The scheduler cannot be solved again, because the Gurobi licence has expired. Rows that touch the scheduler are therefore checked by writing out the model that the scheduler would hand to the solver and comparing it byte for byte with the reference. This covers 18 models: 1 of the default solve, 13 of the enumeration and 4 of the demo layers.
+- **The scheduler.** While the rows were applied the scheduler could not be solved again, because the Gurobi licence had expired. Rows that touch the scheduler were therefore checked by writing out the model that the scheduler would hand to the solver and comparing it byte for byte with the reference. This covers 18 models: 1 of the default solve, 13 of the enumeration and 4 of the demo layers. On 2026-12-24 the licence worked again, and the reference solve was made: the four demo schedules are the same at `7272bb2` and at `7521a50` (section 3.6).
 
 The tools live outside the repository, under `/scratch/user/<account>/`. They would need to be copied into the repository or recreated, and they contain absolute paths to this user's home and scratch folders.
 
@@ -223,7 +224,7 @@ What this check does not cover: `make demo` and `tests/` do not run zoo tasks (r
 | Rule | What the rule says | What was done | Why |
 |---|---|---|---|
 | 6.1, 6.2 | The reconstruction is committed to a new branch named `reconstruction`, and `ISCA_artifact` is not changed. | The rows are applied on `ISCA_artifact`. | The owner's instruction (session fact). The old state is kept by the tag `archive-2026-12`. |
-| 13.4 | No row that touches the solving code of the scheduler starts before a reference exists that solves the tracked layers again. | Scheduler rows are checked by comparing the solver model byte for byte (18 models), without a solve. | The Gurobi licence has expired. A re-solve reference is still owed, see section 3.6. |
+| 13.4 | No row that touches the solving code of the scheduler starts before a reference exists that solves the tracked layers again. | Scheduler rows are checked by comparing the solver model byte for byte (18 models), without a solve. | The Gurobi licence had expired when the rows were applied. The reference was made afterwards, on 2026-12-24: the tag `7272bb2` and the head `7521a50` solve the four tracked layers to the same schedules, and these are the tracked ones (section 3.6). |
 | Row D4 | The plan counted three copies of `dim_totals` and merged them into one. | Four identical copies existed, and all four were merged into `src/lays/formats/sched_to_tracer_noc_decode.py`. | The plan's count was one short. Three were named `_dim_totals` (`nocsim/combine.py`, `nocsim/schedule/tiles.py`, `tracer/dense.py`); the fourth was `_compute_totals` in `nocsim/schedule/steps.py`. Nine call sites were renamed. |
 | 11.1 | archx is pinned in the environment file. | The pin is in `zoo/snn_edp/requirements.txt`, not in the root `requirements.txt` (`86f727d`). | The owner's decision of 2026-12-16: pip builds archx's Rust core, and a reader who wants only the demo and the tests must be able to install without Rust and Cargo. The pin is still in one place. |
 | The owner's decision of 2026-12-16 (section 4.0), not a rule | The owner chose that the record `memory_prices.json` is regenerated once with repository-relative source keys. | The record keeps its bytes; `--check` normalises its keys before comparing (`354f702`). | `build_nangate45.py` lines 126 and 127 copy each memory row's source list into the committed `energy_table_nangate45.json`. Regenerating the record would change that table in 39 rows and its hash in `tables.yaml`, with no number changing, and every price output that records the table's hash would differ from the reference runs. The regenerated record fits the later branch. |
@@ -268,14 +269,14 @@ After row E2 no import crosses between the four modules.
 
 ### 2.8 Found on the way, present before the reconstruction and left unchanged
 
-None of these was caused by a row; each is behaviour, so Part 1 does not change it. Each is stated as a known limit in the README of its module. The last eight rows were added on 2026-12-24. They are findings of that day's checks; some are missing files or facts and not behaviour, and not all are stated in a README.
+None of these was caused by a row; each is behaviour, so Part 1 does not change it. Each is stated as a known limit in the README of its module. The last nine rows were added on 2026-12-24. They are findings of that day's checks; some are missing files or facts and not behaviour, and not all are stated in a README.
 
 | What | Where | Effect | What would fix it |
 |---|---|---|---|
 | `gen --all-layers` stops with an error | `_run_pass` in `src/lays/tracer/generate.py` unpacks 7 names from tasks that have had 8 fields since `chunk_size` was added | `python -m lays.tracer gen --all-layers` raises `ValueError: too many values to unpack (expected 7)` when the first layer finishes. The pool still writes every layer of the first pass; no per-layer line is printed, the second pass never runs, and the exit code is 1. If any result came from this command, its second pass did not run | Fixed on the owner's decision of 2026-12-16 in a commit of its own, a bug fix and not a reconstruction row (`f859c77`): the unpack takes 8 fields and reads the folder and layer names from positions 4 and 5, with a test |
 | `gen --all-layers` cannot run on the demo traces | The command draws the canonical 100 of 10,000 samples; the tracked demo traces hold 5 | `ValueError: Sample larger than population` | Not a bug of the demo; stated in the tracer README |
 | No scheduler command runs without a Gurobi licence, not even on the tracked layers | The four tracked schedules in `examples/schedules/loas/` carry no digest of the hardware file or the map space, so `solve-trace` cannot recognise them as up to date and solves them again | A reader without a licence can run the whole demo (the one-shot run reads the schedule files directly and checks only that they exist) but cannot run `solve`, `enumerate` or `solve-trace` | Regenerating the tracked schedules with digests needs the licence (section 3.6) |
-| One native check fails | `src/lays/cachesim/native/tests/` `test_config.cpp` opens `zoo/fig12_edp/configs/production_cache_b.json`, which is not in the tree | 1 of 370 checks of `test_config` fails in every native test run, before and after every row | Track the file or point the test at a tracked one; with the Figure 12 row |
+| One native check fails | `src/lays/cachesim/native/tests/` `test_config.cpp` opens `zoo/fig12_edp/configs/production_cache_b.json`, which was not in the tree | 1 of 370 checks of `test_config` failed in every native test run, before and after every row | Closed by `af05fc7`: the file is tracked, and `test_config` passes all 386 checks. The 16 more are those that the failure skipped |
 | `lays` is not installed in the conda environment | The environment `lays` holds no install of the package | Every command needs `PYTHONPATH=src` or `pip install -e .`; the README says so | Nothing to fix; stated for the reader |
 | Notes under `zoo/` cite documents that left | Four energy notes of `zoo/fig12_edp/docs/`, `zoo/cache_dse/docs/plan.md`, `zoo/sensitivity/docs/plan.md` (which also names the old `tracer/cli.py`) | They are dated plans and were left as written. Two citations point at measured numbers that no README carries; those are readable at the tag only | The owner decides when the rows of those tasks are reached |
 | A shared figure script needs Python 3.12 | `zoo/common/fig12_roofline.py` nests quotes of the same kind inside an f-string, near line 820 | Under Python 3.11 the file is a `SyntaxError`, and with it the two roofline tasks that import it | The root README asks for Python 3.12 since `f83f40f`; the pins of `requirements.txt` need it too (scipy 1.18.1 needs 3.12, numpy 2.4.6 needs 3.11). Decided on 2026-12-24, the owner left it to the manager: `pyproject.toml` keeps `requires-python >=3.10`, because it describes `lays` alone, and the root README says why the two differ (`86a9ee0`) |
@@ -296,11 +297,12 @@ None of these was caused by a row; each is behaviour, so Part 1 does not change 
 | Confidence intervals fall back to 1.96 without a word | `_ci` in `zoo/common/fig12_roofline.py`; the same branch is in `zoo/eval_scaling_sim/src/aggregate.py` and `zoo/cache_dse/jobs/stokes/aggregate.py` | When scipy is missing, the factor is 1.96 in place of Student-t (2.074 at n = 23), and no message says so. The means do not change | scipy is in `requirements.txt` since `6f8b20c`. The fallback itself stands |
 | Tracked summaries made without scipy | `zoo/cache_dse/results/`: `summary.csv`, `summary_asap7.csv` and the summary rows of `cache_dse_asap7.csv` | Their intervals used 1.96 at n = 10, where Student-t gives 2.262, so the error bars of `cache_dse.pdf` and `cache_dse.png` are about 13% too narrow. The tornado figure is not affected: its script has its own constant, 2.262 | The summaries are remade on the owner's decision of 2026-12-24 (`438d8e5`): 18 interval cells per file, each multiplied by 2.262/1.96, computed from the per-sample columns because the raw rows are not tracked. The old files are readable at `f97ff4e` and at the tag. Open for the owner: the ten-bar figure `cache_dse.pdf` and `cache_dse.png` is still the one drawn from the old `summary_asap7.csv`; in a redraw its error bars would grow by 15.4% |
 | The Figure 2 README called the y axis logarithmic | `zoo/fig2_hw_n_sweep/README.md` | The code draws a linear axis from zero | Closed by `db6abaf`. The owner confirmed on 2026-12-24 that the axis is linear |
-| One capture of Figure 2 is not in the public trace store | `A04/sdt_2_512_T4_n500`, compared by sha256 with the dataset's file listing at revision `5293b07339fd79acdf9926e5ea1a4de8dd98fa01` | None of its 16 arrays is there, so the SDT series cannot be remade from the store. The store's `A04` folder holds `sdt_2_512_cifar100_T4_n500`: 16 arrays, the same total size, other hashes. All arrays read for the other three networks are there (ResNet19 15, VGG16 13, VGG8-DVS 6) | Stated in two READMEs (`10a2271`). Open for the owner: upload the capture, or leave the statement |
-| Six files that code reads are on no branch or tag | Figure 12: `zoo/fig12_edp/configs/production_cache_a.json`, `production_cache_b.json`, and `zoo/wt500_campaign/jobs/stokes/shards/shards.json`. Figure 1, in `zoo/fig1_energy_profiling/outputs/`: `fig1_numbers.csv`, `resnet19_fig1_numbers.csv`, `resnet19_energy_validation.json` | `zoo/fig12_edp/run.py` stops without the first three; the plot of Figure 1 cannot be drawn without the other three | The READMEs state it. Open for the owner: supply the files or not |
+| One capture of Figure 2 is not in the public trace store | `A04/sdt_2_512_T4_n500`, compared by sha256 with the dataset's file listing at revision `5293b07339fd79acdf9926e5ea1a4de8dd98fa01` | None of its 16 arrays is there, so the SDT series cannot be remade from the store. The store's `A04` folder holds `sdt_2_512_cifar100_T4_n500`: 16 arrays, the same total size, other hashes. All arrays read for the other three networks are there (ResNet19 15, VGG16 13, VGG8-DVS 6) | Stated in two READMEs (`10a2271`). The capture was not found on Delta on 2026-12-24; the tracked `provenance.json` of the figure records it at a path on Stokes. Open for the owner: upload the capture, or leave the statement |
+| Six files that code reads were on no branch or tag; three are left | Figure 12: `zoo/fig12_edp/configs/production_cache_a.json`, `production_cache_b.json`, and `zoo/wt500_campaign/jobs/stokes/shards/shards.json`. Figure 1, in `zoo/fig1_energy_profiling/outputs/`: `fig1_numbers.csv`, `resnet19_fig1_numbers.csv`, `resnet19_energy_validation.json` | `zoo/fig12_edp/run.py` stopped without the first three; the plot of Figure 1 cannot be drawn without the other three | The three of Figure 12 are tracked since `af05fc7`; `run.py` now stops at the 500-sample traces, which are not in git. The three of Figure 1 are still on no branch or tag, and the README states it. `fig1_numbers.csv` (VGG16) was found on Delta and copied to the reconstruction cluster on 2026-12-24, outside the repository; the two ResNet19 files were not found on Delta. Open for the owner: the two ResNet19 files, and whether the three enter the repository |
 | No tracked file gives the paper's title or venue | The root README | It says "the paper" without a name. It also says "number not stated" for four figures (`eval_scaling`, `cache_dse`, `eval_spad_cache`, `eval_roofline`) and for the power and area table | Open for the owner: the title, the venue and the numbers |
 | No licence file | The repository | A reader finds no licence file that says how the code may be used | Open for the owner |
 | The name `demo` is still inside `zoo/fig12_edp/` | `demo/all_bench/`, `demo/layer8_dummy/`, and the default output `demo/` of `run.py` | Rule 15.17 says the name leaves the task; the rename is not applied. The first two paths were kept by the owner's decision of 2026-12-11 (section 4.0) | Open for the owner: rename, or keep the name |
+| A record names another hash for the setting of cache B | `zoo/snn_edp/inputs/characterization/STRUCTURAL_AUDIT.json` gives a sha256 that starts with `fb4519d0` for `production_cache_b.json`; the tracked file has `4d89ff61` | None on a result: every accounting record of the 23 samples carries the hash of the tracked file. The audit is an older snapshot. Its hashes of three `cachesim` source files are those of the commit before `81ee1e5`, which added the next-line prefetch that cache B uses. The content of the earlier file is not known | Nothing to fix; a record file is not edited |
 
 ### 2.9 How a zoo row is checked
 
@@ -329,7 +331,7 @@ Three choices the manager made in these rows, open to the owner: no root `.gitig
 
 ## 3. Part 2: the staged work
 
-Seven items are staged. Items (a) to (c) are new work that changes results on purpose. Item (d) is a list of parameter questions. Items (e) and (f) are things that could not be done from the reconstruction cluster. Item (g) is the part of row Z20 that cannot be tried from the reconstruction cluster: the cluster job files (section 3.7).
+Seven items are staged. Items (a) to (c) are new work that changes results on purpose. Item (d) is a list of parameter questions. Items (e) and (f) are things that could not be done from the reconstruction cluster; (f) is done since 2026-12-24. Item (g) is the part of row Z20 that cannot be tried from the reconstruction cluster: the cluster job files (section 3.7).
 
 | Item | What | Changes paper results | Needs |
 |---|---|---|---|
@@ -338,7 +340,7 @@ Seven items are staged. Items (a) to (c) are new work that changes results on pu
 | (c) | The sensitivity study | It adds a result that does not exist yet | Its open questions Q4 to Q12 |
 | (d) | Open parameter questions | Yes, each one | The owner's and the supervisor's decision |
 | (e) | The 500-sample runs | Yes: every evaluation number moves from 23 or 10 samples to 500 | Stokes, Delta, DeltaAI |
-| (f) | The renewal of the Gurobi licence | No | The owner |
+| (f) | The Gurobi licence: it works again since 2026-12-24, and the reference solve is made | No | Nothing more |
 | (g) | The cluster job files and rule 8 | No result; it changes which checkout a job runs and where it reads and writes | A first job on each cluster to test it; the owner's decisions on the Stokes stage folder and the three trace sets |
 
 ### 3.1 (a) The NoC timing of cachesim
@@ -369,7 +371,7 @@ What `nocsim` does for the same weights without a cache. In `src/lays/nocsim/eve
 
 The two simulators never meet. `nocsim` never reads the cache result, and `cachesim` never reads the NoC transactions. A search for "NoC" or "hop" in the C++ engine finds nothing. In the results, the cycle count of a cache design is the `cachesim` `total_cycles` alone, and that of the scratchpad design is the `nocsim` `total_cycles` alone (`zoo/archx/zoo/snn_edp/run.py` line 57).
 
-Not verified by the plan: the two production cache settings `zoo/fig12_edp/configs/production_cache_a.json` and `production_cache_b.json` are not on the branch; the tracked demo rows show the same values as `base.json`.
+The plan could not check the two production cache settings `zoo/fig12_edp/configs/production_cache_a.json` and `production_cache_b.json`, which were not on the branch then. They are since `af05fc7`. Both set `l1_latency` 0, `l2_latency` 2 and `l2_miss_latency` 24, the values of `base.json`; the tracked demo rows show the same values.
 
 #### 3.1.2 Where the NoC is missing
 
@@ -801,7 +803,7 @@ Rules from the reporting literature:
 - The analytic model is stated to be deterministic; simulated points say how many samples they use.
 - Points are joined by lines only on axes where values in between make sense.
 
-What it would cost: new schedules for every node count and capacity point (which needs the Gurobi licence), new simulator runs for experiments A and B, and the trace store. The plan said on 2026-12-09 that none of this could run on the reconstruction cluster, because the conda environment did not exist and the licence was untested. Since then the environment `lays` exists there and was used for the reference run, and the licence has expired (session facts).
+What it would cost: new schedules for every node count and capacity point (which needs the Gurobi licence), new simulator runs for experiments A and B, and the trace store. The plan said on 2026-12-09 that none of this could run on the reconstruction cluster, because the conda environment did not exist and the licence was untested. Since then the environment `lays` exists there and was used for the reference run, and the licence, which had expired, works again since 2026-12-24 (section 3.6).
 
 How the redesign would be checked: the plan has no section of checks. The nearest items are the reporting rules above, the second platform of experiment C, and the "not checked" note that nothing has been run at 64 nodes. A check for the new tasks is not recorded and has to be written when they are built. If the simulators are used with a cache series, their numbers depend on the NoC timing of section 3.1 (my inference), so the order of (a) and (b) matters.
 
@@ -997,7 +999,7 @@ How the runs would be checked: not recorded as a plan. The existing pieces are t
 
 ### 3.6 (f) The renewal of the Gurobi licence
 
-**Decided.** The licence file stays on the cluster, its path is given through `GRB_LICENSE_FILE`, and its content is never written into the repository, a job log or a document (rule 13.5). **Open.** The licence has expired and has to be renewed by the owner. When that happens is not recorded.
+**Decided.** The licence file stays on the cluster, its path is given through `GRB_LICENSE_FILE`, and its content is never written into the repository, a job log or a document (rule 13.5). **Done on 2026-12-24.** The licence, which had expired, works again, and the reference solve is made. **Open.** Nothing.
 
 What needs the licence and what does not (rule 13, checked 2026-12-01):
 
@@ -1011,11 +1013,22 @@ What needs the licence and what does not (rule 13, checked 2026-12-01):
 
 The cluster offers no Gurobi module, so the solver comes from the `gurobipy` package in the conda environment `lays`.
 
-What to do once the licence is renewed:
+How it was checked on 2026-12-24, with `gurobipy` 13.0.2 in `lays`. It is a web licence: at its start the solver asks a server of the vendor for a token. On the login node a model of 50 and one of 5,000 binary variables solve to optimal, so it is not the size-limited licence of the package. A compute node reaches the server only through the cluster's proxy: without it the start fails, and with `module load WebProxy` both models solve. `nc/verify.sbatch` loads that module in its scheduler option.
 
-1. Produce the reference that rule 13.4 asked for: solve the tracked layers again and compare with `examples/schedules/`. `nc/verify.sbatch` has this as an option (its fourth argument set to 1 runs `solve` and `solve-trace` on the four demo layers, and it reads the licence from `$HOME/gurobi.lic`).
-2. Run it on the archive tag `7272bb2` and on the head of the branch, and compare the two (my inference: this is what closes the deviation from rule 13.4 in section 2.5).
+What was to be done once the licence worked. Steps 1 and 2 are done, step 3 stands:
+
+1. **Done on 2026-12-24.** Produce the reference that rule 13.4 asked for: solve the tracked layers again and compare with `examples/schedules/`. `nc/verify.sbatch` has this as an option (its fourth argument set to 1 runs `solve` and `solve-trace` on the four demo layers, and it reads the licence from `$HOME/gurobi.lic`).
+2. **Done on 2026-12-24**, with `7521a50` as the head. Run it on the archive tag `7272bb2` and on the head of the branch, and compare the two (my inference: this is what closes the deviation from rule 13.4 in section 2.5).
 3. Only then start work that needs new schedules.
+
+The result of steps 1 and 2. On both commits `solve` ends with the status OPTIMAL and `solve-trace` solves all four layers. The JSON files were compared value by value:
+
+| Pair | Result |
+|---|---|
+| Head against tag, the four schedules (58 to 62 values each) and the output of `solve` (28 values) | Equal, except the two fields that hold the path of the checkout (`configs/arch` and `configs/dataflow`) |
+| Head against the tracked schedules, and tag against the tracked schedules | Every schedule value is equal. The differences are the same two path fields, the two digests `arch_yaml_sha256` and `mapspace_yaml_sha256`, which the tracked files do not have, and `configs/mapspace`, which only the tracked files have, as null |
+
+So the scheduler gives the same four schedules before and after the reconstruction, and they are the tracked ones. The outputs are in `nc/out/7272bb2-solve/sched1/` and `nc/out/7521a50-solve/sched1/`. This covers the default solve and the four demo layers; `enumerate` and the 749 campaign schedules were not solved again.
 
 ### 3.7 (g) The cluster job files and rule 8
 
@@ -1149,16 +1162,18 @@ These are smaller. Each is a line someone has to settle when the row is applied.
 | The owner | The Python version in `pyproject.toml` | Left to the manager. It stays 3.10, and the root README says why (`86a9ee0`) |
 | The owner | The intervals of the cache study | The summaries are remade with the Student-t factor (`438d8e5`) |
 | The owner | The y axis of Figure 2 | It is linear, as the code draws it and the README says (`db6abaf`) |
+| The owner | The missing inputs of Figure 12 | Sent from Delta; the three files are tracked (`af05fc7`) |
+| The owner | Whether Gurobi works | Checked at the owner's request: it does, and the reference solve is made (section 3.6) |
 | The manager, told to the owner | The holding copy of rule 15.24 (Z10, Z21) | None is made |
-| The manager, told to the owner | Files that a README needs and that are on no branch or tag | The README states the fact; no file is added |
+| The manager, told to the owner | Files that a README needs and that are on no branch or tag | The README states the fact; no file is added. The three of Figure 12 were added later, when the owner sent them (`af05fc7`) |
 | The manager, told to the owner | Old model paths in the notes of `zoo/fig12_edp/docs/` | The notes name paths relative to the repository |
 | The manager, told to the owner | The Python version in the root README | 3.12 |
 
 What waits for the owner. Each point is a row of section 2.8, where the files and the effect are given:
 
 - The redraw of the ten-bar figure of the cache study: "Tracked summaries made without scipy".
-- The SDT capture: "One capture of Figure 2 is not in the public trace store". The owner is locating it on the other clusters.
-- The missing inputs of Figure 12 and Figure 1: "Six files that code reads are on no branch or tag". The owner is locating them on the other clusters.
+- The SDT capture: "One capture of Figure 2 is not in the public trace store". It is not on Delta.
+- The missing inputs of Figure 1: "Six files that code reads were on no branch or tag; three are left". The two ResNet19 files are not on Delta; the VGG16 numbers are on the reconstruction cluster, outside the repository.
 - The title, the venue and the figure numbers: "No tracked file gives the paper's title or venue".
 - The licence: "No licence file".
 - The rename of rule 15.17: "The name `demo` is still inside `zoo/fig12_edp/`".
@@ -1174,7 +1189,7 @@ The sources give these constraints on the order. Where two items have no recorde
 
 1. **Part 1 is finished.** No row waits (section 2.3). The points that wait for the owner are in section 4.5; none of them is a row.
 2. **Decide what happens to the branch.** Part 1 is on `ISCA_artifact`. The owner said Part 2 is done "on a different branch". The name of that branch and the commit it starts from are not decided. Rule 6.1 says branches are joined only when the owner says so.
-3. **Renew the Gurobi licence and take the re-solve reference** (section 3.6). Nothing in Part 2 that needs a new schedule can start before this. The NoC timing work does not need it, because the cache engine and `make demo` do not solve (my inference from rule 13).
+3. **The Gurobi licence and the re-solve reference** (section 3.6) are done since 2026-12-24, so work that needs a new schedule can start. The NoC timing work does not need the licence, because the cache engine and `make demo` do not solve (my inference from rule 13).
 4. **The NoC timing of `cachesim`** (section 3.1). The plan places it as the first new work after the reconstruction and before the 500-sample runs. Steps 1 and 2 can be built before decisions 1 and 3 are answered.
 5. **The parameter questions** (section 3.4) before any long run (my inference).
 6. **The 500-sample runs** (section 3.5), after items 4 and 5.
@@ -1188,7 +1203,7 @@ The sources give these constraints on the order. Where two items have no recorde
 | Part 1 is complete, and every commit matched the reference | Every row is applied or closed | The status table of section 2.3, which gives the cluster check of each commit |
 | The archive tag exists | `archive-2026-12` on `7272bb2`, in the repository and on the remote | `git ls-remote --tags origin` |
 | The conda environment | `lays` exists on the reconstruction cluster (`/scratch/user/<account>/.conda/envs/lays`); it has scipy 1.18.1 since 2026-12-24. The package list of the reference run, `nc/out/ref/pip_freeze.txt`, is older and does not name scipy | Rule 13.1: built from `requirements.txt` |
-| The Gurobi licence | Expired | Section 3.6 |
+| The Gurobi licence | Works on the reconstruction cluster; a compute node needs `module load WebProxy` | Section 3.6 |
 | The other clusters | Not reachable from the reconstruction cluster; the state of samples on Delta and DeltaAI is not known | Section 3.5 |
 | The traces | The 500-sample suite is in the Hugging Face dataset `YYDS555125/neuro-cache-traces` (35.15 GB); the five-sample demo traces are in git. The SDT capture of Figure 2 is not in the dataset (section 2.8) | Rule 4; `examples/input_trace/README.md` names the dataset and the revision (rule 4.4) |
 | The raw campaign rows | On the reconstruction cluster, in the ignored folder `zoo/fig12_edp/results/full500_rows_fetch_20261116/rows/` (1.7 GB); not in git, so a fresh clone lacks them | Section 3.5.2, item 6 |
@@ -1202,14 +1217,14 @@ The tools of section 2.4 are under `/scratch/user/<account>/nc/`: `verify.sbatch
 For Part 1 the check is "identical to the reference". For Part 2 it changes:
 
 - **The NoC timing** keeps the old check as its first test: with `noc_model = none`, `make demo` gives the reference `results.csv` and the 43 C++ test files pass unchanged. On top come the hand-computed cases of section 3.1.8. If `links` or `distance` becomes the default (decision 8), a new reference `results.csv` has to be taken, twice, as rule 13.2 did for the old one (my inference).
-- **Scheduler work** is checked by the re-solve reference once the licence is back, and by the model dump until then.
+- **Scheduler work** is checked by the re-solve reference of section 3.6, and by the model dump, which needs no licence server.
 - **Zoo tasks** have no shared check; each task states its own.
 
 ### 5.4 The first hour on the new branch
 
 1. Read section 2.3 to see what each row did and in which commit, and section 4.5 for what waits.
 2. Confirm that the tag `archive-2026-12` points at `7272bb2`, and that the head of the branch still gives the reference `results.csv` (`tools/verify_commit.sh <commit>`, then `tools/compare.sh <label>`).
-3. Check whether the Gurobi licence is in place (`GRB_LICENSE_FILE`).
+3. Check that the Gurobi licence still works (`GRB_LICENSE_FILE`; on a compute node with `module load WebProxy`).
 4. Take the open decisions to the owner and the supervisor, one at a time, each on a concrete case: decision 1 of section 3.1.9 first, because it is the one explicitly left to the supervisor.
 5. Start step 1 of section 3.1.7, which changes no number.
 
