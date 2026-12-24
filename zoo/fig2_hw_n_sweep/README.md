@@ -282,15 +282,12 @@ network's 100 sample totals; the center line is the median and the whiskers span
 the full min–max. One line per network connects its medians across hardware
 sizes. These are empirical sample ranges, not confidence intervals.
 
-The y axis is logarithmic in cycles, with limits taken from the pooled data of
-all networks. Equal vertical distances are therefore equal ratios, which is the
-reading the saturation section below depends on: proportional scaling with N
-would place a network's five medians on a straight line of constant slope, and
-the measured ResNet19 medians instead flatten as N grows, with the vertical step
-between successive N shrinking from 32 → 64 to 256 → 512. A log axis excludes
-zero, so the axis is bounded by the data rather than anchored at the origin, and
-the interquartile boxes at the larger N appear taller relative to their medians
-than a linear axis would render them.
+The y axis is linear, in millions of cycles, from 0 to 1.05 times the largest
+sample total of all networks, with a labeled tick and a grid line every 5
+million. The five hardware sizes are evenly spaced on the x axis. On this axis a
+median line flattens even under proportional scaling, where each step would
+halve the latency, so the diminishing return is read from the ratios in the
+saturation section below and not from the shape of the line.
 
 The ResNet19 series' median metrics are:
 
@@ -395,25 +392,23 @@ properties of these 100 samples and these 13 layers, not interval estimates.
 Caption: **SpinalFlow latency versus hardware node size, four networks.**
 Boxes show 100 sample totals per network at each hardware size, with median
 lines, interquartile boxes, and min–max whiskers; one line per network connects
-its medians. The y axis is logarithmic, so equal vertical distances are equal
-ratios and the flattening of a median line is the diminishing return per
-doubling of N. Each total sums that network's included captured convolutions
-sequentially without inter-layer overlap, and the legend entry gives its
-included/total layer counts. ResNet19 layers 01, 03, 08, 10, 15, and 17 are
-omitted because replay does not implement stride 2; the other three networks
-have no omitted layers. Larger N leaves lanes idle when a layer has fewer output
-channels. The selected sample indices and layer sets are fixed in the
-manifest.
+its medians. The y axis is linear and starts at zero. Each total sums that
+network's included captured convolutions sequentially without inter-layer
+overlap: 13 of 19 for ResNet19, 13 for VGG16, 16 for SDT, and 6 for VGG8-DVS.
+ResNet19 layers 01, 03, 08, 10, 15, and 17 are omitted because replay does not
+implement stride 2; the other three networks have no omitted layers. Larger N
+leaves lanes idle when a layer has fewer output channels. The selected sample
+indices and layer sets are fixed in the manifest.
 
-The plot uses the lab's chopper style: 3.375-inch width, 8-pt text, a solid
-y grid, and an unframed upper legend above the axes, in up to two columns. Each
-network has one color and one marker, used for its box faces (35% alpha), their
-edges, the whisker and cap lines, the median line inside each box, and the
-marker line connecting medians across hardware sizes: gold `#FFB000` with square
+The plot uses the lab's chopper style: a 3.375-inch wide figure, cropped to its
+content when saved, 8-pt text, a solid y grid, and an unframed one-column legend
+inside the axes at the upper right. Each network has one color and one marker,
+used for its box faces (35% alpha), their edges, the whisker and cap lines, the
+median line inside each box, and the marker line connecting medians across hardware sizes: gold `#FFB000` with square
 markers for ResNet19, purple `#785EF0` with circles for VGG16, magenta `#DC267F`
 with triangles for SDT, and blue `#648FFF` with diamonds for VGG8-DVS. The
-legend carries one entry per network, labelled `Name (included/total)` from the
-manifest's layer counts, and that entry is the network's median line.
+legend carries one entry per network, labelled with the network's name, and that
+entry is the network's median line.
 The paper's look needs Gill Sans MT. The font files are not part of the
 repository: copy your own `GIL*.TTF` into `inputs/fonts/`, which is not
 tracked. `plot.py` registers every `GIL*.TTF/ttf` there. Without them (the
