@@ -1,7 +1,7 @@
 #!/bin/sh
 # Task 15: cachesim_run end to end over a stream produced by the Python writer.
 #
-# The stream comes from `examples/to_stream.py`, which is the one place the
+# The stream comes from `examples/weight_trace/to_stream.py`, which is the one place the
 # fixture-to-WCTS conversion is written, applied to a checked-in fixture slice,
 # so this test needs no corpus and no Delta.
 set -e

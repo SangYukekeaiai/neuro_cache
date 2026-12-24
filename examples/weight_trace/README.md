@@ -26,7 +26,9 @@ decode path it will run on a 1.5 GB sample.
 ## `to_stream.py`
 
 Writes one v2 fixture out as a WCTS stream on stdout; the native CLI tests
-(`native/tests/*.sh`, run by `make test-cli`) drive the simulator from it.
+(`run_cli.sh`, `sweep_cli.sh`, `v1_pipe.sh` and `cout_golden.sh` in
+`src/lays/cachesim/native/tests/`, run by
+`make -C src/lays/cachesim/native test-cli`) drive the simulator from it.
 
 ```
 python3 to_stream.py <fixture.json> [max_tiles] > slice.wcts

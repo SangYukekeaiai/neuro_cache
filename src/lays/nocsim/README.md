@@ -177,7 +177,7 @@ address form a K-chain (ascending PE id); its last PE is the tail. Among the PEs
 highest K index, those with the same vmem address form a T-chain, ordered by T index.
 
 **Sizes.** `Schedule.data_size[var]` is the element count of one GB tile. A DRAM transfer
-moves the whole tile. A send to or from PEs moves `data_size[var] // number_of_groups`
+moves the whole tile. A send to or from PEs moves `data_size[var] // num_groups`
 elements. Bits are elements times the bit width; packets are `ceil(bits / 256)`.
 
 **Compute cycles**, in this order of priority:

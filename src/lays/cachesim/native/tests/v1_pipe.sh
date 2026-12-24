@@ -4,7 +4,7 @@
 # Unbounded cache, l1_latency = 0 -> tile_origin[N] == tick_base[N] EXACTLY,
 # for every tile. v3 :1380, and section 2's "known-answer check 1".
 #
-# The stream comes from `examples/to_stream.py`, so this runs the producer, the
+# The stream comes from `examples/weight_trace/to_stream.py`, so this runs the producer, the
 # wire format, the reader, the engine and the CSV in one go, on the checked-in
 # fixture slices, with no corpus and no Delta.
 #

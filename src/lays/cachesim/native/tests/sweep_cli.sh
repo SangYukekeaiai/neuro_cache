@@ -2,7 +2,7 @@
 # Task 18: cachesim_sweep end to end over one pass of one stream.
 #
 # The stream is the same checked-in fixture slice Task 15's run_cli.sh uses,
-# written by `examples/to_stream.py`, so this test needs no corpus and no Delta.
+# written by `examples/weight_trace/to_stream.py`, so this test needs no corpus and no Delta.
 #
 # What it is here to prove is D3's exit criterion in miniature: a grid point
 # run inside a sweep must produce the same row it produces when it is run
