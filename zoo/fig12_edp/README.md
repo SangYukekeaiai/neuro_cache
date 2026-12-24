@@ -27,11 +27,11 @@ The manifest contains 749 feasible schedules; execution keeps the 559 pairs
 selected by [workload_layer_scope.md](docs/workload_layer_scope.md).
 `--smoke` selects the smallest kept layer per architecture.
 
-The two production cache configs, `configs/production_cache_a.json` and
-`configs/production_cache_b.json`, are not in the repository, on no branch or tag;
-`src/energy_driver.py` pins their SHA-256. No case can run without them, here or in
-`src/all_bench/`, and `src/test_cache_configs.py` needs them too. Case selection also reads
-`zoo/wt500_campaign/jobs/stokes/shards/shards.json`, which is not in the repository either.
+Every case, here and in `src/all_bench/`, runs the two production cache configs,
+`configs/production_cache_a.json` and `configs/production_cache_b.json`;
+`src/energy_driver.py` pins their SHA-256. Case selection reads the record estimates in
+`zoo/wt500_campaign/jobs/stokes/shards/shards.json`. The three files were added on 2026-12-24,
+byte for byte from the campaign's own checkout.
 
 The native simulator is `demo/native_build/cachesim_run`, which git ignores. Build it from the
 repository root; its source-staleness guard must pass:

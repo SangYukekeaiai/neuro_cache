@@ -129,6 +129,11 @@ zoo/fig12_edp/demo/all_bench/caption.txt
 zoo/fig12_edp/demo/all_bench/figures/
 zoo/fig12_edp/demo/all_bench/mplconfig/
 zoo/fig12_edp/demo/all_bench/tmp/
+# Inputs of zoo/fig12_edp/run.py, not output, so the *.json rule above does not apply to them:
+# the two production cache configs and the record estimates of the campaign's shards
+!zoo/fig12_edp/configs/production_cache_a.json
+!zoo/fig12_edp/configs/production_cache_b.json
+!zoo/wt500_campaign/jobs/stokes/shards/shards.json
 # zoo/snn_edp: its JSON and YAML files are inputs and records; the model writes runs and API checkpoints
 !zoo/snn_edp/**/*.json
 !zoo/snn_edp/**/*.yaml

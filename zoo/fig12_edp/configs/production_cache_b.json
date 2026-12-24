@@ -1,0 +1,12 @@
+{
+  "cin_block": 16, "cout_block": 4, "weight_bytes": 1, "layout": "khkw_split",
+  "l1_size_bytes": 16384, "l1_assoc": 8, "policy": "lru",
+  "l2_size_bytes": 524288, "l2_assoc": 16, "l2_policy": "lru",
+  "l1_mshrs": 16, "l1_tgts_per_mshr": 20, "l2_mshrs": 32, "l2_tgts_per_mshr": 12,
+  "l1_latency": 0, "l2_latency": 2, "l2_miss_latency": 24, "l2_banks": 1,
+  "l1_prefetch_policy": "next_line", "l1_prefetch_distance": 1,
+  "l1_prefetch_axis": "cout", "l1_prefetch_up": 1, "l1_prefetch_down": 0,
+  "l2_prefetch_policy": "next_line", "l2_prefetch_distance": 1,
+  "l2_prefetch_axis": "cout", "l2_prefetch_up": 1, "l2_prefetch_down": 0,
+  "l2_prefetch_min_touches": 0
+}

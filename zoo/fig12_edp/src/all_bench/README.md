@@ -10,8 +10,8 @@ current table, code, configs and binaries exactly to be resumed.
 
 ## Execution
 
-The run needs two cache configs and a `shards.json` that are not in the repository, and stops
-without them; [the task README](../../README.md) names them. Launch it from the repository root:
+The run reads two cache configs and a `shards.json`, which are tracked;
+[the task README](../../README.md) names them. Launch it from the repository root:
 
 ```bash
 bash zoo/fig12_edp/src/all_bench/launch.sh

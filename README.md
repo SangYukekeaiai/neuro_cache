@@ -145,7 +145,7 @@ means that no README here says it.
 | [cache_dse](zoo/cache_dse/README.md) | the cache design-space figure of the evaluation (number not stated) | `plot.py`: Installation; the runner: its own on Stokes, with archx for one job | traces and the runner in `jobs/stokes/` | Stokes | yes |
 | [eval_spad_cache](zoo/eval_spad_cache/README.md) | `fig:eval-spad-cache` (number not stated) | Installation | the raw rows of the `fig12_edp` campaign | the campaign: Stokes | no: the raw rows are on no branch or tag, and not public |
 | [eval_roofline](zoo/eval_roofline/README.md) | `fig:eval-roofline` (number not stated) | Installation | the same raw rows | the campaign: Stokes | no, for the same reason |
-| [fig12_edp](zoo/fig12_edp/README.md) | the 500-sample energy-delay campaign: the repriced results that `eval_spad_cache` reads, and the power and area table (number not stated) | `fig12-archx` | traces, archx, and for `run.py` three input files that are on no branch or tag (its README names them) | Stokes | no figure of the paper; the repriced results and the table are tracked in `results/` |
+| [fig12_edp](zoo/fig12_edp/README.md) | the 500-sample energy-delay campaign: the repriced results that `eval_spad_cache` reads, and the power and area table (number not stated) | `fig12-archx` | traces, archx | Stokes | no figure of the paper; the repriced results and the table are tracked in `results/` |
 | [wt500_campaign](zoo/wt500_campaign/README.md) | the schedules of the 500-sample campaign | Installation; solving | traces and a solve | schedules on DeltaAI | no figure; the schedules are tracked in `results/` |
 | [snn_edp](zoo/snn_edp/README.md) | the energy and delay model that `fig12_edp` and `fig1_energy_profiling` run | `fig12-archx` | saved simulator counters | does not apply | no figure |
 | [eval_scaling_sim](zoo/eval_scaling_sim/README.md) | the scaling study by simulation; not the paper's scaling figure | Installation; solving | traces and a solve | not stated; job files for Stokes and Delta | no: no result is tracked |
@@ -444,8 +444,7 @@ command that solves it again (`check_schedule_matches_trace`).
   git show archive-2026-12:docs/plans/
   ```
 
-- **On no branch or tag:** the raw rows of the `fig12_edp` campaign, the `outputs/` folder
-  behind Figure 1, and three input files of `zoo/fig12_edp/run.py`. The task READMEs say
-  what cannot be run without them.
+- **On no branch or tag:** the raw rows of the `fig12_edp` campaign and the `outputs/` folder
+  behind Figure 1. The task READMEs say what cannot be run without them.
 - **Results a run writes** go under `$NEURO_CACHE_DATA` or into a task's ignored folders,
   and are not tracked unless the task's README says so.
