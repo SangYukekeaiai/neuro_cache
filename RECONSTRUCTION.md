@@ -4,11 +4,11 @@ Written 2026-12-10 by Claude, the manager of the reconstruction, from the source
 
 ## 1. What this file is
 
-This file writes down the work that was split off from the reconstruction of the `neuro_cache` repository because it would change a result in the paper, or because it could not be applied yet. It also keeps a one-page record of the part that is being applied now. It is written so that someone who opens the repository on a new branch months from now can continue without the chat history.
+This file writes down the work that was split off from the reconstruction of the `neuro_cache` repository because it would change a result in the paper, or because it could not be applied yet. It also keeps a record of the part that is applied on this branch. It is written so that someone who opens the repository on a new branch months from now can continue without the chat history.
 
 The owner split the planned work in two.
 
-- **Part 1** is being applied now on the branch `ISCA_artifact`. It moves, renames and tidies code and must not change any result in the paper.
+- **Part 1** is applied on the branch `ISCA_artifact`. It moves, renames and tidies code and must not change any result in the paper.
 - **Part 2** is staged. It holds everything that would change a result and everything that could not be applied yet. The owner's words: "Stage the other plan, write it back into a document (markdown file). I will later be done on a different branch."
 
 Section 2 records Part 1. Section 3 is Part 2, one subsection per staged item. Section 4 lists the decisions that wait for the owner. Section 5 says how to resume. Section 6 lists the places where the sources disagree with each other.
@@ -64,7 +64,7 @@ Where a source does not say something, this file writes "not decided" or "not re
 
 ## 2. Part 1 in one page
 
-**Decided.** All 65 rows of the reconstruction plan are meant to keep every result unchanged. They are being applied on `ISCA_artifact`, each reviewed by a second agent and checked against a reference run. **Open.** On 2026-12-16 the owner settled every held row (sections 2.2 and 4.0). What is not yet applied is listed under "Still to do" below.
+**Decided.** All 65 rows of the reconstruction plan are meant to keep every result unchanged. They are applied on `ISCA_artifact`, each reviewed by a second agent and checked against a reference run. On 2026-12-16 the owner settled every held row (sections 2.2 and 4.0), and the last rows were applied on 2026-12-24. **Open.** No row. What waits for the owner is listed in section 4.5.
 
 ### 2.1 The classification
 
@@ -81,7 +81,7 @@ The row lists are in `srclays_rows.md`, `rest.md` and `zoo.md` in `/scratch/user
 
 **The state of `src/lays` after these rows.** Each of the four modules has one `__main__.py` and no `cli.py`, and no module imports another: scheduler, tracer, `nocsim` and `cachesim` import only `lays.formats`, `lays.parser`, `lays.util` and themselves. The one-shot run is `python -m lays.pipeline`; it reads `examples/runs/loas_demo.yaml` and imports only `lays.formats` and `lays.util`.
 
-**Still to do (state of 2026-12-17).** Of the 65 rows, 60 are applied and two are closed by a decision without a change (Z12, R6). Z20, the machine paths, is applied for the Python scripts; its cluster job files are staged as item (g) of Part 2. Three remain: the cut of the old roofline plot (Z10 with Z21), which waits for the raw rows; and the final rewrite of the root README (R7). Beside the rows, the owner decided small changes on 2026-12-16 that are not rows of the plan (section 4.0); their commits are listed below the table of section 2.3.
+**State of 2026-12-24.** Of the 65 rows, 62 are applied and three are closed by a decision without a change (Z12, R6, Z21). No row waits. Z20, the machine paths, is applied for the Python scripts; its cluster job files are staged as item (g) of Part 2. Beside the rows there are small changes that are not rows of the plan (sections 4.0 and 4.5); their commits are listed below the table of section 2.3.
 
 ### 2.2 The rows that were held, and what the owner decided
 
@@ -91,8 +91,8 @@ Seven rows were held until 2026-12-16. Each is described with its concrete file 
 |---|---|---|---|
 | Z6 | Use an installed archx and remove the copy in `zoo/archx/` | The trial install of rule 11.4 did not pass | It runs on this branch after Z4 and Z5, with the `cacti7` folder kept in the repository and registered into the installed archx. A new trial came first and passed; the owner saw its result and gave the go-ahead on 2026-12-16. Applied as `b6d9c7f` |
 | Z7 | Remove the files of the energy model that nothing uses | The owner has to review a measured list first (rule 15.34) | Unchanged: the list is measured after Z4 and comes to the owner |
-| Z10 | Cut the old three-panel plot out of the roofline script | Its check needs the raw campaign rows, which are on another cluster | The owner copies the rows to the reconstruction cluster; the row waits for them and is then applied with its full check |
-| Z21 | Delete the holding copy that Z10 keeps | It follows Z10 | Follows Z10 |
+| Z10 | Cut the old three-panel plot out of the roofline script | Its check needs the raw campaign rows, which were on another cluster | The owner copies the rows to the reconstruction cluster; the row waits for them and is then applied with its full check. The rows arrived on 2026-12-24 (230 files, every sha256 equal to `source_manifest.json`; 23 samples, 38,571 rows), and the row is applied as `b571736` |
+| Z21 | Delete the holding copy that Z10 keeps | It follows Z10 | Follows Z10. Not needed: no holding copy was made, because the cut was tried and compared on the raw rows before it was applied (decided by the manager and told to the owner on 2026-12-24) |
 | Z12 | Take the SpikingLM panel out of the Figure 1 plot script | It changes what a script draws | Not applied. The script keeps its three panels; the paper figure is drawn with `--panels resnet19 vgg16` |
 | R6 | Decide about the five-sample demo traces in `examples/input_trace/loas/` | Not decided | They stay in git, so a fresh clone runs the demo and the tests without a download |
 | Z20 | Replace machine paths by environment variables | Cluster jobs would stop until the variables are set on each cluster | Decided on 2026-12-16 for this branch, and narrowed on 2026-12-17 after the inventory: the Python scripts outside `jobs/` and `results/` are applied here (`c49b4f5`, `8daf3be`, `438405a`); the cluster job files keep every line and are item (g) of Part 2 (section 3.7) |
@@ -101,12 +101,12 @@ Rows Z4 and Z5 (move the energy model to `zoo/snn_edp/`, find energy tables by n
 
 ### 2.3 Status of every row
 
-State on 2026-12-16. "Identical" means: the cluster job of section 2.4 at that commit gave a `results.csv` byte-identical to the reference and the same outcome for every test that exists on both sides. From F1 on the test list also holds the tests a row added, from F1c on it no longer holds the three tests that left `tests/`, and from Z3 on it no longer holds the nine campaign tests, which moved to `zoo/wt500_campaign/` (among them two of the three tests that fail in the reference); each such difference was read by hand. From Z3 on the test line of the job reads 119 passed, 10 skipped, 1 failed, 1 error, and from the bug fix `f859c77` on 120 passed, with its new test. A commit without its own job is covered by the job of the next commit that has one, which is named. The ids T28 and so on are the team's own task ids, used where the plan has no row label.
+State on 2026-12-24. "Identical" means: the cluster job of section 2.4 at that commit gave a `results.csv` byte-identical to the reference and the same outcome for every test that exists on both sides. From F1 on the test list also holds the tests a row added, from F1c on it no longer holds the three tests that left `tests/`, and from Z3 on it no longer holds the nine campaign tests, which moved to `zoo/wt500_campaign/` (among them two of the three tests that fail in the reference); each such difference was read by hand. From Z3 on the test line of the job reads 119 passed, 10 skipped, 1 failed, 1 error, and from the bug fix `f859c77` on 120 passed, with its new test. A commit without its own job is covered by the job of the next commit that has one, which is named. The ids T28 and so on are the team's own task ids, used where the plan has no row label.
 
 | Row | What | Commit | Cluster check |
 |---|---|---|---|
 | A1, A2 | The reference run and the branch. No file is edited | none | The reference itself |
-| Z0 | The archive tag `archive-2026-12` on `7272bb2` | tag, local, not pushed | not applicable |
+| Z0 | The archive tag `archive-2026-12` on `7272bb2` | tag, pushed on 2026-12-16 | not applicable |
 | Z1 | The three zoo tasks that leave whole | `b991bd6` | identical, at `fcac3a3` |
 | R3, R4 | Old plans and notes leave `docs/` and `scripts/` | `9daca55` | identical, at `fcac3a3` |
 | B7 | `scheduler/analysis/` removed | `fcac3a3` | identical |
@@ -166,10 +166,11 @@ State on 2026-12-16. "Identical" means: the cluster job of section 2.4 at that c
 | Z6 | The energy model runs on archx installed from the pin (`github.com/UnaryLab/archx` at `49449c4`, version 0.1.1); `zoo/archx/` (4,767 tracked files besides `cacti7`) leaves; the 74 source files of `cacti7` are kept at `zoo/snn_edp/src/cacti7/` and are copied into the installed package with `archx -ireg -iname cacti7 -idir zoo/snn_edp/src/cacti7`; its two prebuilt binaries leave; the model's guard checks the installed version instead of the path; 21 code lines in 17 files, two more that the trial's list missed, and the current documents follow | applied, `b6d9c7f`; follow-ups `86f727d` and `e941d60` | Trial (T58) and row (T59), model run on the copy against the installed archx: 68,045 output numbers in 682 file pairs equal except one run time; seven harvests, 986 numbers equal, the 20 DDR4 numbers through `cacti7` included; nine NanGate45 memory queries, 1,428 numbers equal to the retained prices; a CACTI built from source reproduces the tracked `energy_table.json` (986 of 986); the NanGate45 table rebuilds byte-identical; every test id keeps its outcome in two environments (one renamed). Cluster: identical |
 | Z7 | Rule 15.34: every check is run once under a recorder that logs each file opened, child processes included. Of the 322 tracked files of `zoo/snn_edp/`, 177 are read, 26 only listed, 1 written only, 77 named by a tracked file but never opened, 41 neither. By the owner's decision on that list, 65 files leave: `inputs/characterization/asap7_500mhz/` (43 files, the ASAP7 pilots at 500 MHz; no table takes a number from it) and 22 leftovers of `nangate45_memory/` (the `query.cfg.out` summary and the `tech_params` link beside each of the nine retained reports, and `probe/`). `rtl_tops/` stays. The characterization README gains "Not kept on this branch" | applied, `2285809` | The 133 recorded checks give the same exit code without the 65 files, and 912 test ids the same outcome; `nangate45_memory.py --check` and `--recheck` exit 0; the NanGate45 table rebuilds byte-identical; all 65 files have the same content at the tag. The reference run opens no model file: the demo is identical on a copy without `zoo/snn_edp/`. Cluster: identical |
 | Z20 | Machine paths (rule 8). An inventory first: 194 machine-specific lines in 77 files, all under `zoo/`; 130 of them in `jobs/` folders, 18 in script copies kept inside a run record. Applied to the Python scripts outside `jobs/` and `results/`, in three parts: `zoo/common`, the energy model and Figure 1 (10 lines); Figure 12 (5 lines, three root ignore lines, and two trace tests that skip when `NEURO_CACHE_TRACES` is unset, where they failed); `wt500_campaign` and `fig2_hw_n_sweep` (2 lines). The trace root comes from `lays.util.trace_root()` and a data place from `data_root()`, leaf names kept; the helper is imported where a default is resolved, so a script given an explicit path needs neither `lays` nor a variable. Every `jobs/<cluster>/` folder states in its README what its jobs assume | applied for the Python scripts, `c49b4f5`, `8daf3be`, `438405a`; job files: section 3.7 | With the variables set to the old values every changed line resolves the same string as before; `--help`, imports and test collection work with both unset; test ids keep their outcome in two environments, except the two trace tests. Cluster: identical for all three |
-| Z10, Z21 | The cut of the old three-panel roofline plot | wait for the raw campaign rows, which the owner copies to the reconstruction cluster | |
-| R7 | The final rewrite of the root README | not started; last | |
+| Z10 | The old three-panel plot leaves `zoo/common/fig12_roofline.py`: 112 lines, which are the functions `_workload_label`, `_rate_label` and `plot`, the call of `plot`, and two lines of the provenance text. `fig12_roofline.png` and `fig12_roofline.pdf` are no longer written | applied, `b571736` | On the raw rows, `7272bb2` against the tree before the cut, and that tree against the cut one, each with and without scipy: `extract.csv`, `roofline.csv` and the PNGs of the two paper figures byte-identical, their PDFs equal except the creation date; the provenance note differs only in lines changed on purpose. Cluster: identical |
+| Z21 | The holding copy that Z10 was to keep | not needed: no copy was made (section 2.2) | not applicable |
+| R7 | The READMEs against the code. An audit without edits gave 53 findings. They were applied in four parts (Figure 1 and the energy model; Figure 12 and the two figures drawn from it; `examples/` and `src/lays`; the other figure tasks), then in the root README, which gains the figure tasks, the traces, the environments and the tag. Text only | applied, `8e06273`, `fb8431c`, `20e4793`, `5ba249d`; root README `f83f40f` | identical at `6f8b20c`, which covers the four parts, and at `b571736`; `f83f40f` changes three README files and had no job of its own |
 
-Commits of 2026-12-16 and 2026-12-17 that are not rows of the plan, each decided by the owner (section 4.0):
+Commits of 2026-12-16, 2026-12-17 and 2026-12-24 that are not rows of the plan. Those of the first two days were each decided by the owner (section 4.0); for those of 2026-12-24 see section 4.5:
 
 | What | Commit | Cluster check |
 |---|---|---|
@@ -181,10 +182,14 @@ Commits of 2026-12-16 and 2026-12-17 that are not rows of the plan, each decided
 | The archx pin lives in `zoo/snn_edp/requirements.txt`, so that the demo and the tests install without Rust and Cargo; four scripts say plainly when archx is missing | `86f727d` | identical |
 | The same plain message at the last two lookups of the installed archx (`energy_harvest.py`, `test_cache_configs.py`) | `e941d60` | identical |
 | `nangate45_memory.py` builds CACTI 7 when it is missing; `--check` compares numbers and source files, not the binary (a change of behaviour) | `354f702` | identical |
+| `requirements.txt` lists scipy, from which three zoo scripts take the Student-t factor of their intervals (the owner's decision) | `6f8b20c` | identical |
+| The README of Figure 2 describes the plot that the code draws: a linear y axis from zero | `db6abaf` | text only; covered by the job at `b571736`, identical |
+| The provenance note of `zoo/common/fig12_roofline.py` lists `roofline.csv` in the folder it was written to (a change of what the note says, section 2.8) | `3b39e80` | identical, at `10a2271` |
+| Two READMEs state what the public trace store holds, checked against its file listing | `10a2271` | text only; identical |
 
 A cluster check of a zoo row shows only that the row broke nothing in `src/lays`, the tests and the demo: `make demo` and `tests/` do not run zoo tasks. What each zoo row itself was checked with is in its commit message, and section 2.9 gives the pattern.
 
-**Pushed.** On 2026-12-16 the owner set the condition for the push: the branch must replay exactly the results of the commit it started from. With every checked commit identical to the reference, the branch was pushed to the remote `ISCA_artifact` (first at `6c22a1b`, a fast-forward from `7272bb2`) together with the tag `archive-2026-12`. Each later commit is pushed after its own cluster check. What the condition rests on, and what could not be replayed by a run, is in sections 2.4 and 2.9. A campaign that was paused before the push has to be finished from the tag (section 2.6).
+**Pushed.** On 2026-12-16 the owner set the condition for the push: the branch must replay exactly the results of the commit it started from. With every checked commit identical to the reference, the branch was pushed to the remote `ISCA_artifact` (first at `6c22a1b`, a fast-forward from `7272bb2`) together with the tag `archive-2026-12`. Each later commit is pushed after its own cluster check or that of the next commit that has one; `f83f40f`, which changes only READMEs, was pushed without a job. On 2026-12-24 the branch was pushed up to `10a2271`. What the condition rests on, and what could not be replayed by a run, is in sections 2.4 and 2.9. A campaign that was paused before the push has to be finished from the tag (section 2.6).
 
 Every row was done by one agent and reviewed by a second one before its commit. Beside the cluster job, each row has its own note with a proof that every moved definition is text-identical, the tests on the login node, the scheduler model check, and a start of the four module commands.
 
@@ -221,7 +226,7 @@ What this check does not cover: `make demo` and `tests/` do not run zoo tasks (r
 | 11.1 | archx is pinned in the environment file. | The pin is in `zoo/snn_edp/requirements.txt`, not in the root `requirements.txt` (`86f727d`). | The owner's decision of 2026-12-16: pip builds archx's Rust core, and a reader who wants only the demo and the tests must be able to install without Rust and Cargo. The pin is still in one place. |
 | The owner's decision of 2026-12-16 (section 4.0), not a rule | The owner chose that the record `memory_prices.json` is regenerated once with repository-relative source keys. | The record keeps its bytes; `--check` normalises its keys before comparing (`354f702`). | `build_nangate45.py` lines 126 and 127 copy each memory row's source list into the committed `energy_table_nangate45.json`. Regenerating the record would change that table in 39 rows and its hash in `tables.yaml`, with no number changing, and every price output that records the table's hash would differ from the reference runs. The regenerated record fits the later branch. |
 
-Row R0 says the rulebook is written into the repository as the first commit on the branch `reconstruction`. Whether and where the rulebook is committed on `ISCA_artifact` is not recorded in the sources read for this file.
+Row R0 says the rulebook is written into the repository as the first commit on the branch `reconstruction`. It is committed on `ISCA_artifact` as `0bcd9eb` (section 2.3), after the rows of `src/lays` and not first.
 
 ### 2.6 A side effect the plan did not state: source fingerprints
 
@@ -261,7 +266,7 @@ After row E2 no import crosses between the four modules.
 
 ### 2.8 Found on the way, present before the reconstruction and left unchanged
 
-None of these was caused by a row; each is behaviour, so Part 1 does not change it. Each is stated as a known limit in the README of its module.
+None of these was caused by a row; each is behaviour, so Part 1 does not change it. Each is stated as a known limit in the README of its module. The last eight rows were added on 2026-12-24. They are findings of that day's checks; some are missing files or facts and not behaviour, and not all are stated in a README.
 
 | What | Where | Effect | What would fix it |
 |---|---|---|---|
@@ -271,21 +276,29 @@ None of these was caused by a row; each is behaviour, so Part 1 does not change 
 | One native check fails | `src/lays/cachesim/native/tests/` `test_config.cpp` opens `zoo/fig12_edp/configs/production_cache_b.json`, which is not in the tree | 1 of 370 checks of `test_config` fails in every native test run, before and after every row | Track the file or point the test at a tracked one; with the Figure 12 row |
 | `lays` is not installed in the conda environment | The environment `lays` holds no install of the package | Every command needs `PYTHONPATH=src` or `pip install -e .`; the README says so | Nothing to fix; stated for the reader |
 | Notes under `zoo/` cite documents that left | Four energy notes of `zoo/fig12_edp/docs/`, `zoo/cache_dse/docs/plan.md`, `zoo/sensitivity/docs/plan.md` (which also names the old `tracer/cli.py`) | They are dated plans and were left as written. Two citations point at measured numbers that no README carries; those are readable at the tag only | The owner decides when the rows of those tasks are reached |
-| A shared figure script needs Python 3.12 | `zoo/common/fig12_roofline.py` nests quotes of the same kind inside an f-string, near line 790 | Under Python 3.11 the file is a `SyntaxError`, and with it the two roofline tasks that import it; the root README says `python>=3.10` | Change the inner quotes, or state 3.12 for these two tasks |
-| A docstring that the code contradicts | `zoo/fig5_reuse_distance/plot.py`, line 7, says the plot has a min-max band | The code draws the mean alone, as its own comment says | One docstring line |
-| A second docstring that the code contradicts | `zoo/eval_spad_cache/plot.py` says cacheB is excluded | The code draws cacheB, hatched. The task's README describes the code | One docstring line, or the owner's word on which is meant |
+| A shared figure script needs Python 3.12 | `zoo/common/fig12_roofline.py` nests quotes of the same kind inside an f-string, near line 820 | Under Python 3.11 the file is a `SyntaxError`, and with it the two roofline tasks that import it | The root README asks for Python 3.12 since `f83f40f`. Open for the owner: `pyproject.toml` still says `requires-python >=3.10`, while the pins of `requirements.txt` need 3.12 (scipy 1.18.1 needs 3.12, numpy 2.4.6 needs 3.11) |
+| A docstring that the code contradicts | `zoo/fig5_reuse_distance/plot.py`, line 7, says the plot has a min-max band | The code draws the mean alone, as its own comment says | One docstring line. It stands: R7 did not touch it; the task's README describes the code |
+| A second docstring that the code contradicts | `zoo/eval_spad_cache/plot.py` says cacheB is excluded | The code draws cacheB, hatched. The task's README describes the code | One docstring line, or the owner's word on which is meant. It stands: R7 did not touch it |
 | A fallback path that points one level too high | `zoo/cache_dse/jobs/stokes/run_cache_case.py`: the fallback for the repository root resolves to `<repo>/zoo` | Used only when a manifest has no `repo` field; all three manifest writers set it | One path level |
-| The provenance note names one folder whatever it is told | `zoo/common/fig12_roofline.py` writes a list of generated files with a fixed folder (`zoo/eval_roofline/results/`), not the folder given by `--output-dir` | The note written by `zoo/eval_spad_cache/run.py` names the other task's folder | Build the list from the argument; with row Z10 |
+| The provenance note names one folder whatever it is told | `zoo/common/fig12_roofline.py` wrote a list of generated files with a fixed folder (`zoo/eval_roofline/results/`), not the folder given by `--output-dir` | The note written by `zoo/eval_spad_cache/run.py` named the other task's folder | Closed by `3b39e80`: the list names the folder the files are written to. The one tracked note, `zoo/eval_roofline/docs/fig12_provenance.md`, is a record of an older run and is not edited; its lines 90 to 93 name `zoo/roofline/outputs/` and the two files of the plot that Z10 cut |
 | A tracked result that a fresh run will not match | `zoo/demo_l2pf/results/loas/results.csv` | It uses the policy names `next_burst` and `next_tile` for what the code calls `next_access` and `distance_aware`, and it predates three cachesim commits that change prefetch behaviour (`05b9832`, `a7d0234`, `08f7369`). Measured: the full run at the untouched commit `7272bb2` already differs from the tracked file in all 80 rows. The NoC baseline cycles are 10% to 15% higher in every row, and the cache cycles are between 0.52 and 2.37 times the tracked value. The same run after row Z19 is byte-identical to the one at `7272bb2`, so no row of the reconstruction caused the difference | Done on the owner's decision of 2026-12-16: both files are replaced by the cluster run's output (`9e489aa`, a data refresh, not a reconstruction row). The old files are readable at the tag |
 | Figures cannot be reproduced byte for byte on the reconstruction cluster | The plot scripts ask for Gill Sans and fall back to DejaVu Sans here | A redraw differs from every tracked PNG and PDF. Rows compare a redraw before the move with a redraw after it, and leave the tracked figures as they are | Nothing to fix; stated for the reader |
-| The README of Figure 1 and its plot script disagree | `zoo/fig1_energy_profiling/README.md` names the conda environment `gurobi` for the plot; the docstring of `plot.py` says `base`. The README's opening describes an older figure (VGG16 on three accelerators) | A reader cannot tell which environment draws the figure | Read against the code in row R7 |
-| Three comments name a file that does not exist | `src/lays/cachesim/native/tests/run_cli.sh` line 4, `sweep_cli.sh` line 5, `v1_pipe.sh` line 7 name `examples/to_stream.py` | Comments only | Row R7 |
+| The README of Figure 1 and its plot script disagree | `zoo/fig1_energy_profiling/README.md` named the conda environment `gurobi` for the plot; the docstring of `plot.py` said `base`. The README's opening described an older figure (VGG16 on three accelerators) | A reader could not tell which environment draws the figure | Closed in row R7 by `8e06273`: both name the environment of the root README's Installation, and the README opens with what `plot.py` draws |
+| Three comments name a file that does not exist | `src/lays/cachesim/native/tests/run_cli.sh` line 4, `sweep_cli.sh` line 5, `v1_pipe.sh` line 7 named `examples/to_stream.py` | Comments only | Closed in row R7 by `20e4793`: they name `examples/weight_trace/to_stream.py` |
 | Fixture tests of Figure 12 that cannot pass | Tests that read `receipt_fixture.json`, a file that was never tracked | They fail before and after every row | Track a fixture or remove the tests; the owner decides |
 | The Delta count job writes beside the code | `zoo/fig12_edp/jobs/delta/run_counts.sbatch` writes its log and CSV to `zoo/fig12_edp/src/counts/`, the mechanical follow of its old folder | Output lands in a source folder | The job file is unchanged on this branch; see finding 5 of section 3.7 |
 | A rerun output that nothing ignores | `zoo/fig12_edp/run.py` with its default output writes `zoo/fig12_edp/demo/cases/` | Untracked files appear in `git status` after a rerun | Closed: three root ignore lines (`8daf3be`), which also cover `demo/selection_*.json` and `demo/results.csv.part` |
 | Five links from the energy model to Figure 12 | `zoo/archx/zoo/snn_edp/docs/manual_check_map.md` links to `fig12_edp/counts/*.py`, which moved in Z8 while `zoo/archx/` was not to be touched | Broken from `6c22a1b` until row Z4, which rewrites them | Fixed by Z4 |
 | A self-check of the energy model that passes only on one machine | `zoo/snn_edp/inputs/characterization/nangate45_memory.py --check` compares against `memory_prices.json`, which keys the CACTI source hashes by the absolute path of the checkout it was made in | The check fails in every other checkout, before and after Z4. With that prefix mapped, all 4,692 values match before Z4; after Z4 one differs, the script's own hash, because its path line to `cacti7` changed | Closed by `354f702` (owner's decision of 2026-12-16): the script may build CACTI 7, and `--check` compares every number and every source file hash, reading the record's keys by their path in the `cacti7` folder and without the binary. It exits 0 on any checkout. The record itself keeps its bytes, see section 2.5 |
 | Wording about archx that is no longer exact | The model README's "its containing archx tree must include the backend alongside `zoo/`" and a column title; the help text and docstring of `zoo/common/fig12_roofline.py` ("vendored archx") | Text only | Rewritten in Z6 (`b6d9c7f`). One generated document, `zoo/eval_roofline/docs/fig12_provenance.md` line 72, keeps "reads the vendored archx" until it is regenerated |
+| Confidence intervals fall back to 1.96 without a word | `_ci` in `zoo/common/fig12_roofline.py`; the same branch is in `zoo/eval_scaling_sim/src/aggregate.py` and `zoo/cache_dse/jobs/stokes/aggregate.py` | When scipy is missing, the factor is 1.96 in place of Student-t (2.074 at n = 23), and no message says so. The means do not change | scipy is in `requirements.txt` since `6f8b20c`. The fallback itself stands |
+| Tracked summaries made without scipy | `zoo/cache_dse/results/`: `summary.csv`, `summary_asap7.csv` and the summary rows of `cache_dse_asap7.csv` | Their intervals use 1.96 at n = 10, where Student-t gives 2.262, so the bars of `cache_dse.pdf` and `cache_dse.png` are about 13% too narrow. The tornado figure is not affected: its script has its own constant, 2.262 | Open for the owner: make the summaries again, or state the factor in the README |
+| The Figure 2 README called the y axis logarithmic | `zoo/fig2_hw_n_sweep/README.md` | The code draws a linear axis from zero | Closed by `db6abaf`. Open for the owner: whether the paper's caption says "logarithmic" |
+| One capture of Figure 2 is not in the public trace store | `A04/sdt_2_512_T4_n500`, compared by sha256 with the dataset's file listing at revision `5293b07339fd79acdf9926e5ea1a4de8dd98fa01` | None of its 16 arrays is there, so the SDT series cannot be remade from the store. The store's `A04` folder holds `sdt_2_512_cifar100_T4_n500`: 16 arrays, the same total size, other hashes. All arrays read for the other three networks are there (ResNet19 15, VGG16 13, VGG8-DVS 6) | Stated in two READMEs (`10a2271`). Open for the owner: upload the capture, or leave the statement |
+| Six files that code reads are on no branch or tag | Figure 12: `zoo/fig12_edp/configs/production_cache_a.json`, `production_cache_b.json`, and `zoo/wt500_campaign/jobs/stokes/shards/shards.json`. Figure 1, in `zoo/fig1_energy_profiling/outputs/`: `fig1_numbers.csv`, `resnet19_fig1_numbers.csv`, `resnet19_energy_validation.json` | `zoo/fig12_edp/run.py` stops without the first three; the plot of Figure 1 cannot be drawn without the other three | The READMEs state it. Open for the owner: supply the files or not |
+| No tracked file gives the paper's title or venue | The root README | It says "the paper" without a name. It also says "number not stated" for four figures (`eval_scaling`, `cache_dse`, `eval_spad_cache`, `eval_roofline`) and for the power and area table | Open for the owner: the title, the venue and the numbers |
+| No licence file | The repository | A reader finds no licence file that says how the code may be used | Open for the owner |
+| The name `demo` is still inside `zoo/fig12_edp/` | `demo/all_bench/`, `demo/layer8_dummy/`, and the default output `demo/` of `run.py` | Rule 15.17 says the name leaves the task; the rename is not applied. The first two paths were kept by the owner's decision of 2026-12-11 (section 4.0) | Open for the owner: rename, or keep the name |
 
 ### 2.9 How a zoo row is checked
 
@@ -301,7 +314,7 @@ What no row could check here:
 
 | Task | Not checked | Why |
 |---|---|---|
-| `zoo/eval_roofline/`, `zoo/eval_spad_cache/` | Any redraw | The raw campaign rows are on another cluster, and no extract is tracked. In place of a redraw: both scripts stop at the same missing file before and after, and the EDP ratios over the 23 tracked Figure 12 files are identical |
+| `zoo/eval_roofline/`, `zoo/eval_spad_cache/` | Any redraw, until 2026-12-24 | The raw campaign rows were on another cluster, and no extract is tracked. In place of a redraw: both scripts stopped at the same missing file before and after, and the EDP ratios over the 23 tracked Figure 12 files are identical. Closed on 2026-12-24: on the raw rows, `7272bb2` and `18e1096` give the same figures (section 2.3, row Z10) |
 | `zoo/eval_scaling/` | The rewrite of `sched_scaling.csv` by `plot.py` | It needs the solved schedules, which need the Gurobi licence. In place of it: the redraw from the tracked CSV is byte-identical, and the CSV's normalized columns recomputed with `plot.py`'s formulas match on all 30 rows |
 | `zoo/fig3_design_space/` | `run.py` as a whole, the baselines, the consistency check | Gurobi licence. The first step (`enumerate.py`) was rerun and rewrites `schedules.csv` byte-identically |
 | `zoo/cache_dse/jobs/stokes/`, `zoo/eval_scaling_sim/jobs/` | Any job | Job code for other clusters: syntax and import checks only |
@@ -973,10 +986,10 @@ Before the runs start:
 1. **The timing and the parameters are settled.** The NoC plan says the timing change should be done before the evaluation is rerun with 500 samples, or the long runs have to be repeated. The same holds for the parameter questions of section 3.4 (my inference).
 2. **Access to Stokes, Delta and DeltaAI.** It is not known whether more finished samples exist on Delta or DeltaAI.
 3. **The traces.** The large traces live outside git in the public Hugging Face dataset `YYDS555125/neuro-cache-traces` (rule 4). Checked on 2026-11-30 at revision `5293b07339fd79acdf9926e5ea1a4de8dd98fa01`: 8 trace folders under `delta/<benchmark>/`, 157 arrays, 35.15 GB. Still open before rule 4 is frozen: a dataset card with a licence, and a mount trial on a cluster.
-4. **The machine paths.** The runner scripts carry paths of one machine. Row Z20 replaces them by `$NEURO_CACHE_TRACES` and `$NEURO_CACHE_DATA` and is held, because jobs stop until the variables are set on each cluster (section 4.1).
+4. **The machine paths.** The runner scripts carry paths of one machine. Row Z20 replaced them by `$NEURO_CACHE_TRACES` and `$NEURO_CACHE_DATA` in the Python scripts outside `jobs/` and `results/`; the cluster job files still carry them and are item (g) (section 3.7).
 5. **The fingerprints.** After the branch is pulled, a resume of a sample that was started before raises an error (section 2.6). Unfinished samples are either finished from the archive tag or started again.
-6. **The raw rows of the 23 samples.** The folder `full500_rows_fetch_20261116/rows/` (1.7 GB) is ignored by git (`.gitignore` line 105 at `7272bb2`) and is not on the reconstruction cluster, although three scripts read it (rule 7.3). The preview notes give its place on another cluster as `/work/hdd/<project>/<account>/neuro_cache_figs_20261116/fig12_edp/stokes/full500_rows_fetch_20261116/rows`.
-7. **The energy tables.** The campaign is priced with the NanGate45 table first (`zoo/fig12_edp/stokes/full500.py` line 428) and then repriced with ASAP7 at 1 GHz (`stokes/asap7_reprice.py`). If archx is touched (row Z6), count checkpoints saved under the old tree are rejected (section 4.1).
+6. **The raw rows of the 23 samples.** The folder `full500_rows_fetch_20261116/rows/` (1.7 GB) is ignored by git (`.gitignore` line 105 at `7272bb2`), and three scripts read it (rule 7.3). Since 2026-12-24 a copy checked against `source_manifest.json` is on the reconstruction cluster, in `zoo/fig12_edp/results/full500_rows_fetch_20261116/rows/`. The preview notes give its place on another cluster as `/work/hdd/<project>/<account>/neuro_cache_figs_20261116/fig12_edp/stokes/full500_rows_fetch_20261116/rows`.
+7. **The energy tables.** The campaign is priced with the NanGate45 table first (`zoo/fig12_edp/stokes/full500.py` line 428) and then repriced with ASAP7 at 1 GHz (`stokes/asap7_reprice.py`). Row Z6 replaced the archx copy, so count checkpoints made before `b6d9c7f` are recounted (section 4.0).
 
 How the runs would be checked: not recorded as a plan. The existing pieces are the receipts and fingerprints of the campaign code, the per-sample completeness records of the fetch, and the plots printing the number of samples they found. Whether the 23 finished samples are kept or rerun depends on the timing decisions (my inference): if `noc_model` is switched on, their cache numbers are no longer comparable with new samples.
 
@@ -1071,8 +1084,8 @@ Still waiting: the paper's link for the manifest, and the points of sections 4.3
 | Z6 (installed archx) | `zoo/archx/` (5,089 tracked files); the pin `github.com/UnaryLab/archx` at commit `49449c4fc1a023dd8b9c81a41720e53c1b61ba76`, version 0.1.1 (rule 11.1); the guard at `zoo/archx/zoo/snn_edp/__init__.py` line 17 | The trial install of rule 11.4 did not pass, for three reasons. (1) The installed package lacks its `interface/cacti7/` folder: 76 files in the upstream source and in the repository's copy, 0 in the installed package. (2) The energy model refuses an archx that is not at its expected path, with "archx already loaded from a different tree" (`11_strict_verify.log`), until its guard is edited. (3) Count checkpoints saved under the repository's copy would be rejected under the installed package, because the backend fingerprint differs (the field `/fingerprint/archx/source_sha256` in `manifest.json`). Where both sides could run, the energy values were identical: 66,763 numeric values in 675 file pairs, 0 differences (`30_compare_model_outputs.txt`). The install did build the Rust core and the CACTI binary from source (`04_pip_install_rust_module.log`, `40_site_cacti_query.log`). The three prebuilt Linux binaries of the repository's copy do not run on the reconstruction cluster, whose glibc is 2.28: `_core.abi3.so` asks for GLIBC 2.33, and `cacti-Linux-x86_64` for GLIBC 2.34 and GLIBCXX 3.4.29. The third prebuilt file is `cacti-Linux-aarch64` (my inference that this is the third binary meant) | Whether the row is dropped (archx stays as a copy, as in the preview), or the three problems are solved first. The real number of scripts that name a path into `zoo/archx/` is 28; the plan said 25. The trial log `step5_direct_files.txt` lists 29 files at `7272bb2`, one of them in the removed task `sparseloop_validation` (my reading of the difference) |
 | Z4, Z5 (energy model to `zoo/snn_edp/`, tables by name) | `zoo/archx/zoo/snn_edp/` (246 files); the new `zoo/snn_edp/tables.yaml` | The owner chose this for the preview, with archx kept as a copy | Whether the same holds for the real branch. It is assumed, not confirmed |
 | Z7 (unused files of the energy model) | The 246 files of the model; candidates named by rule 15.34 are `characterization/nangate45_memory/` (56 files), `characterization/asap7_500mhz/` (43 files) and `characterization/rtl_tops/` (36 files) | Rule 15.34: run all checks once with a recorder that logs every file opened; a file never opened goes to the archive, after the owner's yes. A file used only by a path that no check runs would be listed as unused. Whether the list has been measured is not recorded in the sources read for this file | A review of the measured list |
-| Z10 (cut the old three-panel plot) | `zoo/roofline/fig12_roofline.py` at `7272bb2` (after row Z2: `zoo/common/fig12_roofline.py`): the function `plot` (lines 623 to 719), its call (line 918), the helpers `_workload_label` (lines 573 to 576) and `_rate_label` (lines 599 to 604), and lines 872 to 873 of the provenance text | The check needs the raw campaign rows: on the same rows, the old file and the cut file must write identical `extract.csv` and `roofline.csv`, and the two paper scripts must draw identical figures. The rows are on another cluster. A holding copy of the old file is kept in `zoo/common/pending_removal/` (rule 15.24). The file has no tests | The raw rows, or an existing `outputs/extract.csv`, on the cluster where the check runs |
-| Z21 (delete the holding copy) | `zoo/common/pending_removal/` | Done only after Z10's full check passes | The owner's confirmation |
+| Z10 (cut the old three-panel plot) | `zoo/roofline/fig12_roofline.py` at `7272bb2` (after row Z2: `zoo/common/fig12_roofline.py`): the function `plot` (lines 623 to 719), its call (line 918), the helpers `_workload_label` (lines 573 to 576) and `_rate_label` (lines 599 to 604), and lines 872 to 873 of the provenance text | The check needs the raw campaign rows: on the same rows, the old file and the cut file must write identical `extract.csv` and `roofline.csv`, and the two paper scripts must draw identical figures. The rows are on another cluster. A holding copy of the old file is kept in `zoo/common/pending_removal/` (rule 15.24). The file has no tests | The raw rows, or an existing `outputs/extract.csv`, on the cluster where the check runs. What happened: the owner sent the rows on 2026-12-24; the cut was tried on a copy, compared as described here, and applied as `b571736` without a holding copy |
+| Z21 (delete the holding copy) | `zoo/common/pending_removal/` | Done only after Z10's full check passes | The owner's confirmation. What happened: the folder was never made, so there is nothing to delete (section 2.2) |
 | Z12 (SpikingLM panel out of Figure 1) | `zoo/fig1_energy_profiling/src/plot_energy_3bench.py` (after row Z11: `plot.py`): the `spikinglm` entries of `PANEL_DEFS` (line 25), `SUFFIX` (line 30) and `CAPTION_PHRASES` (line 33), the default of `--panels` (line 52), and the three-panel sizes (lines 72, 99, 103) | It changes what the script draws with no argument, from three panels to two. Its check compares the old script with `--panels resnet19 vgg16` against the new script with no argument, on the same two number files. Those files (`outputs/fig1_numbers.csv`, `outputs/resnet19_fig1_numbers.csv`) are git-ignored and not on the reconstruction cluster | Whether the row is applied without its full check, or waits for the number files |
 | R6 (five-sample demo traces) | `examples/input_trace/loas/` (31 arrays, 13.6 MB) | Rule 3: they stay tracked so that `make demo` and `make test` work on a clone with no network; whether they leave git is decided in the last clean-up row. They were drawn from the 10,000-sample LoAS captures, which are not uploaded, so they cannot be rebuilt from the trace store (rule 4) | Not decided: keep in git, or move out |
 | Z20 (machine paths to environment variables) | About 45 scripts carry such a line (rule 8); counted for the tasks that remain, 86 lines in 39 code files of `zoo/` (rule 15.30). Example: `zoo/fig12_edp/demo/run.py` line 24, `TRACE_ROOT = Path('/work/nvme/<project>/<account>/input_trace_delta')` | Rule 8.1: `$NEURO_CACHE_TRACES` for the trace root and `$NEURO_CACHE_DATA` for outputs; a script stops with a message when a variable is not set (rule 8.3). Cluster jobs would stop until the variables are set | When to apply it, in step with the cluster checkouts |
@@ -1122,34 +1135,62 @@ These are smaller. Each is a line someone has to settle when the row is applied.
 | Release | Two PDFs of other groups' published papers are tracked and would be redistributed (`zoo/fig12_edp/ref/gustavsnn_hpca26.pdf`, after Z8 `zoo/fig12_edp/docs/papers/gustavsnn_hpca26.pdf`; rule 15.19; decided on 2026-12-16, section 4.0). The Gill Sans files remain in the git history (rule 15.28). `zoo/fig12_edp/milestones/config.json` holds personal account names and leaves with its folder (rule 15.23), but stays in the history as well (my inference) |
 | Rule 4 | A dataset card with a licence, and a mount trial on a cluster, before the rule is frozen |
 
+### 4.5 Decided on 2026-12-24, and what waits now
+
+| Decided by | Question | Decision |
+|---|---|---|
+| The owner | The raw campaign rows (Z10) | Sent from Delta. All 230 files match `source_manifest.json` |
+| The owner | scipy, on which the width of the error bars depends | It goes into `requirements.txt` (`6f8b20c`) |
+| The owner | Commits and pushes | Each reviewed row is committed, verified against the reference run and pushed |
+| The owner | Whether to query the public trace dataset | Left to the manager. The query was made: the dataset holds exactly the 8 folders and 157 arrays that `examples/input_trace/README.md` lists, and not the SDT capture of Figure 2 (`10a2271`) |
+| The owner | The second copy of the raw rows, outside the repository | Removed |
+| The manager, told to the owner | The holding copy of rule 15.24 (Z10, Z21) | None is made |
+| The manager, told to the owner | Files that a README needs and that are on no branch or tag | The README states the fact; no file is added |
+| The manager, told to the owner | Old model paths in the notes of `zoo/fig12_edp/docs/` | The notes name paths relative to the repository |
+| The manager, told to the owner | The Python version in the root README | 3.12 |
+
+What waits for the owner. Each point is a row of section 2.8, where the files and the effect are given:
+
+- `pyproject.toml` says Python 3.10, the pins need 3.12: "A shared figure script needs Python 3.12".
+- The intervals of the cache study: "Tracked summaries made without scipy".
+- The caption of Figure 2 in the paper: "The Figure 2 README called the y axis logarithmic".
+- The SDT capture: "One capture of Figure 2 is not in the public trace store".
+- The missing inputs of Figure 12 and Figure 1: "Six files that code reads are on no branch or tag".
+- The title, the venue and the figure numbers: "No tracked file gives the paper's title or venue".
+- The licence: "No licence file".
+- The rename of rule 15.17: "The name `demo` is still inside `zoo/fig12_edp/`".
+- Three older rows: "A second docstring that the code contradicts", "Notes under `zoo/` cite documents that left", and "Fixture tests of Figure 12 that cannot pass".
+
+The points that section 4.0 lists as still waiting wait as before.
+
 ## 5. How to resume
 
 ### 5.1 The order
 
 The sources give these constraints on the order. Where two items have no recorded order between them, the list says so.
 
-1. **Finish Part 1.** `src/lays` is done; next the rest of the repo (R rows), then `zoo/` (Z rows). Inside `zoo/`: Z0 first; Z1 to Z7 before the figure tasks, because they move what the figure tasks read; Z21 last. The held rows of section 4.1 wait for their decisions.
+1. **Part 1 is finished.** No row waits (section 2.3). The points that wait for the owner are in section 4.5; none of them is a row.
 2. **Decide what happens to the branch.** Part 1 is on `ISCA_artifact`. The owner said Part 2 is done "on a different branch". The name of that branch and the commit it starts from are not decided. Rule 6.1 says branches are joined only when the owner says so.
 3. **Renew the Gurobi licence and take the re-solve reference** (section 3.6). Nothing in Part 2 that needs a new schedule can start before this. The NoC timing work does not need it, because the cache engine and `make demo` do not solve (my inference from rule 13).
 4. **The NoC timing of `cachesim`** (section 3.1). The plan places it as the first new work after the reconstruction and before the 500-sample runs. Steps 1 and 2 can be built before decisions 1 and 3 are answered.
 5. **The parameter questions** (section 3.4) before any long run (my inference).
 6. **The 500-sample runs** (section 3.5), after items 4 and 5.
 7. **The scalability redesign** (section 3.2) and **the sensitivity study** (section 3.3). Both come after the reconstruction (rules 15.14 and 15.8). No order between them, or between them and items 4 to 6, is recorded. Both use `cachesim` if a cache series is drawn, so their numbers depend on item 4 (my inference).
-8. **The last clean-up**: the demo traces (R6), the large data files (rule 7.2), and the points of section 4.4 for a public release.
+8. **The last clean-up**: the large data files (rule 7.2), and the points of sections 4.4 and 4.5 for a public release. The demo traces stay in git (R6, section 4.0).
 
 ### 5.2 What must be true before starting
 
-| Condition | State on 2026-12-10 | Where to look |
+| Condition | State on 2026-12-24 | Where to look |
 |---|---|---|
-| Part 1 is complete, and every commit matched the reference | In progress | The status table of section 2.3 |
-| The archive tag exists | `archive-2026-12` on `7272bb2`, local, not pushed | `git tag -l` in the repository; it must be pushed, or a fresh clone will not have it |
-| The conda environment | `lays` exists on the reconstruction cluster (`/scratch/user/<account>/.conda/envs/lays`); its package list is `nc/out/ref/pip_freeze.txt` | Rule 13.1: built from `requirements.txt` |
+| Part 1 is complete, and every commit matched the reference | Every row is applied or closed | The status table of section 2.3, which gives the cluster check of each commit |
+| The archive tag exists | `archive-2026-12` on `7272bb2`, in the repository and on the remote | `git ls-remote --tags origin` |
+| The conda environment | `lays` exists on the reconstruction cluster (`/scratch/user/<account>/.conda/envs/lays`); it has scipy 1.18.1 since 2026-12-24. The package list of the reference run, `nc/out/ref/pip_freeze.txt`, is older and does not name scipy | Rule 13.1: built from `requirements.txt` |
 | The Gurobi licence | Expired | Section 3.6 |
 | The other clusters | Not reachable from the reconstruction cluster; the state of samples on Delta and DeltaAI is not known | Section 3.5 |
-| The traces | The 500-sample suite is in the Hugging Face dataset `YYDS555125/neuro-cache-traces` (35.15 GB); the five-sample demo traces are in git | Rule 4; `examples/input_trace/README.md` is meant to name the repo and the revision (rule 4.4) |
-| The raw campaign rows | On another cluster, 1.7 GB, not in git | Section 3.5.2, item 6 |
+| The traces | The 500-sample suite is in the Hugging Face dataset `YYDS555125/neuro-cache-traces` (35.15 GB); the five-sample demo traces are in git. The SDT capture of Figure 2 is not in the dataset (section 2.8) | Rule 4; `examples/input_trace/README.md` names the dataset and the revision (rule 4.4) |
+| The raw campaign rows | On the reconstruction cluster, in the ignored folder `zoo/fig12_edp/results/full500_rows_fetch_20261116/rows/` (1.7 GB); not in git, so a fresh clone lacks them | Section 3.5.2, item 6 |
 | The cluster checkouts | A campaign that is part of the way through cannot resume after pulling the branch | Section 2.6 |
-| The decisions | Sections 3.1.9, 3.2.8, 3.3.3, 3.4 and 4 | |
+| The decisions | Open | Sections 3.1.9, 3.2.8, 3.3.3, 3.4 and 4.5 |
 
 ### 5.3 The verification tools, and how the check changes for Part 2
 
@@ -1163,7 +1204,7 @@ For Part 1 the check is "identical to the reference". For Part 2 it changes:
 
 ### 5.4 The first hour on the new branch
 
-1. Read section 2.3 to see which rows are applied and which are held.
+1. Read section 2.3 to see what each row did and in which commit, and section 4.5 for what waits.
 2. Confirm that the tag `archive-2026-12` points at `7272bb2`, and that the head of the branch still gives the reference `results.csv` (`tools/verify_commit.sh <commit>`, then `tools/compare.sh <label>`).
 3. Check whether the Gurobi licence is in place (`GRB_LICENSE_FILE`).
 4. Take the open decisions to the owner and the supervisor, one at a time, each on a concrete case: decision 1 of section 3.1.9 first, because it is the one explicitly left to the supervisor.

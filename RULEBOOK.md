@@ -10,7 +10,7 @@
 >
 > - **Where practice departed from a rule.** Rule 6 (work on a new branch `reconstruction`), rule 13.4 (a
 >   re-solve reference before scheduler rows) and the archx rows of rule 11 were not followed as written.
->   `RECONSTRUCTION.md`, section 2.5, says what was done and why; section 2.2 lists the rows that are held.
+>   `RECONSTRUCTION.md`, section 2.5, says what was done and why; section 2.2 lists the rows that were held.
 > - **Rules whose stated facts turned out wrong.** Rule 15.28 (no script reads the Gill Sans files) and rule
 >   15.18 (no test reads the dry-run data) are contradicted by the code; see `RECONSTRUCTION.md`, sections 4.2
 >   and 6. The rules are kept as written; the decisions wait for the owner.
