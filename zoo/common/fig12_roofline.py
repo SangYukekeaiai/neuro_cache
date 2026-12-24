@@ -618,6 +618,7 @@ def write_provenance(path: Path, rows_dir: Path, metadata: dict[str, Any], roofs
                      points: list[dict[str, Any]], arch_config: Path, extract_path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     extract_display = _repo_display_path(extract_path)
+    roofline_display = _repo_display_path(extract_path.with_name("roofline.csv"))
     arch_config_display = _repo_display_path(arch_config)
     repo_root = Path(__file__).resolve().parents[2]
     sample_ids = ", ".join(f"{int(sample):03d}" for sample in metadata["sample_ids"])
@@ -761,7 +762,7 @@ bandwidth is `{roofs['dram_bw_bytes_s'] / 1e9:.0f} GB/s`.
 ## Generated files
 
 - `{extract_display}`
-- `zoo/eval_roofline/results/roofline.csv`
+- `{roofline_display}`
 """
     path.write_text(text)
 
