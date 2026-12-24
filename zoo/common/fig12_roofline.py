@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Aggregate the Fig. 12 EDP rows and draw the RQ3 roofline.
+"""Aggregate the Fig. 12 EDP rows and derive the RQ3 roofs.
 
 The row fetch is deliberately kept outside the repository.  A complete run is
 therefore reproducible with, for example::
@@ -574,10 +574,6 @@ def _roof_config(path: Path, frequency_hz: float, archx_dir: Path,
     }
 
 
-def _workload_label(workload: str) -> str:
-    return workload.rsplit("/", 1)[-1]
-
-
 def _repo_display_path(path: Path) -> str:
     repo_root = Path(__file__).resolve().parents[2]
     resolved = path.resolve()
@@ -600,12 +596,6 @@ def write_csv(points: list[dict[str, Any]], path: Path) -> None:
             writer.writerow({field: point[field] for field in fields})
 
 
-def _rate_label(rate: float) -> str:
-    if rate >= 1e12:
-        return f"{rate / 1e12:.3g}e12"
-    return f"{rate / 1e9:.3g}e9"
-
-
 def validate_roofs(points: list[dict[str, Any]], roofs: dict[str, Any]) -> None:
     offending = []
     for point in points:
@@ -622,105 +612,6 @@ def validate_roofs(points: list[dict[str, Any]], roofs: dict[str, Any]) -> None:
                 file=sys.stderr,
             )
         raise ValueError(f"{len(offending)} points exceed their architecture compute roof")
-
-
-def plot(points: list[dict[str, Any]], roofs: dict[str, Any], path_png: Path, path_pdf: Path) -> None:
-    import matplotlib
-
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    from matplotlib.lines import Line2D
-    import numpy as np
-
-    workloads = sorted({point["workload"] for point in points})
-    colors = {workload: plt.get_cmap("tab10")(index % 10) for index, workload in enumerate(workloads)}
-    markers = {arch: marker for arch, marker in zip(ARCHES, ("o", "s", "^", "D", "P"))}
-
-    x_values = [value for point in points for value in (point["OI_ci95_low"], point["OI_ci95_high"])]
-    y_values = [value for point in points for value in (point["P_ci95_low"], point["P_ci95_high"])]
-    x_values = [value for value in x_values if value > 0]
-    y_values = [value for value in y_values if value > 0]
-    if not x_values or not y_values:
-        raise ValueError("no positive values available for log-log axes")
-    x_min = min(x_values) * 0.65
-    x_max = max(x_values) * 1.6
-    compute_roofs = roofs["compute"]
-    ridges = {
-        arch: detail["compute_roof_ops_s"] / roofs["dram_bw_bytes_s"]
-        for arch, detail in compute_roofs.items()
-    }
-    x_min = min(x_min, min(ridges.values()) * 1e-2)
-    x_max = max(x_max, max(ridges.values()) * 1e2)
-    y_min = min(min(y_values) * 0.65, min(detail["compute_roof_ops_s"] for detail in compute_roofs.values()) * 1e-3)
-    y_max = max(max(y_values) * 1.6, max(detail["compute_roof_ops_s"] for detail in compute_roofs.values()) * 1.6)
-    dram_x = np.logspace(math.log10(x_min), math.log10(max(max(ridges.values()), x_min)), 200)
-
-    fig, axes = plt.subplots(1, 3, figsize=(14.0, 6.3), sharex=True, sharey=True)
-    roof_colors = {arch: color for arch, color in zip(ARCHES, ("#222222", "#6a3d9a", "#1b9e77", "#b15928", "#4d4d4d"))}
-    roof_groups: dict[float, list[str]] = defaultdict(list)
-    for arch in ARCHES:
-        roof_groups[compute_roofs[arch]["compute_roof_ops_s"]].append(arch)
-    for ax, arm in zip(axes, ARMS):
-        dram_line, = ax.plot(
-            dram_x, roofs["dram_bw_bytes_s"] * dram_x,
-            color="#555555", lw=1.2, ls="--",
-            label=f"DRAM bandwidth {roofs['dram_bw_bytes_s'] / 1e9:.0f} GB/s",
-            zorder=1,
-        )
-        compute_lines = []
-        for roof, roof_arches in roof_groups.items():
-            ridge = roof / roofs["dram_bw_bytes_s"]
-            arch_label = ", ".join(roof_arches)
-            line, = ax.plot(
-                [ridge, x_max], [roof, roof], color=roof_colors[roof_arches[0]], lw=0.9,
-                ls=(0, (3, 2)), label=f"Compute roof {arch_label} {_rate_label(roof)} Operations/s",
-                zorder=1,
-            )
-            compute_lines.append(line)
-        for point in points:
-            if point["arm"] != arm:
-                continue
-            xerr = np.array([[point["OI"] - point["OI_ci95_low"]], [point["OI_ci95_high"] - point["OI"]]])
-            yerr = np.array([[point["P"] - point["P_ci95_low"]], [point["P_ci95_high"] - point["P"]]])
-            ax.errorbar(
-                point["OI"], point["P"], xerr=xerr, yerr=yerr,
-                fmt=markers[point["arch"]], ms=6.5,
-                color=colors[point["workload"]], markeredgecolor="white", markeredgewidth=0.6,
-                markerfacecolor="none" if point["arch"] == "loas" else colors[point["workload"]],
-                ecolor=colors[point["workload"]], elinewidth=0.8, capsize=2.2,
-                zorder=4 if point["arch"] == "loas" else 3,
-            )
-        ax.set_title(arm)
-        ax.set_xscale("log")
-        ax.set_yscale("log")
-        ax.set_xlim(x_min, x_max)
-        ax.set_ylim(y_min, y_max)
-        ax.grid(which="both", alpha=0.2, lw=0.5)
-        if arm == "spad":
-            ax.legend(handles=[dram_line, *compute_lines], loc="lower right", fontsize=7, frameon=True)
-
-    axes[0].set_ylabel("Performance [Operations/s]")
-    axes[1].set_xlabel("Operational intensity [Operations/byte]")
-    workload_handles = [
-        Line2D([0], [0], marker="o", color="none", markerfacecolor=colors[workload],
-               markeredgecolor="white", markersize=7, label=_workload_label(workload))
-        for workload in workloads
-    ]
-    arch_handles = [
-        Line2D([0], [0], marker=markers[arch], color="#444444", linestyle="none",
-               markersize=7, label=arch)
-        for arch in ARCHES
-    ]
-    fig.legend(handles=workload_handles, title="Workload (color)", loc="upper center",
-               bbox_to_anchor=(0.5, 0.945), ncol=4, fontsize=8, title_fontsize=9, frameon=False)
-    fig.legend(handles=arch_handles, title="Architecture (marker)", loc="upper center",
-               bbox_to_anchor=(0.5, 0.845), ncol=5, fontsize=8, title_fontsize=9, frameon=False)
-    fig.suptitle("Fig. 12 EDP roofline", y=0.995, fontsize=13)
-    fig.tight_layout(rect=(0.02, 0.03, 0.99, 0.74))
-    path_png.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path_png, dpi=300)
-    fig.savefig(path_pdf)
-    plt.close(fig)
 
 
 def write_provenance(path: Path, rows_dir: Path, metadata: dict[str, Any], roofs: dict[str, Any],
@@ -864,17 +755,13 @@ product as the PE-level lower bound):
 {chr(10).join(roof_rows)}
 
 The hard generation-time sanity check rejects every point or upper CI whisker
-above `1.02 ×` its architecture roof and prints the offending rows; therefore
-the figure never plots data over a selected compute ceiling. Labels use
-per-second units, including `Performance [Operations/s]` and
-`DRAM bandwidth {roofs['dram_bw_bytes_s'] / 1e9:.0f} GB/s`.
+above `1.02 ×` its architecture roof and prints the offending rows. The DRAM
+bandwidth is `{roofs['dram_bw_bytes_s'] / 1e9:.0f} GB/s`.
 
 ## Generated files
 
 - `{extract_display}`
 - `zoo/eval_roofline/results/roofline.csv`
-- `zoo/eval_roofline/results/fig12_roofline.png`
-- `zoo/eval_roofline/results/fig12_roofline.pdf`
 """
     path.write_text(text)
 
@@ -921,7 +808,6 @@ def main(argv: list[str] | None = None) -> int:
     validate_roofs(points, roofs)
 
     write_csv(points, args.output_dir / "roofline.csv")
-    plot(points, roofs, args.output_dir / "fig12_roofline.png", args.output_dir / "fig12_roofline.pdf")
     write_provenance(
         args.provenance, rows_dir, metadata, roofs, points,
         args.arch_config.resolve(), extract_path,

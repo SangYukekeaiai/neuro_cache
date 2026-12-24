@@ -1,7 +1,7 @@
 """Roofline: spad vs cacheA paired per benchmark, cacheB omitted.
 
-Replaces the 3-panel fig12_roofline view for the paper: one panel, the three
-benchmarks whose cacheA benefit is unambiguous across all five architectures
+One panel with the three benchmarks whose cacheA benefit is unambiguous across
+all five architectures
 (A02 spikformer: geomean OI x11.9 at P x0.99; C01 dvs128-gesture: OI x9.6,
 P x1.39; C01 cifar10-dvs: OI x4.4, P x1.05 -- computed from results/
 roofline.csv). Arm notation: spad = open ring, cacheA = filled, one thin gray

@@ -2,8 +2,8 @@
 """Build this task's results/extract.csv through zoo/common/fig12_roofline.py.
 
 The shared script reads the raw rows of the EDP campaign (the sample_XXX
-folders, its positional argument) and writes extract.csv, roofline.csv, its
-own three-panel figure and a provenance note. This file passes the task's
+folders, its positional argument) and writes extract.csv, roofline.csv and a
+provenance note. This file passes the task's
 results/ as --output-dir and results/fig12_provenance.md as --provenance;
 every other argument goes through unchanged, so the rows folder and --refresh
 are given as the shared script documents them. plot.py reads

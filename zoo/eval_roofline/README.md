@@ -55,7 +55,7 @@ per point.
 | Path | Content |
 |---|---|
 | `results/extract.csv` | The summary of the raw rows that `plot.py` reads |
-| `results/roofline.csv`, `results/fig12_roofline.png`, `.pdf`, `results/fig12_provenance.md` | Also written by the shared code |
+| `results/roofline.csv`, `results/fig12_provenance.md` | Also written by the shared code |
 | `results/fig_roofline_cacheA.pdf`, `.png` | The figure |
 
 No result of this task is tracked. `zoo/eval_spad_cache/` builds its own copy

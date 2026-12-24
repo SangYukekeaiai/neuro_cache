@@ -57,7 +57,7 @@ Sans, and prints which one it used.
 | Path | Content |
 |---|---|
 | `results/extract.csv` | The summary of the raw rows, from which `plot.py` takes the performance and traffic ratios |
-| `results/roofline.csv`, `results/fig12_roofline.png`, `.pdf`, `results/fig12_provenance.md` | Also written by the shared code |
+| `results/roofline.csv`, `results/fig12_provenance.md` | Also written by the shared code |
 | `results/fig_spad_cache_bars.pdf`, `.png` | The figure |
 
 No result of this task is tracked. `zoo/eval_roofline/` builds its own copy of
