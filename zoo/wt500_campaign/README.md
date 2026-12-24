@@ -110,8 +110,9 @@ COUT 2 x HO 2), so no idle or over-subscribed lanes.
 
 ## Benchmarks and samples (fixed inputs, not files here)
 
-8 captures under `/work/nvme/bebv/yyu9/input_trace_delta/` (A02, A04, A07,
-A08, B09 vgg16, B09 resnet19, C01 cifar10-dvs, C01 dvs128-gesture), all
+8 captures under `$NEURO_CACHE_TRACES` (on Delta,
+`/work/<disk>/<project>/<account>/input_trace_delta`): A02, A04, A07,
+A08, B09 vgg16, B09 resnet19, C01 cifar10-dvs, C01 dvs128-gesture, all
 `n_samples: 500`; the campaign runs **all 500 samples** of every valid layer.
 GustavSNN executes last. See the plan for the stage list (schedule solve on
 DeltaAI, generation on Stokes, delivery back to DeltaAI).

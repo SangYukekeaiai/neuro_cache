@@ -9,8 +9,8 @@ results/fig3_design_space.png (300 dpi), results/caption.txt and
 results/provenance.json.
 
 Style follows ../fig2_hw_n_sweep/plot.py: 3.375 in column width, 8 pt text,
-Gill Sans from the TTFs in its inputs/fonts/ (with a reported fallback), y axis from
-zero, no decoration that is not data.
+Gill Sans from the TTFs in zoo/fig2_hw_n_sweep/inputs/fonts/ (with a reported
+fallback), y axis from zero, no decoration that is not data.
 """
 
 from __future__ import annotations

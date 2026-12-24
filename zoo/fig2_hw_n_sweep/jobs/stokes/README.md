@@ -1,9 +1,10 @@
 # Slurm array harness
 
-Run these commands from the repository root with the campaign environment:
+Run these commands from the repository root, in the environment of the root
+README's [Installation](../../../../README.md#installation):
 
 ```bash
-PY=/lustre/fs1/home/ya867177/.venvs/neuro_cache_wcache/bin/python
+PY=python
 export PYTHONPATH=src:zoo/fig2_hw_n_sweep/jobs/stokes
 ```
 
@@ -32,6 +33,10 @@ $PY zoo/fig2_hw_n_sweep/jobs/stokes/merge_results.py \
   --shard-root zoo/fig2_hw_n_sweep/outputs/slurm/runs \
   --output-dir zoo/fig2_hw_n_sweep/outputs
 ```
+
+The merge writes `results.csv` and `summary.csv` into `outputs/`, but `plot.py`
+and `src/record_provenance.py` read them from `results/`: copy the two files
+there before plotting, as [the task README](../../README.md#reproduce) shows.
 
 ## Network subsets and carried results
 

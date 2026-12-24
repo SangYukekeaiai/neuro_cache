@@ -1,11 +1,17 @@
 # SpinalFlow hardware node-size sweep
 
-This campaign varies the number of PEs in one SpinalFlow node:
-N = 32, 64, 128, 256, and 512. It covers four networks, each from its own
-500-sample capture under `/lustre/fs1/home/ya867177/data/input_trace_delta`,
-and runs the deterministic 100-sample subset selected by
-`sample_indices(n=100, seed=0, n_total=500)`. The old five-sample
-VGG16/ResNet19 demo outputs remain untouched.
+This task makes Figure 2 of the paper. The campaign varies the number of PEs
+in one SpinalFlow node: N = 32, 64, 128, 256, and 512. It covers four networks,
+each from its own 500-sample capture under `$NEURO_CACHE_TRACES` (on Stokes,
+`/lustre/fs1/home/<account>/data/input_trace_delta`), and runs the
+deterministic 100-sample subset selected by
+`sample_indices(n=100, seed=0, n_total=500)`.
+
+`inputs/schedules/n<N>/spinalflow/{vgg16,resnet19}_T4_n5/` and
+`inputs/manifest.json.stale-5sample.bak` are the inputs of an earlier
+five-sample run, kept for reference. `src/gen_inputs.py` writes the campaign's
+schedules beside them, in `inputs/schedules/n<N>/spinalflow/<capture>/`; those
+are not tracked.
 
 | Network | Capture directory |
 |---|---|
@@ -88,8 +94,11 @@ support. The ResNet19 cases are:
 | ResNet19 03 | 1×1 / 2 | 256 | 252 | 5,883 | 5,382 |
 | ResNet19 02, control | 3×3 / 1 | 256 | 0 | 144,914 | 144,914 |
 
-Per-tile counts and coordinates are retained in `outputs/feasibility/`:
-ResNet19 at the root, each other network in its own subdirectory. Every curve
+`check_replay.py` writes the reports, with per-tile counts and coordinates, into
+`outputs/feasibility/`, which is not tracked: ResNet19 at the root, each other
+network in its own subdirectory. `results/provenance.json` keeps the campaign's
+four reports (`feasibility`) and the hashes of the per-tile files
+(`feasibility_artifacts`). Every curve
 covers only its network's stated subset; none must be read as that network's
 full convolution set or compared with a full-network measurement without
 accounting for the omitted layers.
@@ -127,9 +136,12 @@ output-channel tile. There is no solver invocation or optimality claim.
 
 ## Reproduce
 
-Run from the repository root. The Python environment needs NumPy, PyYAML,
-and Matplotlib; a Gurobi solve or license is not needed. The validated Python
-interpreter is `/lustre/fs1/home/ya867177/.venvs/neuro_cache_wcache/bin/python`.
+Run from the repository root, in the environment of the root README's
+[Installation](../../README.md#installation): the scripts need NumPy, PyYAML,
+and Matplotlib; a Gurobi solve or license is not needed. The campaign itself
+ran on Stokes with a venv of the owner's, which `run_array.sbatch` still uses
+unless `--python` names another interpreter
+([`jobs/stokes/README.md`](jobs/stokes/README.md#what-these-jobs-assume)).
 
 `src/gen_inputs.py`, and through it `src/check_replay.py`, `run.py` and the job's case
 lists, reads the captures under `$NEURO_CACHE_TRACES` and stops with a message
@@ -137,7 +149,7 @@ naming the variable when it is unset.
 
 ```bash
 export NEURO_CACHE_TRACES=/lustre/fs1/home/<account>/data/input_trace_delta
-PY=/lustre/fs1/home/ya867177/.venvs/neuro_cache_wcache/bin/python
+PY=python
 make -C src/lays/tracer/include/archmodels/spinalflow
 make -C src/lays/nocsim/eventsim
 PYTHONPATH=src $PY zoo/fig2_hw_n_sweep/src/check_replay.py

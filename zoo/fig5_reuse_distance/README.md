@@ -29,7 +29,7 @@ distance 0, then powers of two, each bin holding distances from `bin_lo` up
 to, but not including, twice `bin_lo`).
 
 `plot.py` takes no arguments and needs `matplotlib` and `numpy` (both in the
-`lays` environment):
+root `requirements.txt`):
 
 ```
 python zoo/fig5_reuse_distance/plot.py

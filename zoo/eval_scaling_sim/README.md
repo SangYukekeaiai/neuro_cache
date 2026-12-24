@@ -37,8 +37,8 @@ PYTHONPATH=src python -m pytest zoo/eval_scaling_sim/src/test_hardening.py
 `run.py` runs S0 (`zoo/common/make_configs.py`), S1, S1b, S3/S4 through
 `jobs/delta/run_parallel.sh`, the identity gate and S5, in the order of
 `docs/execution_plan.md`; it does not stop for the reviews the plan puts
-between stages. S0 needs the capture's `meta.json` under the trace root named
-in `zoo/common/make_configs.py`; S1 needs the Gurobi licence; S3/S4 need the
+between stages. S0 needs the capture's `meta.json` under
+`$NEURO_CACHE_TRACES`; S1 needs the Gurobi licence; S3/S4 need the
 capture's spike samples (`TRACE_ROOT` in the two job scripts) and the built
 simulators. On Stokes, S3/S4 go through `jobs/stokes/run_array.sbatch`
 instead, submitted from this folder

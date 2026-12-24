@@ -29,9 +29,11 @@ python zoo/eval_scaling/plot.py
 `src/make_configs.py` edits the single- and multi-node `x1` architecture YAMLs
 that `zoo/common/make_configs.py` writes into `zoo/eval_scaling_sim/inputs/`,
 and the points it writes use the `multi` mapspace folders there; that script
-runs first. `src/gen_inputs.py` solves through `conda run -n base` by default
-(`--conda-env` changes it) and needs the Gurobi licence and the capture under
-the trace root (`--trace-root` changes it).
+runs first. `src/gen_inputs.py` solves through `conda run -n base` by default;
+`--conda-env` names another conda environment, which must have the packages of
+the root `requirements.txt` (`gurobipy` among them). It needs the Gurobi licence
+and the capture under `$NEURO_CACHE_TRACES` (`--trace-root` names another
+folder).
 
 `plot.py` needs `matplotlib`. Without arguments it reads the 13 layer schedules
 of every point in `results/s1/`, writes `results/sched_scaling.csv` and draws
