@@ -1,5 +1,11 @@
 # lays
 
+This repository is the artifact of the paper whose figures are listed under
+[Figure tasks](#figure-tasks): the simulators (the package `lays`), the inputs they run
+on, and under `zoo/` one folder per experiment. That section says which folder makes
+which figure, what the folder needs, and which figures can be drawn again from the files
+tracked here.
+
 ## Overview
 
 lays measures how the weight fetches of spiking neural network (SNN) accelerators behave
@@ -46,7 +52,7 @@ pip install -e .
 make build
 ```
 
-- Needs Python 3.10 or later, g++ with C++17, and GNU make. `make test` also needs
+- Needs Python 3.12 or later, g++ with C++17, and GNU make. `make test` also needs
   `pytest`, which `requirements.txt` does not list.
 - `pip install -e .` installs the package `lays` from `src/` (`pyproject.toml`), so
   `python -m lays.<module>` works from any directory. Without it, run from the repo root
@@ -61,6 +67,18 @@ make build
   `solve`, `enumerate`, `solve-trace` for a layer without a matching schedule in its
   cache, or the one-shot run for a layer `examples/schedules/` lacks. Set
   `GRB_LICENSE_FILE` to the path of your licence file; never copy the file into the repo.
+- scipy, also in `requirements.txt`, gives the Student-t factor of the 95% intervals in
+  `zoo/common/fig12_roofline.py`, `zoo/eval_scaling_sim/src/aggregate.py` and
+  `zoo/cache_dse/jobs/stokes/aggregate.py`. Without it they use 1.96 and do not say so.
+
+Some scripts under `zoo/` start other commands with `conda run -n <name>`, so the name
+must exist or be replaced:
+
+| Name | Needed by | What it must hold |
+|---|---|---|
+| `gurobi` (the solving environment) | the solve steps of `zoo/wt500_campaign/run.py` and `zoo/eval_scaling_sim/src/gen_inputs.py` (`--conda-env` names another), and of `src/run_baselines.py` and `src/check_consistency.py` in `zoo/fig3_design_space/` (`--env`) | the packages of `requirements.txt` and a Gurobi licence. `lays` need not be installed in it: all of these scripts put `src/` on `PYTHONPATH` for the solver. `zoo/fig12_edp/src/all_bench/launch.sh` uses the same name for its plot, which needs archx and Matplotlib instead. |
+| `base` | the solve step of `zoo/eval_scaling/src/gen_inputs.py` (`--conda-env`) | the same |
+| `fig12-archx` | the tasks that price energy, next paragraph | archx; [the characterization README](zoo/snn_edp/inputs/characterization/README.md) (Provisioning) creates it |
 
 The energy model in `zoo/snn_edp/`, and the tasks that price energy with it
 (`zoo/fig12_edp/`, `zoo/fig1_energy_profiling/` and the CACTI reharvest job of
@@ -73,6 +91,15 @@ environment. See [the model README](zoo/snn_edp/README.md#the-archx-backend).
 pip install -r zoo/snn_edp/requirements.txt
 archx -ireg -iname cacti7 -idir zoo/snn_edp/src/cacti7
 ```
+
+## Input traces
+
+- `examples/input_trace/loas/` holds five samples each of VGG16 and ResNet19. They are
+  tracked, and `make demo`, `make test` and `zoo/demo_l2pf/` need no others.
+- The 500-sample captures that the other tasks replay are a public dataset outside git,
+  except one: the SDT capture of Figure 2 (`A04/sdt_2_512_T4_n500`) is not in it.
+  [examples/input_trace/README.md](examples/input_trace/README.md) names the dataset and its
+  revision, lists the captures and says which folder `NEURO_CACHE_TRACES` must name.
 
 Two environment variables name places outside the repo:
 
@@ -92,7 +119,39 @@ make test
 `examples/runs/loas_demo.yaml`: benchmark loas on `examples/arch/loas_inst16_node32kb.yaml`,
 layers V8, V9, R9 and R16, samples 0 to 4, the 48-config cache grid
 `examples/cache/khkw_grid.json`. Results go to `data/demo/loas/`. `make test` runs the
-tests under `tests/`; `python -m pytest zoo/common` runs the cache-grid test.
+tests under `tests/`; `python -m pytest zoo/common` runs the tests of the shared zoo code
+(the cache grid and the energy tables). One of them compares the grid files with those of
+`make demo` and is skipped until `data/demo/loas/grid/` exists.
+
+## Figure tasks
+
+One row per folder of `zoo/`; each links to its README, which gives the commands.
+"Installation" is the environment of the section above, "solving" is the `gurobi` or
+`base` environment of its table, "traces" are the 500-sample captures, and "not stated"
+means that no README here says it.
+
+| Folder | Makes | Environment | Needs, to make its numbers | Where they were made | Draws again from tracked files |
+|---|---|---|---|---|---|
+| [fig1_energy_profiling](zoo/fig1_energy_profiling/README.md) | Figure 1 | `fig12-archx`; `plot.py`: Installation | traces for the counts, then archx | VGG16 counts on Stokes; ResNet19 not stated | no: the numbers and counts are on no branch or tag |
+| [fig2_hw_n_sweep](zoo/fig2_hw_n_sweep/README.md) | Figure 2 | Installation | traces, of which the SDT capture is not public; no solver | Stokes | yes |
+| [fig3_design_space](zoo/fig3_design_space/README.md) | Figure 3 | Installation; solving for steps 2 and 3 | a solve; no traces | not stated | yes, after step 1 (`src/enumerate.py`, no solver), which writes a file of about 320 MB |
+| [fig5_reuse_distance](zoo/fig5_reuse_distance/README.md) | Figure 5 | Installation | 130 weight traces that are not in the repository | not stated | yes |
+| [eval_scaling](zoo/eval_scaling/README.md) | the scaling figure of the evaluation (number not stated) | Installation; solving | traces and a solve | not stated | yes, with `plot.py --from-csv` |
+| [cache_dse](zoo/cache_dse/README.md) | the cache design-space figure of the evaluation (number not stated) | `plot.py`: Installation; the runner: its own on Stokes, with archx for one job | traces and the runner in `jobs/stokes/` | Stokes | yes |
+| [eval_spad_cache](zoo/eval_spad_cache/README.md) | `fig:eval-spad-cache` (number not stated) | Installation | the raw rows of the `fig12_edp` campaign | the campaign: Stokes | no: the raw rows are on no branch or tag, and not public |
+| [eval_roofline](zoo/eval_roofline/README.md) | `fig:eval-roofline` (number not stated) | Installation | the same raw rows | the campaign: Stokes | no, for the same reason |
+| [fig12_edp](zoo/fig12_edp/README.md) | the 500-sample energy-delay campaign: the repriced results that `eval_spad_cache` reads, and the power and area table (number not stated) | `fig12-archx` | traces, archx, and for `run.py` three input files that are on no branch or tag (its README names them) | Stokes | no figure of the paper; the repriced results and the table are tracked in `results/` |
+| [wt500_campaign](zoo/wt500_campaign/README.md) | the schedules of the 500-sample campaign | Installation; solving | traces and a solve | schedules on DeltaAI | no figure; the schedules are tracked in `results/` |
+| [snn_edp](zoo/snn_edp/README.md) | the energy and delay model that `fig12_edp` and `fig1_energy_profiling` run | `fig12-archx` | saved simulator counters | does not apply | no figure |
+| [eval_scaling_sim](zoo/eval_scaling_sim/README.md) | the scaling study by simulation; not the paper's scaling figure | Installation; solving | traces and a solve | not stated; job files for Stokes and Delta | no: no result is tracked |
+| [sensitivity_perlayer](zoo/sensitivity_perlayer/README.md) | latency per layer, scratchpad against cache; not in the paper | Installation | the tracked results of `fig12_edp` | does not apply | yes |
+| [demo_l2pf](zoo/demo_l2pf/README.md) | a comparison with and without L2 prefetch; not a figure | Installation | the five-sample subset | a cluster run, not named | no figure; the results are tracked |
+| [sensitivity](zoo/sensitivity/README.md) | nothing yet: a planned study | none | does not apply | does not apply | no |
+| [common](zoo/common/README.md) | code that several tasks share | Installation | does not apply | does not apply | no figure |
+
+The schedules of the campaign (`zoo/wt500_campaign/results/schedules/`) and of the demo
+(`examples/schedules/`) are tracked, so a reader solves only to change or check them. The
+redrawn figures have the same data; the letter shapes depend on the fonts installed.
 
 ## The run file
 
@@ -368,3 +427,20 @@ python -m lays.scheduler solve-trace --arch loas --trace-root examples/input_tra
 
 A schedule solved for another workload than `meta.json` gives is reported with the
 command that solves it again (`check_schedule_matches_trace`).
+
+## What is not on this branch
+
+- **The state before the reorganisation** is the git tag `archive-2026-12`. Only there: the
+  plans (`docs/plans/`), the copy of archx that is now an installed package
+  (`zoo/archx/`), three studies (`zoo/sparseloop_validation/`, `zoo/set_utilization/`,
+  `zoo/concat_vs_khkw/`), and older plot scripts and result folders. For example:
+
+  ```
+  git show archive-2026-12:docs/plans/
+  ```
+
+- **On no branch or tag:** the raw rows of the `fig12_edp` campaign, the `outputs/` folder
+  behind Figure 1, and three input files of `zoo/fig12_edp/run.py`. The task READMEs say
+  what cannot be run without them.
+- **Results a run writes** go under `$NEURO_CACHE_DATA` or into a task's ignored folders,
+  and are not tracked unless the task's README says so.

@@ -61,7 +61,7 @@ PYTHONPATH=src python zoo/wt500_campaign/run.py --output-dir <folder>
 `run.py` needs the captures under `--trace-root` (default: `$NEURO_CACHE_TRACES`; with neither,
 it stops with a message naming the variable)
 and, to solve, the Gurobi licence in the conda environment `--conda-env`
-(default `gurobi`). `--dry-run` writes the inventory and the planned pairs
+(default `gurobi`; [the root README](../../README.md#installation) says what it must hold). `--dry-run` writes the inventory and the planned pairs
 without solving, `--smoke` solves one layer per architecture, and `--arch`
 restricts the solve. It writes the schedules, workloads and `manifest.json`
 under `--output-dir`, by default `$NEURO_CACHE_DATA/wt500_campaign/`

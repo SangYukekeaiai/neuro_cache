@@ -30,7 +30,7 @@ python zoo/fig3_design_space/plot.py
 `src/check_consistency.py`, each with its own defaults, in the order that
 `plot.py` records under `regenerate_all` in `results/provenance.json`. Steps 2
 and 3 call `python -m lays.scheduler solve` through `conda run -n gurobi`, so
-they need the Gurobi solver and its licence. Step 1 needs only `pyyaml`; it can
+they need the Gurobi solver and its licence ([the root README](../../README.md#installation) says what that environment must hold). Step 1 needs only `pyyaml`; it can
 be run alone, and `python zoo/fig3_design_space/src/enumerate.py --self-check`
 runs its assertion checks of the model.
 
