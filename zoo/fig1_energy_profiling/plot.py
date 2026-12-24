@@ -3,9 +3,10 @@
 normalized to each panel's 128 KiB off-chip energy, per-bar labels giving
 the gap to that baseline.
 
-Run: MPLCONFIGDIR=zoo/fig1_energy_profiling/outputs/mplconfig \
-  conda run -n base python -B zoo/fig1_energy_profiling/plot.py \
-      [--panels resnet19 vgg16]
+Run, in the environment of the root README's Installation (Matplotlib, NumPy):
+  MPLCONFIGDIR=zoo/fig1_energy_profiling/outputs/mplconfig \
+      python -B zoo/fig1_energy_profiling/plot.py [--panels resnet19 vgg16]
+The paper's figure is drawn with --panels resnet19 vgg16.
 """
 import argparse
 import csv

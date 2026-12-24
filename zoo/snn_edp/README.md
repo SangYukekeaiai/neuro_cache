@@ -1,6 +1,6 @@
 # SNN energy and delay model
 
-This self-contained archx zoo design models SpinalFlow, PTB, LoAS, GustavSNN
+This energy and delay model covers SpinalFlow, PTB, LoAS, GustavSNN
 and Prosperity with scratchpad, cacheA and cacheB memory arms.
 `src/snn_edp/designs/snn/description.py` defines workload, hardware, events and metrics using
 AGraph. The installed archx backend compiles and executes it; there is no
@@ -49,13 +49,13 @@ DDR4, IO, link and router costs use the same graph.
 The DDR4-access and IO-per-byte rows retain pinned cacti7-derived prices:
 commodity memory is not synthesizable RTL and stays outside the RTL round.
 A future datasheet/DRAMPower refinement reprices Stage B only. The on-chip
-link likewise stays outside: it uses the physics-based ASAP7-wire0.5CV²
+link likewise stays outside: it uses the physics-based ASAP7-wire 0.5CV²
 model with zero leakage/area by convention; a wire is not a logic cell.
 These are explicit design decisions. Router logic is separate:
-`router_5p_64b` is in the RTL round (five ports,64-bit flits, depth2 register
+`router_5p_64b` is in the RTL round (five ports, 64-bit flits, depth 2 register
 FIFOs/input, round-robin arbitration, mux-tree crossbar, multicast port mask,
-500MHz ASAP7 RVT TT0.70V/25C,16 system instances), awaiting the primitive characterization reports.
-All48 logic rows use sums over the [24 measured basics](inputs/characterization/BASIC_MODULES.md); the13 authored whole tops are unsynthesized references only. See [module specs](inputs/characterization/MODULE_MAPPING.md) and
+500 MHz ASAP7 RVT TT 0.70V/25C, 16 system instances), awaiting the primitive characterization reports.
+All 48 logic rows use sums over the [24 measured basics](inputs/characterization/BASIC_MODULES.md); the 13 authored whole tops are unsynthesized references only. See [module specs](inputs/characterization/MODULE_MAPPING.md) and
 [flow plan](inputs/characterization/ASAP7_SYNTHESIS_PLAN.md). The wrapper converts cycles
 to seconds at `frequency_MHz` (default 500), standing power to leakage energy,
 and forms EDP. Null costs contribute zero plus explicit incomplete reasons.
@@ -82,6 +82,10 @@ archx -ireg -iname cacti7 -idir zoo/snn_edp/src/cacti7
 
 pip builds archx's Rust core, so Rust and Cargo are needed. CACTI 7 and FN-CACTI build
 their binaries inside the installed package on first use.
+
+The commands below name the environment `fig12-archx`.
+[The characterization README](inputs/characterization/README.md) (Provisioning) creates it
+with Rust and Cargo and runs these two installs in it.
 
 ## Execution
 
@@ -127,13 +131,13 @@ conda run --no-capture-output -n fig12-archx python -B -m pytest zoo/snn_edp/src
 
 With the execution environment above, `verify` compiles five saved fixture
 cases (15 arm rows), comparing counts, expressions, per-term energies and all
-totals to the independently retained `reference_t84_results.csv` with the14 retired operation prices removed, at relative error <1e-9 and exact for zeros. `inputs/provenance/retired_logic.json` pins the historical costs and explicit physical inventory; validation subtracts each physical leakage/area once, keeps all historical counts unchanged, and does not manufacture a reference from current outputs.
+totals to the independently retained `reference_t84_results.csv` with the 14 retired operation prices removed, at relative error <1e-9 and exact for zeros. `inputs/provenance/retired_logic.json` pins the historical costs and explicit physical inventory; validation subtracts each physical leakage/area once, keeps all historical counts unchanged, and does not manufacture a reference from current outputs.
 `inputs/fixtures/manifest.json` pins the input/reference hashes. This checks model
 arithmetic against retained outputs; simulator counters and unit prices are
 shared inputs, not independent validations of those sources. Tests also prove
 repricing without case reads, simulation or subprocesses and reject tampered
 checkpoints and hardware changes. [WORKED_EXAMPLE.md](docs/WORKED_EXAMPLE.md) gives
-full paths and actual intermediate/result numbers for one fixture.
+the file paths and actual intermediate/result numbers for one fixture.
 
 ## Standalone and externally driven runs
 
@@ -158,7 +162,7 @@ Standalone examples and externally driven counting/pricing do not run CACTI.
 
 ## Logic price lineage
 
-No retired library class or characterized logic price is active. Included logic rows await our own500MHz ASAP7 synthesis; default metrics for those rows are null. Explicit prefetch-control exclusions instead carry zero metrics. The optional dummy table uses finite uncharacterized magnitudes and marks retired-library magnitudes explicitly as DUMMY historical provenance. Source CSV paths from that library are retained only under historical provenance, never as active class/source_csv fields. The per-row retirement audit is `inputs/provenance/retired_logic.json` at the model root.
+No retired library class or characterized logic price is active. Included logic rows await our own 500 MHz ASAP7 synthesis; default metrics for those rows are null. Explicit prefetch-control exclusions instead carry zero metrics. The optional dummy table uses finite uncharacterized magnitudes and marks retired-library magnitudes explicitly as DUMMY historical provenance. Source CSV paths from that library are retained only under historical provenance, never as active class/source_csv fields. The per-row retirement audit is `inputs/provenance/retired_logic.json` at the model root.
 
 Both the standalone script and the campaign API use the installed archx and refuse
 any version other than 0.1.1. CLI logs and verification reports record
@@ -190,7 +194,7 @@ Every hardware operation has a namespace-qualified key and an explicit module
 `role` in `hardware.json`. Graph event names include arm, architecture, module
 and operation; each operation event owns one physical-module child. Repeated
 operations share one module inventory. The [manual check map](docs/manual_check_map.md)
-links all98 rows, their events and their count formulas, architecture by architecture.
+links all 98 rows, their events and their count formulas, architecture by architecture.
 The retained historical CSV uses the exact aliases in
 `inputs/provenance/operation_renames.json`; the active runtime accepts only current keys.
 
