@@ -54,6 +54,11 @@ make build
 
 - Needs Python 3.12 or later, g++ with C++17, and GNU make. `make test` also needs
   `pytest`, which `requirements.txt` does not list.
+  Python 3.12 is what the pins of `requirements.txt` need (scipy 1.18.1 needs 3.12, numpy
+  2.4.6 needs 3.11), and the two roofline tasks (`zoo/eval_roofline/`,
+  `zoo/eval_spad_cache/`) use its syntax. `pyproject.toml` declares 3.10 because it
+  describes the package `lays` alone, which the Stokes jobs of `zoo/wt500_campaign/` and
+  `zoo/eval_scaling_sim/` run under Python 3.11.
 - `pip install -e .` installs the package `lays` from `src/` (`pyproject.toml`), so
   `python -m lays.<module>` works from any directory. Without it, run from the repo root
   with `PYTHONPATH=src`.
